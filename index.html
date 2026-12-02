@@ -1112,7 +1112,7 @@ const ORDER=['T','F','P','FC','FE'],GROUPS=['A','B','C','D','E'],ROT=['A','B','C
 const gname=g=>g==='E'?'Grupo E · Apoio':'Grupo '+g,gshort=g=>g==='E'?'Apoio':'Grupo '+g;
 const WORK=s=>s==='T'||s==='P';
 const SK='escala5x2-v6',ANCHOR=Date.UTC(2026,11,28);
-const SEED=[['Fabio','A'],['Lucas','A'],['Halttemberg','A'],['Chicao','B'],['Henrique','B'],['Vagner','B',[{from:'',group:'C'},{from:'2027-02-01',group:'B'}]],['Gustavo','C',[{from:'',group:'B'},{from:'2027-02-01',group:'C'}]],['Silvio','C'],['Bruno','C'],['Carlos','D'],['Celso','D'],['Flavia','D'],['Dino','E',null,'Coordenador de Arte'],['Aércio','E',null,'Coordenador de Arte'],['Eyriam','E',null,'Assistente de Arte'],['Bruna','E',null,'Estagiária'],['Rebeca','E',null,'Estagiária']];
+const SEED=[['Fabio','A'],['Lucas','A'],['Halttemberg','A'],['Chicao','B'],['Henrique','B'],['Vagner','C'],['Gustavo','B'],['Silvio','C'],['Bruno','C'],['Carlos','D'],['Celso','D'],['Flavia','D'],['Dino','E',null,'Coordenador de Arte'],['Aércio','E',null,'Coordenador de Arte'],['Eyriam','E',null,'Assistente de Arte'],['Bruna','E',null,'Estagiária'],['Rebeca','E',null,'Estagiária']];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PDFLIB='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
 
@@ -1148,7 +1148,7 @@ function holidays(y){if(HC[y])return HC[y];const h={},add=(d,n,s)=>h[iso(d)]={na
 const holOn=d=>holidays(d.getFullYear())[iso(d)]||null;
 
 /* ============ estado ============ */
-function newPerson(name,group,tl){const gt=tl&&tl.length?tl:[{from:'',group}],plantaoTl=gt.map(e=>({from:e.from||'',day:e.group==='C'||e.group==='D'?'sabado':'domingo'}));return{id:uid(),name,group,tl:gt,plantaoDay:plantaoTl[plantaoTl.length-1].day,plantaoTl,role:'',start:'',end:'',bS:'',bE:'',wS:'',wE:'',wbS:'',wbE:'',home:[],active:true,vac:[],abono:{}}}
+function newPerson(name,group,tl){const gt=tl&&tl.length?tl:[{from:'',group}],initialGroup=gt[0].group,day=initialGroup==='C'||initialGroup==='D'?'sabado':'domingo',plantaoTl=[{from:'',day}];return{id:uid(),name,group,tl:gt,plantaoDay:day,plantaoTl,role:'',start:'',end:'',bS:'',bE:'',wS:'',wE:'',wbS:'',wbE:'',home:[],active:true,vac:[],abono:{}}}
 const VAC_SEED={Bruno:[[2026,'2026-12-21','2027-01-20'],[2027,'2027-12-20','2028-01-19']],Silvio:[[2026,'2026-12-07','2027-01-05'],[2027,'2027-12-06','2028-01-05']],Fabio:[[2027,'2027-01-04','2027-02-02']],
  Flavia:[[2026,'2026-02-09','2026-02-23'],[2026,'2026-09-21','2026-10-05'],[2027,'2027-02-01','2027-02-11'],[2027,'2027-08-02','2027-08-23']],Celso:[[2026,'2026-04-06','2026-04-25'],[2027,'2027-04-26','2027-05-11'],[2027,'2027-11-22','2027-12-07']],
  Lucas:[[2026,'2026-05-11','2026-05-25'],[2026,'2026-09-08','2026-09-22']],Carlos:[[2026,'2026-05-04','2026-05-23'],[2027,'2027-07-05','2027-07-26']],Chicao:[[2026,'2026-06-22','2026-07-21']],Henrique:[[2026,'2026-07-27','2026-08-25']],
@@ -1170,7 +1170,7 @@ function groupSlot(g){return g==='A'||g==='C'?0:g==='B'||g==='D'?1:-1}
 function plantaoDayAt(p,is){let day='';for(const e of p.plantaoTl||[])if((e.from||'')<=is)day=e.day;return day||(['A','B'].includes(groupAt(p,is))?'domingo':'sabado')}
 function plantaoRuleDate(){return todayISO()}
 function assignedWeekendSlot(p,d){const is=iso(d),g=groupAt(p,is),day=plantaoDayAt(p,is),wi=is<'2027-01-01'?weekInfoLegacy(d):weekInfo(d),target=day==='sabado'?wi.sat:wi.sun,slot=groupSlot(g);return slot>=0&&slot===groupSlot(target)}
-function assignedOnWeekendDay(p,d){const side=d.getDay()===6?'sabado':'domingo';if(iso(d)<'2027-01-01'){const wi=weekInfoLegacy(d),g=groupAt(p,iso(d));return g===(side==='sabado'?wi.sat:wi.sun)}return plantaoDayAt(p,iso(d))===side&&assignedWeekendSlot(p,d)}
+function assignedOnWeekendDay(p,d){if(d.getDay()!==0&&d.getDay()!==6)return false;const side=d.getDay()===6?'sabado':'domingo';return plantaoDayAt(p,iso(d))===side&&assignedWeekendSlot(p,d)}
 function baseline(p,d){const is=iso(d),g=groupAt(p,is),w=d.getDay();if(g==='E')return w===0||w===6||holOn(d)?'F':'T';
  const wi=is<'2027-01-01'?weekInfoLegacy(d):weekInfo(d),day=plantaoDayAt(p,is),target=day==='sabado'?wi.sat:wi.sun,slot=groupSlot(g),assigned=slot>=0&&slot===groupSlot(target);
  if(w===0)return day==='domingo'&&assigned?'P':'F';
@@ -1274,10 +1274,9 @@ function normPerson(o){const p=Object.assign(newPerson(o.name||'Sem nome',o.grou
  if(!Array.isArray(o.tl)||!o.tl.length){// v5: hist [{until,group}]
   const h=(o.hist||[]).slice().sort((a,b)=>a.until<b.until?-1:1);p.tl=[];let from='';h.forEach(x=>{p.tl.push({from,group:x.group});from=iso(addD(pISO(x.until),1))});p.tl.push({from,group:o.group||'A'})}
  p.tl=p.tl.filter((e,i,a)=>!i||e.group!==a[i-1].group);p.tl[0].from='';p.group=p.tl[p.tl.length-1].group;
- const dayOfGroup=g=>g==='C'||g==='D'?'sabado':'domingo';
- if(Array.isArray(o.plantaoTl)&&o.plantaoTl.length){p.plantaoTl=o.plantaoTl.filter(e=>e&&['sabado','domingo'].includes(e.day)).map(e=>({from:e.from||'',day:e.day})).sort((a,b)=>String(a.from).localeCompare(String(b.from)));if(!p.plantaoTl.some(e=>e.from===''))p.plantaoTl.unshift({from:'',day:dayOfGroup(p.tl[0].group)})}
- else if(['sabado','domingo'].includes(o.plantaoDay))p.plantaoTl=[{from:'',day:o.plantaoDay}];
- else p.plantaoTl=p.tl.map(e=>({from:e.from||'',day:dayOfGroup(e.group)})).filter((e,i,a)=>!i||e.day!==a[i-1].day);
+ const defaultDay=p.tl[0].group==='C'||p.tl[0].group==='D'?'sabado':'domingo';
+ if(Array.isArray(o.plantaoTl)&&o.plantaoTl.length){p.plantaoTl=o.plantaoTl.filter(e=>e&&['sabado','domingo'].includes(e.day)).map(e=>({from:e.from||'',day:e.day})).sort((a,b)=>String(a.from).localeCompare(String(b.from)));if(!p.plantaoTl.some(e=>e.from===''))p.plantaoTl.unshift({from:'',day:defaultDay})}
+ else p.plantaoTl=[{from:'',day:['sabado','domingo'].includes(o.plantaoDay)?o.plantaoDay:defaultDay}];
  p.plantaoDay=p.plantaoTl[p.plantaoTl.length-1].day;delete p.hist;return p}
 function load(){loadRaw();migrate()}
 function migrate(){S.cfg=Object.assign({plS:'',plE:''},S.cfg||{});S.comp=normComp(S.comp||COMP_PUB);if(S.cfg.plS&&S.cfg.plE){S.people.forEach(p=>{if(p.group!=='E'&&!(p.wS&&p.wE)){p.wS=S.cfg.plS;p.wE=S.cfg.plE}});S.cfg.plS='';S.cfg.plE=''}if((S.seedV||0)<2){SEED.filter(s=>s[1]==='E'&&!S.people.some(p=>p.name===s[0])).forEach(([n,g,t,role])=>S.people.push(Object.assign(newPerson(n,g),{role})));S.seedV=2}if(S.seedV<3){applyVacSeed(S.people);S.seedV=3}}
@@ -1447,8 +1446,7 @@ function shiftPlantaoDay(p,is){let day='';for(const e of p.plantaoTl||[])if((e.f
 function shiftGroupSlot(g){return g==='A'||g==='C'?0:g==='B'||g==='D'?1:-1}
 function shiftExpectedStatus(p,d){
  const is=iso(d),g=shiftDataGroup(p,is),w=d.getDay();if(g==='E')return w===0||w===6?'F':'T';
- if(is<'2027-01-01'){const ws=wStart(d),wk=Math.round((Date.UTC(ws.getFullYear(),ws.getMonth(),ws.getDate())-ANCHOR)/604800000),odd=((wk%2)+2)%2,sun=odd?'B':'A',sat=odd?'C':'D';if(w===0)return g===sun?'P':'F';if(w===1)return g===sun||g===sat?'F':'T';if(w===6)return g===sat?'P':'F';return'T'}
- const ws=wStart(d),wk=Math.round((Date.UTC(ws.getFullYear(),ws.getMonth(),ws.getDate())-ANCHOR)/604800000),odd=((wk%2)+2)%2,wi={sun:odd?'B':'A',sat:odd?'D':'C'},day=shiftPlantaoDay(p,is),target=day==='sabado'?wi.sat:wi.sun,slot=shiftGroupSlot(g),assigned=slot>=0&&slot===shiftGroupSlot(target);
+ const ws=wStart(d),wk=Math.round((Date.UTC(ws.getFullYear(),ws.getMonth(),ws.getDate())-ANCHOR)/604800000),odd=((wk%2)+2)%2,wi=is<'2027-01-01'?{sun:odd?'B':'A',sat:odd?'C':'D'}:{sun:odd?'B':'A',sat:odd?'D':'C'},day=shiftPlantaoDay(p,is),target=day==='sabado'?wi.sat:wi.sun,slot=shiftGroupSlot(g),assigned=slot>=0&&slot===shiftGroupSlot(target);
  if(w===0)return day==='domingo'&&assigned?'P':'F';
  if(w===6)return day==='sabado'&&assigned?'P':'F';
  if(w===1)return assigned?'F':'T';
@@ -1461,12 +1459,7 @@ function shiftDataStatus(data,p,d){
 }
 function shiftWeekendSnapshot(data,pid){
  const p=(data.people||[]).find(x=>x.id===pid);if(!p)return null;
- const t=today(),start=D(t.getFullYear(),t.getMonth()-1,1),lim=data.cfg&&data.cfg.relUntil;
- let end;
- if(/^\d{4}-\d{2}$/.test(String(lim||''))){const[y,m]=lim.split('-').map(Number);end=D(y,m,0)}
- else end=D(t.getFullYear(),t.getMonth()+2,0);
- if(end<start)end=D(t.getFullYear(),t.getMonth()+2,0);
- const weekends={};
+ const t=today(),start=D(t.getFullYear(),t.getMonth()-1,1),end=D(t.getFullYear()+1,t.getMonth()+1,0),weekends={};
  for(let d=start;d<=end;d=addD(d,1))if(d.getDay()===6){
   const su=addD(d,1);if(su>end)continue;
   weekends[iso(d)]=shiftDataStatus(data,p,d)+'/'+shiftDataStatus(data,p,su)
@@ -1500,8 +1493,8 @@ function queueWeekendShiftChanges(data,priorData){
   const pending=shiftRead(pendingKey),saved=shiftRead(snapshotKey),next=shiftWeekendSnapshot(data,p.id);
   if(!next)return;
   let before=pending&&pending.snapshot?pending.snapshot:saved;
-  if(!before&&SHIFT_BASELINE&&SHIFT_BASELINE.people&&SHIFT_BASELINE.people[p.id])before=SHIFT_BASELINE.people[p.id];
   if(!before&&priorData&&priorData.people)before=shiftWeekendSnapshot(priorData,p.id);
+  if(!before&&SHIFT_BASELINE&&SHIFT_BASELINE.people&&SHIFT_BASELINE.people[p.id])before=SHIFT_BASELINE.people[p.id];
   if(!before){shiftWrite(snapshotKey,next);return}
   const found=shiftCompare(data,p,before,next);
   if(pending){
