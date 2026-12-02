@@ -1168,12 +1168,11 @@ function weekInfoLegacy(d){const odd=weekCycle(d);return{sun:odd?'B':'A',sat:odd
 function weekInfo(d){const odd=weekCycle(d);return{sun:odd?'B':'A',sat:odd?'D':'C'}}
 function groupSlot(g){return g==='A'||g==='C'?0:g==='B'||g==='D'?1:-1}
 function plantaoDayAt(p,is){let day='';for(const e of p.plantaoTl||[])if((e.from||'')<=is)day=e.day;return day||(['A','B'].includes(groupAt(p,is))?'domingo':'sabado')}
-function plantaoRuleDate(){const t=todayISO();return t<'2027-01-01'?'2027-01-01':t}
+function plantaoRuleDate(){return todayISO()}
 function assignedWeekendSlot(p,d){const is=iso(d),g=groupAt(p,is),day=plantaoDayAt(p,is),wi=is<'2027-01-01'?weekInfoLegacy(d):weekInfo(d),target=day==='sabado'?wi.sat:wi.sun,slot=groupSlot(g);return slot>=0&&slot===groupSlot(target)}
 function assignedOnWeekendDay(p,d){const side=d.getDay()===6?'sabado':'domingo';if(iso(d)<'2027-01-01'){const wi=weekInfoLegacy(d),g=groupAt(p,iso(d));return g===(side==='sabado'?wi.sat:wi.sun)}return plantaoDayAt(p,iso(d))===side&&assignedWeekendSlot(p,d)}
 function baseline(p,d){const is=iso(d),g=groupAt(p,is),w=d.getDay();if(g==='E')return w===0||w===6||holOn(d)?'F':'T';
- if(is<'2027-01-01'){const wi=weekInfoLegacy(d);if(w===0)return g===wi.sun?'P':'F';if(w===1)return g===wi.sun||g===wi.sat?'F':'T';if(w===6)return g===wi.sat?'P':'F';return'T'}
- const day=plantaoDayAt(p,is),assigned=assignedWeekendSlot(p,d);
+ const wi=is<'2027-01-01'?weekInfoLegacy(d):weekInfo(d),day=plantaoDayAt(p,is),target=day==='sabado'?wi.sat:wi.sun,slot=groupSlot(g),assigned=slot>=0&&slot===groupSlot(target);
  if(w===0)return day==='domingo'&&assigned?'P':'F';
  if(w===6)return day==='sabado'&&assigned?'P':'F';
  if(w===1)return assigned?'F':'T';
