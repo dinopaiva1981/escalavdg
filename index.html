@@ -124,7 +124,7 @@ main{max-width:1880px;margin:auto;padding:22px clamp(12px,2vw,32px) 70px}
 .card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--hl)}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--ln)}
 .toolbar .left,.toolbar .right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.search{position:relative;display:flex;align-items:center}.search .i{position:absolute;left:11px;color:var(--fa)}.search .input{padding-left:33px;width:180px}
+.search{position:relative;display:flex;align-items:center}.search .i{position:absolute;left:11px;color:var(--fa)}.search .input{padding-left:33px;width:180px}.search.people-search{flex:1 1 380px;min-width:min(100%,280px);max-width:620px}.search.people-search .input{width:100%}
 
 /* now card */
 .now{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:14px 16px 14px 18px;margin-bottom:12px;background:linear-gradient(110deg,color-mix(in srgb,var(--ac) 7%,var(--s1)) 0%,var(--s1) 38%,color-mix(in srgb,var(--vio) 7%,var(--s1)) 100%)}
@@ -276,7 +276,7 @@ tfoot td small.hoc{justify-content:center;width:100%}
 .ho-mv button{height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:650;background:var(--s1);border:1px solid var(--ln2);color:var(--tx)}
 .ho-mv button:hover{border-color:var(--HO-tx);color:var(--HO-tx)}
 .pop-hr.ho{background:var(--HO-bg);color:var(--HO-tx)}
-.pc-jr{margin:12px 14px 0;padding:12px 12px 10px;border-radius:14px;background:var(--s2);border:1px solid var(--ln)}
+.pc-jr{margin:12px 14px 0;padding:12px 12px 10px;border-radius:14px;background:var(--s2);border:1px solid var(--ln)}.plantao-rule{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0 10px;border-bottom:1px dashed var(--ln)}.plantao-rule-label{font-size:12px;font-weight:700;color:var(--mu)}.plantao-rule-label small{display:block;margin-top:2px;font-size:10px;font-weight:500;color:var(--fa)}.plantao-rule-controls{display:inline-flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--ln);border-radius:11px;background:var(--s1)}.plantao-rule-controls button{height:29px;min-width:78px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--mu);font:650 12px var(--sans);cursor:pointer}.plantao-rule-controls button.on{background:var(--ac-soft);color:var(--ac-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac-ink) 25%,transparent)}.plantao-rule-controls button:focus-visible{outline:2px solid var(--ac-ink);outline-offset:2px}@media(max-width:420px){.plantao-rule{align-items:flex-start;flex-direction:column}.plantao-rule-controls{width:100%}.plantao-rule-controls button{flex:1}}
 .jr-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px}.jr-h strong{display:flex;align-items:center;gap:6px;font-weight:750}
 .jr-nx{margin-left:auto;color:var(--mu);font-size:11.5px;text-align:right}.jr-nx b{color:var(--P-tx);font-weight:750}
 .jr-row{display:grid;grid-template-columns:92px minmax(0,1fr) auto minmax(0,1fr) 44px;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed var(--ln)}
@@ -1040,7 +1040,7 @@ main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
   <div class="ptools">
     <div class="seg" id="pgrpSeg"></div>
     <div class="monthnav yearnav" title="Ano das férias exibidas nos cards"><button class="btn btn-ghost btn-icon btn-sm" data-vy="-1" aria-label="Ano anterior"><svg class="i"><use href="#i-left"></use></svg></button><span class="label" id="pyLabel" style="min-width:110px;font-size:14px"></span><button class="btn btn-ghost btn-icon btn-sm" data-vy="1" aria-label="Próximo ano"><svg class="i"><use href="#i-right"></use></svg></button></div>
-    <label class="search"><svg class="i"><use href="#i-search"></use></svg><input class="input" id="pq" placeholder="Buscar pessoa" style="width:200px" aria-label="Buscar pessoa"></label>
+    <label class="search people-search"><svg class="i"><use href="#i-search"></use></svg><input class="input" id="pq" placeholder="Buscar pessoa" aria-label="Buscar pessoa"></label>
     <div class="hostrip gonly" id="plcfg" title="Quantas pessoas ficam em home office em cada dia da semana (dias fixos)"></div>
     <span class="hint gonly"><svg class="i"><use href="#i-move"></use></svg>Arraste um card para outro grupo</span>
   </div>
@@ -1148,7 +1148,7 @@ function holidays(y){if(HC[y])return HC[y];const h={},add=(d,n,s)=>h[iso(d)]={na
 const holOn=d=>holidays(d.getFullYear())[iso(d)]||null;
 
 /* ============ estado ============ */
-function newPerson(name,group,tl){return{id:uid(),name,group,tl:tl||[{from:'',group}],role:'',start:'',end:'',bS:'',bE:'',wS:'',wE:'',wbS:'',wbE:'',home:[],active:true,vac:[],abono:{}}}
+function newPerson(name,group,tl){const gt=tl&&tl.length?tl:[{from:'',group}],plantaoTl=gt.map(e=>({from:e.from||'',day:e.group==='C'||e.group==='D'?'sabado':'domingo'}));return{id:uid(),name,group,tl:gt,plantaoDay:plantaoTl[plantaoTl.length-1].day,plantaoTl,role:'',start:'',end:'',bS:'',bE:'',wS:'',wE:'',wbS:'',wbE:'',home:[],active:true,vac:[],abono:{}}}
 const VAC_SEED={Bruno:[[2026,'2026-12-21','2027-01-20'],[2027,'2027-12-20','2028-01-19']],Silvio:[[2026,'2026-12-07','2027-01-05'],[2027,'2027-12-06','2028-01-05']],Fabio:[[2027,'2027-01-04','2027-02-02']],
  Flavia:[[2026,'2026-02-09','2026-02-23'],[2026,'2026-09-21','2026-10-05'],[2027,'2027-02-01','2027-02-11'],[2027,'2027-08-02','2027-08-23']],Celso:[[2026,'2026-04-06','2026-04-25'],[2027,'2027-04-26','2027-05-11'],[2027,'2027-11-22','2027-12-07']],
  Lucas:[[2026,'2026-05-11','2026-05-25'],[2026,'2026-09-08','2026-09-22']],Carlos:[[2026,'2026-05-04','2026-05-23'],[2027,'2027-07-05','2027-07-26']],Chicao:[[2026,'2026-06-22','2026-07-21']],Henrique:[[2026,'2026-07-27','2026-08-25']],
@@ -1163,10 +1163,21 @@ let hist=[],fut=[],lastKeys=new Set();
 
 /* ============ regra ============ */
 function groupAt(p,is){let g=p.tl[0].group;for(const e of p.tl)if(e.from<=is)g=e.group;return g}
-function weekInfo(d){const ws=wStart(d),wk=Math.round((Date.UTC(ws.getFullYear(),ws.getMonth(),ws.getDate())-ANCHOR)/6048e5),odd=((wk%2)+2)%2;return{sun:odd?'B':'A',sat:odd?'C':'D'}}
-function baseline(p,d){const{sun,sat}=weekInfo(d),g=groupAt(p,iso(d)),w=d.getDay();
- if(g==='E')return w===0||w===6||holOn(d)?'F':'T';
- if(w===0)return g===sun?'P':'F';if(w===1)return g===sun||g===sat?'F':'T';if(w===6)return g===sat?'P':'F';return'T'}
+function weekCycle(d){const ws=wStart(d),wk=Math.round((Date.UTC(ws.getFullYear(),ws.getMonth(),ws.getDate())-ANCHOR)/6048e5);return((wk%2)+2)%2}
+function weekInfoLegacy(d){const odd=weekCycle(d);return{sun:odd?'B':'A',sat:odd?'C':'D'}}
+function weekInfo(d){const odd=weekCycle(d);return{sun:odd?'B':'A',sat:odd?'D':'C'}}
+function groupSlot(g){return g==='A'||g==='C'?0:g==='B'||g==='D'?1:-1}
+function plantaoDayAt(p,is){let day='';for(const e of p.plantaoTl||[])if((e.from||'')<=is)day=e.day;return day||(['A','B'].includes(groupAt(p,is))?'domingo':'sabado')}
+function plantaoRuleDate(){const t=todayISO();return t<'2027-01-01'?'2027-01-01':t}
+function assignedWeekendSlot(p,d){const is=iso(d),g=groupAt(p,is),day=plantaoDayAt(p,is),wi=is<'2027-01-01'?weekInfoLegacy(d):weekInfo(d),target=day==='sabado'?wi.sat:wi.sun,slot=groupSlot(g);return slot>=0&&slot===groupSlot(target)}
+function assignedOnWeekendDay(p,d){const side=d.getDay()===6?'sabado':'domingo';if(iso(d)<'2027-01-01'){const wi=weekInfoLegacy(d),g=groupAt(p,iso(d));return g===(side==='sabado'?wi.sat:wi.sun)}return plantaoDayAt(p,iso(d))===side&&assignedWeekendSlot(p,d)}
+function baseline(p,d){const is=iso(d),g=groupAt(p,is),w=d.getDay();if(g==='E')return w===0||w===6||holOn(d)?'F':'T';
+ if(is<'2027-01-01'){const wi=weekInfoLegacy(d);if(w===0)return g===wi.sun?'P':'F';if(w===1)return g===wi.sun||g===wi.sat?'F':'T';if(w===6)return g===wi.sat?'P':'F';return'T'}
+ const day=plantaoDayAt(p,is),assigned=assignedWeekendSlot(p,d);
+ if(w===0)return day==='domingo'&&assigned?'P':'F';
+ if(w===6)return day==='sabado'&&assigned?'P':'F';
+ if(w===1)return assigned?'F':'T';
+ return'T'}
 const inVac=(p,is)=>(p.vac||[]).some(v=>v.s&&v.e&&is>=v.s&&is<=v.e);
 const defStatus=(p,d)=>inVac(p,iso(d))?'FE':baseline(p,d);
 const status=(p,d)=>S.ov[p.id+'|'+iso(d)]||defStatus(p,d);
@@ -1202,7 +1213,7 @@ function setGroupFrom(p,g,from){if(!from)p.tl=[{from:'',group:g}];else{p.tl=p.tl
 function flashSaved(){const el=document.getElementById('saved');el.textContent='Salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
 let saveFail=false;
 /* cada campo guarda a hora da última alteração (S.kt) — é isso que garante a ordem ao juntar rascunhos de vários computadores */
-const PF=['name','group','tl','role','start','end','bS','bE','wS','wE','wbS','wbE','home','active','vac','abono'];
+const PF=['name','group','tl','plantaoDay','plantaoTl','role','start','end','bS','bE','wS','wE','wbS','wbE','home','active','vac','abono'];
 function flat(st){const f={};(st.people||[]).forEach(p=>{f['p:'+p.id]='1';PF.forEach(k=>{if(p[k]!==undefined)f['p:'+p.id+':'+k]=JSON.stringify(p[k])})});f.po=JSON.stringify((st.people||[]).map(p=>p.id));Object.entries(st.ov||{}).forEach(([k,v])=>{f['o:'+k]=v});Object.entries(st.cfg||{}).forEach(([k,v])=>{f['c:'+k]=JSON.stringify(v)});f.cm=JSON.stringify(normComp(st.comp||{}));return f}
 function unflat(f){let ids=[];try{ids=JSON.parse(f.po||'[]')}catch(e){}Object.keys(f).forEach(k=>{const m=k.match(/^p:([^:]+)$/);if(m&&!ids.includes(m[1]))ids.push(m[1])});
  const people=ids.filter(id=>f['p:'+id]).map(id=>{const o={id};PF.forEach(k=>{const v=f['p:'+id+':'+k];if(v!==undefined)try{o[k]=JSON.parse(v)}catch(e){}});return normPerson(o)}),ov={},cfg={plS:'',plE:''};let comp={v:1,links:{}};
@@ -1263,7 +1274,12 @@ function normPerson(o){const p=Object.assign(newPerson(o.name||'Sem nome',o.grou
  p.vac=(o.vac||[]).filter(v=>v&&v.s&&v.e).map(v=>({s:v.s,e:v.e,ref:+v.ref||+v.s.slice(0,4)}));p.abono=o.abono&&typeof o.abono==='object'?o.abono:{};p.home=Array.isArray(o.home)?[...new Set(o.home.map(Number).filter(w=>w>=1&&w<=5))].sort():[];
  if(!Array.isArray(o.tl)||!o.tl.length){// v5: hist [{until,group}]
   const h=(o.hist||[]).slice().sort((a,b)=>a.until<b.until?-1:1);p.tl=[];let from='';h.forEach(x=>{p.tl.push({from,group:x.group});from=iso(addD(pISO(x.until),1))});p.tl.push({from,group:o.group||'A'})}
- p.tl=p.tl.filter((e,i,a)=>!i||e.group!==a[i-1].group);p.tl[0].from='';p.group=p.tl[p.tl.length-1].group;delete p.hist;return p}
+ p.tl=p.tl.filter((e,i,a)=>!i||e.group!==a[i-1].group);p.tl[0].from='';p.group=p.tl[p.tl.length-1].group;
+ const dayOfGroup=g=>g==='C'||g==='D'?'sabado':'domingo';
+ if(Array.isArray(o.plantaoTl)&&o.plantaoTl.length){p.plantaoTl=o.plantaoTl.filter(e=>e&&['sabado','domingo'].includes(e.day)).map(e=>({from:e.from||'',day:e.day})).sort((a,b)=>String(a.from).localeCompare(String(b.from)));if(!p.plantaoTl.some(e=>e.from===''))p.plantaoTl.unshift({from:'',day:dayOfGroup(p.tl[0].group)})}
+ else if(['sabado','domingo'].includes(o.plantaoDay))p.plantaoTl=[{from:'',day:o.plantaoDay}];
+ else p.plantaoTl=p.tl.map(e=>({from:e.from||'',day:dayOfGroup(e.group)})).filter((e,i,a)=>!i||e.day!==a[i-1].day);
+ p.plantaoDay=p.plantaoTl[p.plantaoTl.length-1].day;delete p.hist;return p}
 function load(){loadRaw();migrate()}
 function migrate(){S.cfg=Object.assign({plS:'',plE:''},S.cfg||{});S.comp=normComp(S.comp||COMP_PUB);if(S.cfg.plS&&S.cfg.plE){S.people.forEach(p=>{if(p.group!=='E'&&!(p.wS&&p.wE)){p.wS=S.cfg.plS;p.wE=S.cfg.plE}});S.cfg.plS='';S.cfg.plE=''}if((S.seedV||0)<2){SEED.filter(s=>s[1]==='E'&&!S.people.some(p=>p.name===s[0])).forEach(([n,g,t,role])=>S.people.push(Object.assign(newPerson(n,g),{role})));S.seedV=2}if(S.seedV<3){applyVacSeed(S.people);S.seedV=3}}
 function loadRaw(){
@@ -1412,16 +1428,14 @@ function meP(){return ME&&S.people.find(p=>p.id===ME&&p.active!==false)||null}
 function setMe(id){ME=id||null;try{id?localStorage.setItem('esc-me',id):localStorage.removeItem('esc-me')}catch(e){}const selected=meP();V.grp=selected?grpM(selected):'Todos';V.sel=ME;queueWeekendShiftChanges(TD);renderEscala();setTimeout(showPendingShiftNotice,40)}
 /* Detecta mudanças reais no rodízio comparando os plantões publicados de sábado e domingo. */
 const SHIFT_ACK_PREFIX='esc-shift-ack-v1:';
-const SHIFT_SNAPSHOT_PREFIX='esc-shift-snapshot-v2:';
-const SHIFT_PENDING_PREFIX='esc-shift-pending-v2:';
+const SHIFT_SNAPSHOT_PREFIX='esc-shift-snapshot-v3:';
+const SHIFT_PENDING_PREFIX='esc-shift-pending-v3:';
 let SHIFT_BASELINE=null;try{const sb=document.getElementById('shiftbaseline');if(sb)SHIFT_BASELINE=JSON.parse(sb.textContent)}catch(e){}
 function shiftSide(g){return g==='A'||g==='B'?'domingo':g==='C'||g==='D'?'sábado':null}
 function shiftChanges(p){
- const tl=(p.tl||[]).slice().sort((a,b)=>String(a.from||'').localeCompare(String(b.from||''))),out=[];
- for(let i=1;i<tl.length;i++){
-  const before=shiftSide(tl[i-1].group),after=shiftSide(tl[i].group),from=String(tl[i].from||'');
-  if(from&&/^\d{4}-\d{2}-\d{2}$/.test(from)&&before&&after&&before!==after)
-   out.push({id:[p.id,from,tl[i-1].group,tl[i].group].join('|'),from,before,after});
+ const tl=(p.plantaoTl||[]).slice().sort((a,b)=>String(a.from||'').localeCompare(String(b.from||''))),out=[];
+ for(let i=1;i<tl.length;i++){const before=tl[i-1].day,after=tl[i].day,from=String(tl[i].from||'');
+  if(from&&from>=todayISO()&&/^\d{4}-\d{2}-\d{2}$/.test(from)&&before&&after&&before!==after)out.push({id:[p.id,from,before,after].join('|'),from,before,after});
  }
  return out
 }
@@ -1430,14 +1444,21 @@ function shiftDataGroup(p,is){
  for(const e of p.tl||[])if((e.from||'')<=is)g=e.group;
  return g
 }
+function shiftPlantaoDay(p,is){let day='';for(const e of p.plantaoTl||[])if((e.from||'')<=is)day=e.day;return day||(['A','B'].includes(shiftDataGroup(p,is))?'domingo':'sabado')}
+function shiftGroupSlot(g){return g==='A'||g==='C'?0:g==='B'||g==='D'?1:-1}
+function shiftExpectedStatus(p,d){
+ const is=iso(d),g=shiftDataGroup(p,is),w=d.getDay();if(g==='E')return w===0||w===6?'F':'T';
+ if(is<'2027-01-01'){const ws=wStart(d),wk=Math.round((Date.UTC(ws.getFullYear(),ws.getMonth(),ws.getDate())-ANCHOR)/604800000),odd=((wk%2)+2)%2,sun=odd?'B':'A',sat=odd?'C':'D';if(w===0)return g===sun?'P':'F';if(w===1)return g===sun||g===sat?'F':'T';if(w===6)return g===sat?'P':'F';return'T'}
+ const ws=wStart(d),wk=Math.round((Date.UTC(ws.getFullYear(),ws.getMonth(),ws.getDate())-ANCHOR)/604800000),odd=((wk%2)+2)%2,wi={sun:odd?'B':'A',sat:odd?'D':'C'},day=shiftPlantaoDay(p,is),target=day==='sabado'?wi.sat:wi.sun,slot=shiftGroupSlot(g),assigned=slot>=0&&slot===shiftGroupSlot(target);
+ if(w===0)return day==='domingo'&&assigned?'P':'F';
+ if(w===6)return day==='sabado'&&assigned?'P':'F';
+ if(w===1)return assigned?'F':'T';
+ return'T'
+}
 function shiftDataStatus(data,p,d){
  const is=iso(d),ov=(data.ov||{})[p.id+'|'+is];if(ov)return ov;
  if((p.vac||[]).some(v=>v&&v.s&&v.e&&is>=v.s&&is<=v.e))return'FE';
- const g=shiftDataGroup(p,is),w=d.getDay(),wi=weekInfo(d);
- if(g==='E')return'F';
- if(w===0)return g===wi.sun?'P':'F';
- if(w===6)return g===wi.sat?'P':'F';
- return'T'
+ return shiftExpectedStatus(p,d)
 }
 function shiftWeekendSnapshot(data,pid){
  const p=(data.people||[]).find(x=>x.id===pid);if(!p)return null;
@@ -1453,21 +1474,23 @@ function shiftWeekendSnapshot(data,pid){
  }
  return{at:data.at||'',weekends}
 }
+function shiftBuildBaseline(data){const people={};(data.people||[]).forEach(p=>{const snap=shiftWeekendSnapshot(data,p.id);if(snap)people[p.id]=snap});return{v:3,at:data.at||'',people}}
 function shiftRead(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
 function shiftWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}}
 function shiftRemove(key){try{localStorage.removeItem(key)}catch(e){}}
-function shiftCompare(p,before,after){
+function shiftCompare(data,p,before,after){
  const out=[];if(!before||!after||!before.weekends||!after.weekends)return out;
  Object.keys(after.weekends).forEach(sat=>{
   if(before.weekends[sat]===undefined)return;
-  const [oldSat,oldSun]=String(before.weekends[sat]).split('/'),[newSat,newSun]=String(after.weekends[sat]).split('/');
-  let from='',to='';
-  if(oldSat==='P'&&newSat!=='P'&&oldSun!=='P'&&newSun==='P'){from='sábado';to='domingo'}
-  else if(oldSun==='P'&&newSun!=='P'&&oldSat!=='P'&&newSat==='P'){from='domingo';to='sábado'}
-  if(from){
-   const sunday=iso(addD(pISO(sat),1)),id=[p.id,sat,from,to,before.at||'',after.at||''].join('|');
-   out.push({id,kind:'weekend',saturday:sat,sunday,before:from,after:to})
-  }
+  const sunday=iso(addD(pISO(sat),1)),[oldSat,oldSun]=String(before.weekends[sat]).split('/'),[newSat,newSun]=String(after.weekends[sat]).split('/'),rule=shiftPlantaoDay(p,sat);
+  if(rule==='sabado'&&oldSat==='P'&&newSat!=='P'&&oldSun!=='P'&&newSun==='P'){const id=[p.id,sat,'transfer-sab-dom',before.at||'',after.at||''].join('|');out.push({id,kind:'transfer',saturday:sat,sunday,before:'sabado',after:'domingo',rule});return}
+  if(rule==='domingo'&&oldSun==='P'&&newSun!=='P'&&oldSat!=='P'&&newSat==='P'){const id=[p.id,sat,'transfer-dom-sab',before.at||'',after.at||''].join('|');out.push({id,kind:'transfer',saturday:sat,sunday,before:'domingo',after:'sabado',rule});return}
+  [[sat,oldSat,newSat],[sunday,oldSun,newSun]].forEach(([date,oldStatus,newStatus])=>{
+   if(oldStatus===newStatus)return;
+   const expected=p.vac&&p.vac.some(v=>v.s&&v.e&&date>=v.s&&date<=v.e)?'FE':shiftExpectedStatus(p,pISO(date));if(newStatus===expected)return;
+   const day=date===sat?'sabado':'domingo',id=[p.id,date,oldStatus,newStatus,before.at||'',after.at||''].join('|');
+   out.push({id,kind:'rule',date,day,rule:shiftPlantaoDay(p,date),previous:oldStatus,actual:newStatus,expected})
+  });
  });
  return out
 }
@@ -1481,7 +1504,7 @@ function queueWeekendShiftChanges(data,priorData){
   if(!before&&SHIFT_BASELINE&&SHIFT_BASELINE.people&&SHIFT_BASELINE.people[p.id])before=SHIFT_BASELINE.people[p.id];
   if(!before&&priorData&&priorData.people)before=shiftWeekendSnapshot(priorData,p.id);
   if(!before){shiftWrite(snapshotKey,next);return}
-  const found=shiftCompare(p,before,next);
+  const found=shiftCompare(data,p,before,next);
   if(pending){
    const byId=new Map((pending.events||[]).map(e=>[e.id,e]));
    found.forEach(e=>byId.set(e.id,e));
@@ -1504,10 +1527,12 @@ function showPendingShiftNotice(){
  const sig=events.map(c=>c.id).join('~');if(!el.hidden&&el.dataset.noticeSignature===sig)return;
  el.dataset.noticeSignature=sig;
  el.innerHTML='<div class="shift-notice-card"><span class="shift-notice-k">Mudança na sua escala</span><h2 id="shiftNoticeTitle">Sua rotina de plantão mudou</h2><p class="lead">Confira a alteração na sua escala de fim de semana:</p><div class="shift-changes">'+events.map(c=>{
-  const msg=c.kind==='weekend'
-   ?'Seu plantão de <b>'+esc(c.before)+'</b> em '+dm(c.before==='sábado'?c.saturday:c.sunday)+' foi transferido para <b>'+esc(c.after)+'</b> em '+dm(c.after==='sábado'?c.saturday:c.sunday)+'.'
-   :'A partir de '+esc(dmy(c.from))+', seu plantão passa de <b>'+esc(c.before)+'</b> para <b>'+esc(c.after)+'</b>.';
-  const dateLabel=c.kind==='weekend'?('Fim de semana de '+dm(c.saturday)):'Mudança a partir de '+dmy(c.from);
+  const msg=c.kind==='transfer'
+   ?'Seu plantão foi alterado de <b>'+esc(c.before==='sabado'?'sábado':'domingo')+'</b> em '+dm(c.before==='sabado'?c.saturday:c.sunday)+' para <b>'+esc(c.after==='sabado'?'sábado':'domingo')+'</b> em '+dm(c.after==='sabado'?c.saturday:c.sunday)+'. Sua regra cadastrada é <b>'+esc(c.rule==='sabado'?'sábado':'domingo')+'</b>.'
+   :c.kind==='rule'
+    ?(c.actual==='P'?'A escala marcou plantão no <b>'+esc(c.day==='sabado'?'sábado':'domingo')+'</b> ('+dm(c.date)+'), mas sua regra cadastrada é <b>'+esc(c.rule==='sabado'?'sábado':'domingo')+'</b>.':'Seu dia de plantão ('+esc(c.day==='sabado'?'sábado':'domingo')+' '+dm(c.date)+') foi alterado de <b>'+esc(c.previous)+'</b> para <b>'+esc(c.actual)+'</b>. Sua regra é <b>'+esc(c.rule==='sabado'?'sábado':'domingo')+'</b>.')
+    :'A partir de '+esc(dmy(c.from))+', sua regra de plantão passa de <b>'+esc(c.before==='sabado'?'sábado':'domingo')+'</b> para <b>'+esc(c.after==='sabado'?'sábado':'domingo')+'</b>.';
+  const dateLabel=c.kind==='transfer'||c.kind==='rule'?('Fim de semana de '+dm(c.saturday||c.date)):'Regra a partir de '+dmy(c.from);
   return'<article class="shift-change"><span class="shift-change-date">'+dateLabel+'</span><div class="shift-change-text">'+msg+'</div></article>'
  }).join('')+'</div><p class="lead">A mudança já está registrada na escala publicada.</p><div class="mfoot"><button type="button" class="btn btn-primary" data-shift-ack>Ciente</button></div></div>';
  el.hidden=false;
@@ -1552,9 +1577,9 @@ const MINSH=2;
 
 /* ============ cobertura: plantão desfalcado → alguém de outro grupo cobre e folga na MESMA semana (dom–sáb) ============ */
 function plGaps(a,b){const out=[],A=active();for(let d=new Date(a);d<=b;d=addD(d,1)){if(d.getDay()%6)continue;const ps=A.filter(p=>duty(p,d));if(ps.length>=3)continue;
- const wi=weekInfo(d),g=d.getDay()===0?wi.sun:wi.sat,aus=A.filter(p=>groupAt(p,iso(d))===g&&!WORK(status(p,d)));out.push({d,g,n:ps.length,ps,aus})}return out}
+ const wi=iso(d)<'2027-01-01'?weekInfoLegacy(d):weekInfo(d),g=d.getDay()===0?wi.sun:wi.sat,aus=A.filter(p=>assignedOnWeekendDay(p,d)&&!WORK(status(p,d)));out.push({d,g,n:ps.length,ps,aus})}return out}
 function coverCands(gp,used){const d=gp.d,w0=wStart(d),A=active(),sat=d.getDay()===6,other=addD(d,sat?1:-1),wk=[...Array(7)].map((_,i)=>addD(w0,i));
- return A.filter(o=>{const st=status(o,d);return groupAt(o,iso(d))!=='E'&&!WORK(st)&&st!=='FE'&&st!=='FC'&&!wk.some(x=>['FE','FC'].includes(status(o,x)))})
+ return A.filter(o=>{const st=status(o,d);return groupAt(o,iso(d))!=='E'&&!assignedOnWeekendDay(o,d)&&!WORK(st)&&st!=='FE'&&st!=='FC'&&!wk.some(x=>['FE','FC'].includes(status(o,x)))})
   .map(o=>{const comp=(sat?[5,4,3,2,1]:[1,2,3,4,5]).map(i=>addD(w0,i)).find(x=>status(o,x)==='T'&&!holOn(x)&&(([m,t])=>m>=MINSH&&t>=MINSH)(shiftCov(x,p=>p===o)));
    let pl=0,ex=0;for(let k=-42;k<=42;k++){const x=addD(d,k);if(duty(o,x)){pl++;if(isOv(o,x))ex++}}
    return{o,comp,dbl:duty(o,other),near:[-7,7,-6,6,-8,8].some(k=>duty(o,addD(d,k))),pl,ex,used:(used&&used[o.id])||0}})
@@ -1794,7 +1819,7 @@ function vacWarnings(p,y=V.vy){const w=[],vs=yearVac(p,y).map(x=>x.v),tot=vacTot
  return[...new Set(w)]}
 function renderPeople(){renderSeg('pgrpSeg',V.pgrp,'pgrp');setLabel('pyLabel','Férias '+V.vy);document.getElementById('plcfg').innerHTML=(()=>{const A=active(),n=[1,2,3,4,5].map(w=>A.filter(p=>(p.home||[]).includes(w)).length),mx=Math.max(1,...n);return`${IC('home',14)}<span class="hs-t">Home office</span>${[1,2,3,4,5].map((w,i)=>`<span class="hs-d${n[i]?'':' z'}" title="${WDL[w]}: ${n[i]} em home"><i style="height:${4+n[i]/mx*12}px"></i>${WD[w].slice(0,3)}<b>${n[i]}</b></span>`).join('')}`})();const q=V.pq.trim().toLowerCase(),t=todayISO();
  const list=S.people.filter(p=>(V.pgrp==='Todos'||p.group===V.pgrp)&&p.name.toLowerCase().includes(q));let ci=0;
- const card=p=>{ci++;const VY=V.vy,yv=yearVac(p,VY),tg=vacTarget(p,VY),tot=vacTot(p,VY),vs=vacState(p),ws=vacWarnings(p,VY),others=(p.vac||[]).filter(v=>v.s&&v.e&&vref(v)!==VY).sort((a,b)=>a.s<b.s?-1:1),j1=jornada(p.start,p.end,p.bS,p.bE),j2=jornada(p.wS,p.wE,p.wbS,p.wbE);
+ const card=p=>{ci++;const VY=V.vy,yv=yearVac(p,VY),tg=vacTarget(p,VY),tot=vacTot(p,VY),vs=vacState(p),ws=vacWarnings(p,VY),others=(p.vac||[]).filter(v=>v.s&&v.e&&vref(v)!==VY).sort((a,b)=>a.s<b.s?-1:1),j1=jornada(p.start,p.end,p.bS,p.bE),j2=jornada(p.wS,p.wE,p.wbS,p.wbE),ruleDay=plantaoDayAt(p,plantaoRuleDate());
   const tag=p.active===false?'<span class="tag off">Inativo</span>':vs.k==='now'?'<span class="tag vac">De férias</span>':'';
   const last=p.tl[p.tl.length-1],prev=p.tl[p.tl.length-2];
   const note=prev?(last.from>t?`${IC('arrow',13)}No Grupo ${prev.group} até ${dmy(iso(addD(pISO(last.from),-1)))} · <b>Grupo ${last.group} a partir de ${dmy(last.from)}</b>`:`${IC('arrow',13)}Grupo ${last.group} desde ${dmy(last.from)} · antes no Grupo ${prev.group}`):'';
@@ -1815,6 +1840,7 @@ function renderPeople(){renderSeg('pgrpSeg',V.pgrp,'pgrp');setLabel('pyLabel','F
   </section>
   <section class="pc-jr" aria-label="Jornada de ${esc(p.name)}">
    <div class="jr-h"><strong>${IC('cal',14)}Jornada</strong>${(()=>{const d=p.active!==false&&p.group!=='E'&&nextDuty(p);return d?`<span class="jr-nx">Próximo plantão <b>${WD[d.getDay()]} ${dm(iso(d))}</b> · ${relDay(d)}</span>`:''})()}</div>
+   <div class="plantao-rule"><span class="plantao-rule-label">Regra de plantão<small>${plantaoRuleDate()==='2027-01-01'?'Vigente a partir de jan/2027':'Regra atual'}</small></span><div class="plantao-rule-controls" role="group" aria-label="Regra de plantão de ${esc(p.name)}"><button type="button" data-plantao-day="sabado" data-pid4="${p.id}" aria-pressed="${ruleDay==='sabado'}" class="${ruleDay==='sabado'?'on':''}">Sábado</button><button type="button" data-plantao-day="domingo" data-pid4="${p.id}" aria-pressed="${ruleDay==='domingo'}" class="${ruleDay==='domingo'?'on':''}">Domingo</button></div></div>
    <div class="jr-row"><span class="jr-l">Seg a sex</span><input class="input" type="time" value="${p.start||''}" data-pf="start" data-pid2="${p.id}" aria-label="Entrada de segunda a sexta"><span class="jr-to">até</span><input class="input" type="time" value="${p.end||''}" data-pf="end" data-pid2="${p.id}" aria-label="Saída de segunda a sexta"><em>${dur(p.start,p.end,p.bS,p.bE)||''}</em></div>
    ${p.group==='E'?`<div class="jr-row"><span class="jr-l">Plantão</span><span class="jr-na">não faz plantão (Apoio)</span></div>`:`<div class="jr-row pl"><span class="jr-l">Plantão<small>sáb · dom</small></span><input class="input" type="time" value="${p.wS||''}" data-pf="wS" data-pid2="${p.id}" aria-label="Entrada no plantão"><span class="jr-to">até</span><input class="input" type="time" value="${p.wE||''}" data-pf="wE" data-pid2="${p.id}" aria-label="Saída no plantão"><em>${dur(p.wS,p.wE,p.wbS,p.wbE)||(p.wS||p.wE?'':'a definir')}</em></div>`}
    <div class="jr-row ho"><span class="jr-l">Home office<small>dias fixos</small></span><div class="hodays" role="group" aria-label="Dias de home office">${[1,2,3,4,5].map(w=>`<button type="button" class="${(p.home||[]).includes(w)?'on':''}" data-hoday="${w}" data-pid3="${p.id}" aria-pressed="${(p.home||[]).includes(w)}" title="${WDL[w]}">${WD[w].slice(0,3)}</button>`).join('')}</div></div>
@@ -1843,6 +1869,11 @@ function setVac(pid,i,f,v){const p=S.people.find(x=>x.id===pid);if(!p)return;con
  else if(a.e<a.s){toast('O fim não pode ser antes do início');renderPeople();return}
  else if(nv.some(o=>o!==a&&o.s&&o.e&&!(o.e<a.s||a.e<o.s))){toast('Este período se sobrepõe a outro período de férias');renderPeople();return}
  commit(()=>{p.vac=nv},`Férias de ${p.name} (${Y}) atualizadas`)}
+function setPlantaoDay(pid,day){
+ const p=S.people.find(x=>x.id===pid);if(!p||!['sabado','domingo'].includes(day))return;
+ const from=plantaoRuleDate();if(plantaoDayAt(p,from)===day)return;
+ commit(()=>{const base=(p.plantaoTl&&p.plantaoTl.length?p.plantaoTl:[{from:'',day:['A','B'].includes(groupAt(p,from))?'domingo':'sabado'}]).filter(e=>!e.from||e.from<from);if(!base.length)base.push({from:'',day:'domingo'});base.push({from,day});p.plantaoTl=base.sort((a,b)=>String(a.from||'').localeCompare(String(b.from||'')));p.plantaoDay=day},p.name+': regra de plantão '+(day==='sabado'?'sábado':'domingo')+' a partir de '+dmy(from))
+}
 function setField(pid,k,v){const p=S.people.find(x=>x.id===pid);if(!p)return;
  if(k==='group'){if(v!==p.group)openMove(pid,v,null,'people');return}
  if(k==='name'){v=v.trim();if(!v){toast('O nome não pode ficar vazio');renderPeople();return}if(S.people.some(x=>x.id!==pid&&x.name.toLowerCase()===v.toLowerCase())){toast('Já existe uma pessoa com esse nome');renderPeople();return}}
@@ -2244,6 +2275,7 @@ document.addEventListener('focusout',e=>{const t=e.target;if(!(t.matches&&t.matc
  if(t.dataset.vac&&t.type==='date')return setTimeout(()=>fieldCommit(t),0);if(t.dataset.pf||t.dataset.plcfg)fieldCommit(t);
  if(!stay)setTimeout(()=>{const a=document.activeElement;if(!(a&&box.isConnected&&box.contains(a)))flushRender()},0)},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.matches&&t.matches('#plist input,#plcfg input')){e.preventDefault();t.blur()}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-plantao-day]');if(!b||RO())return;setPlantaoDay(b.dataset.pid4,b.dataset.plantaoDay);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hoday]');if(!b||RO())return;const p=S.people.find(x=>x.id===b.dataset.pid3);if(!p)return;const w=+b.dataset.hoday,h=new Set(p.home||[]);h.has(w)?h.delete(w):h.add(w);
  commit(()=>{p.home=[...h].sort()},`${p.name}: ${h.size?'home office às '+[...h].sort().map(x=>WDL[x]).join(', '):'sem home office fixo'}`)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('pc-more')){d.closest('.pc').classList.toggle('editing',d.open);if(!d.open)flushRender()}},true);
@@ -2342,7 +2374,18 @@ async function pubData(){const full=!!S.cfg.pubFull,names={},abono={};
  Object.entries(S.kt||{}).forEach(([k,v])=>{if(/:(name|abono)$/.test(k))return;if(k.startsWith('o:')&&later(k.slice(2)))ktx[k]=v;else kt[k]=v});
  return{mode:'pub',at:new Date().toISOString(),people,ov,cfg:Object.assign({},S.cfg,{relUntil:lim}),seedV:S.seedV,kt,priv:await sealPriv({names,abono,ovx,ktx},GPW)}}
 function withPw(fn){if(GPW)return fn();needPw(fn)}
-function pubHTML(data){const re=/<script id="teamdata" type="application\/json">[\s\S]*?<\/script>/;if(!re.test(SRC))throw new Error('slot');let html=SRC.replace(re,()=>'<script id="teamdata" type="application/json">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</'+'script>');const cr=/<script id="compdata" type="application\/json">[\s\S]*?<\/script>/;if(!cr.test(html))throw new Error('slot de compensações');return html.replace(cr,()=>'<script id="compdata" type="application/json">'+JSON.stringify(normComp(S.comp||{})).replace(/</g,'\\u003c')+'</'+'script>')}
+function replacePublishedJSON(html,id,value){
+ const tag='<script id="'+id+'" type="application/json">',a=html.indexOf(tag);if(a<0)throw new Error('slot '+id);
+ const endTag='</'+'script>',z=html.indexOf(endTag,a);if(z<0)throw new Error('fechamento '+id);
+ const json=JSON.stringify(value).replace(/</g,String.fromCharCode(92)+'u003c');
+ return html.slice(0,a)+tag+json+endTag+html.slice(z+endTag.length)
+}
+function pubHTML(data){
+ let html=replacePublishedJSON(SRC,'teamdata',data);
+ html=replacePublishedJSON(html,'compdata',normComp(S.comp||{}));
+ const base=TD&&TD.people?shiftBuildBaseline(TD):SHIFT_BASELINE;
+ return replacePublishedJSON(html,'shiftbaseline',base||{v:3,people:{}})
+}
 function markPublished(data){snapshot('publicado',true);TD=JSON.parse(JSON.stringify(data));COMP_PUB=normComp(S.comp||{});openPriv(TD.priv,GPW).then(p=>{PRIV=p});setMeta(data.at,dataSig());save(1)}
 function publishTeam(){return withPw(async()=>{let out,data=await pubData();try{out=pubHTML(data)}catch(e){return toast('Não foi possível gerar o arquivo')}
  download(new Blob([out],{type:'text/html'}),'index.html');markPublished(data);renderAll();toast('index.html gerado · envie ao repositório para atualizar o link')})}
