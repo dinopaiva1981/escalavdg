@@ -1466,7 +1466,7 @@ function shiftDataStatus(data,p,d){
  return shiftExpectedStatus(p,d)
 }
 function shiftWeekendSnapshot(data,pid){
- const p=(data.people||[]).find(x=>x.id===pid);if(!p)return null;
+ const raw=(data.people||[]).find(x=>x.id===pid);if(!raw)return null;const p=normPerson(raw);
  const t=today(),start=D(t.getFullYear(),t.getMonth()-1,1),end=D(t.getFullYear()+1,t.getMonth()+1,0),weekends={};
  for(let d=start;d<=end;d=addD(d,1))if(d.getDay()===6){
   const su=addD(d,1);if(su>end)continue;
@@ -1479,7 +1479,7 @@ function shiftRead(key){try{return JSON.parse(localStorage.getItem(key)||'null')
 function shiftWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}}
 function shiftRemove(key){try{localStorage.removeItem(key)}catch(e){}}
 function shiftCompare(data,p,before,after){
- const out=[];if(!before||!after||!before.weekends||!after.weekends)return out;
+ p=normPerson(p);const out=[];if(!before||!after||!before.weekends||!after.weekends)return out;
  Object.keys(after.weekends).forEach(sat=>{
   if(before.weekends[sat]===undefined)return;
   const sunday=iso(addD(pISO(sat),1)),[oldSat,oldSun]=String(before.weekends[sat]).split('/'),[newSat,newSun]=String(after.weekends[sat]).split('/'),rule=shiftPlantaoDay(p,sat);
