@@ -787,6 +787,127 @@ body.ro .ved{display:none}
 .day.lk{opacity:.55;display:flex;flex-direction:column;gap:6px}.day.lk .lkt{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--fa)}
 .md.lk{--mbg:var(--s2);--mtx:var(--fa);opacity:.7}
 @media(max-width:860px){.monthnav{flex-wrap:wrap}.relbox{order:-1;width:100%;justify-content:space-between;margin:0 0 6px;flex-wrap:wrap}.rel-l{white-space:normal}.relnote{flex-wrap:wrap}.relnote .btn{margin-left:0}}
+
+/* ===================== R20 · conforto de leitura e área útil ===================== */
+/* Escala tipográfica: menos microtexto e hierarquia mais regular. */
+body{font-size:15px;line-height:1.58}
+.bar,.crawl{max-width:2160px}
+.bar{padding-inline:clamp(16px,2vw,40px);gap:clamp(14px,1.5vw,22px)}
+main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
+.vhead{gap:18px;margin-bottom:22px}
+.vhead h1{font-size:clamp(26px,1.55vw,30px);line-height:1.12}
+.vhead p{font-size:14px;line-height:1.55}
+.monthnav{gap:8px}
+.monthnav .label{font-size:19px;min-width:160px}
+.tab{font-size:13.5px}
+.btn{font-size:13.5px}
+.btn-sm{font-size:13px}
+.rolechip{font-size:13px}
+.saved{font-size:12px}
+.seg button{font-size:13px}
+.chip{font-size:13px}
+.toolbar{padding:14px 18px;gap:14px;font-size:14px}
+.toolbar .left,.toolbar .right{gap:11px}
+.toolbar .search .input{font-size:13.5px}
+.now{margin-bottom:14px}
+.now-a b{font-size:16px}
+.now-a span{font-size:13px}
+.now .nl{font-size:13.5px;line-height:1.5}
+.now .nx{font-size:13px}
+.now .nw em{font-size:12.5px}
+.stat{font-size:12.5px;min-height:32px}
+.kpis{margin-bottom:14px}
+.kpi{padding:13px 20px}
+.kpi .num{font-size:26px}
+.kpi .k{font-size:12.5px}
+.kpi .d{font-size:12px}
+.notes{margin-bottom:14px}
+.notes-h{font-size:14px;min-height:50px;padding:11px 17px}
+.nch{font-size:12.5px;height:28px}
+.nmore{font-size:13px}
+.selbar{font-size:13px}
+.selbar .nx{font-size:12.5px}
+.relbox{font-size:13px}
+.relnote{font-size:13.5px;line-height:1.5;padding:12px 14px 12px 17px}
+.legwrap{padding:14px 18px 16px}
+.legwrap .legend{font-size:13px;gap:12px 20px}
+.legwrap .foot-tip{font-size:12.5px}
+.rule{font-size:13px;line-height:1.7;padding:16px 18px}
+
+/* Mês inteiro: linhas com mais ar e nomes/horários mais legíveis.
+   O modo semana (.wkm) mantém sua densidade própria. */
+.grid:not(.wkm){font-size:13px}
+.grid:not(.wkm) thead th{padding:10px 2px 9px}
+.grid:not(.wkm) thead th .wd{font-size:10.5px;letter-spacing:.045em}
+.grid:not(.wkm) thead th .dn{font-size:15px;min-width:27px;height:25px}
+.grid:not(.wkm) thead .namecol{font-size:11px;padding-inline:14px}
+.grid:not(.wkm) thead .tot{font-size:10.5px}
+.grid:not(.wkm) tbody tr.prow>td{padding:6px 3px}
+.grid:not(.wkm) tbody tr.prow .pn{gap:4px;padding-left:5px}
+.grid:not(.wkm) tbody tr.prow .grip{width:20px;height:34px}
+.grid:not(.wkm) tbody tr.prow .pname{padding:8px 11px 8px 4px;gap:1px}
+.grid:not(.wkm) tbody tr.prow .pname .n{font-size:14px;line-height:1.28}
+.grid:not(.wkm) tbody tr.prow .pname .m{font-size:11.5px;line-height:1.35;gap:7px}
+.grid:not(.wkm) tbody tr.prow .c{height:34px;border-radius:8px;font-size:12px}
+.grid:not(.wkm) tbody tr.prow .c.hh{font-size:11.5px}
+.grid:not(.wkm) tbody tr.prow .c .f{font-size:11px;letter-spacing:0}
+.grid:not(.wkm) tbody tr.grow .gl{padding:8px 14px;font-size:11px}
+.grid:not(.wkm) tfoot td{font-size:12.5px;padding:9px 3px}
+.grid:not(.wkm) tfoot .namecol{font-size:11.5px;padding:9px 14px}
+.grid:not(.wkm) tfoot td small{font-size:10px}
+.tw{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+
+/* Tablets: mantém o calendário amplo e navegável por rolagem horizontal. */
+@media(max-width:1180px){
+ main{padding-inline:22px}
+ .grid:not(.wkm) tbody tr.prow>td{padding-block:5px}
+ .grid:not(.wkm) tbody tr.prow .c{height:33px}
+ .toolbar{padding:13px 15px}
+}
+@media(max-width:860px){
+ main{padding:20px 16px 64px}
+ .bar{padding-inline:16px}
+ .vhead{margin-bottom:18px}
+ .vhead h1{font-size:25px}
+ .vhead p{font-size:13.5px}
+ .grid:not(.wkm){min-width:1080px}
+ .grid:not(.wkm) tbody tr.prow>td{padding-block:5px}
+ .grid:not(.wkm) tbody tr.prow .pname .n{font-size:13.5px}
+ .grid:not(.wkm) tbody tr.prow .c{height:32px;font-size:11.5px}
+ .grid:not(.wkm) tbody tr.prow .c .f{font-size:10.5px}
+ .toolbar{padding:12px 14px}
+ .notes-h{font-size:13.5px}
+}
+@media(max-width:560px){
+ main{padding:16px 12px 56px}
+ .bar{padding:9px 12px;gap:8px}
+ .vhead{gap:12px;margin-bottom:16px}
+ .vhead h1{font-size:23px}
+ .vhead p{font-size:13px}
+ .monthnav{width:100%;justify-content:space-between;gap:4px}
+ .monthnav .label{min-width:0;flex:1;font-size:17px}
+ .toolbar{padding:10px 12px;gap:10px}
+ .toolbar .left,.toolbar .right{width:100%;gap:8px}
+ .toolbar .right{justify-content:flex-start}
+ .grid:not(.wkm){min-width:1080px;font-size:12px}
+ .grid:not(.wkm) thead th{padding:8px 1px 7px}
+ .grid:not(.wkm) thead th .wd{font-size:9.5px}
+ .grid:not(.wkm) thead th .dn{font-size:13px;min-width:23px;height:22px}
+ .grid:not(.wkm) tbody tr.prow>td{padding-block:4px;padding-inline:2px}
+ .grid:not(.wkm) tbody tr.prow .pname{padding:7px 5px 7px 2px}
+ .grid:not(.wkm) tbody tr.prow .pname .n{font-size:12.5px}
+ .grid:not(.wkm) tbody tr.prow .c{height:29px;font-size:10.5px;border-radius:6px}
+ .grid:not(.wkm) tbody tr.prow .c .f{font-size:9.5px}
+ .grid:not(.wkm) tfoot td{font-size:11px;padding:7px 1px}
+ .grid:not(.wkm) tfoot td small{font-size:9px}
+ .notes-h{align-items:flex-start;padding:10px 12px}
+ .nmore{font-size:12px}
+ .legwrap{padding:12px}
+ .rule{font-size:12.5px;padding:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ .tw{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
