@@ -2492,7 +2492,7 @@ let updShownAt='';async function checkUpdate(){if(!/^https?:$/.test(location.pro
   }
  }
 }catch(e){}}
-setTimeout(checkUpdate,2500);setInterval(checkUpdate,30*1000);
+setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*1000);
 document.fonts&&document.fonts.ready.then(moveInd);
 setTimeout(()=>loadLib('PDFLib',PDFLIB).catch(()=>{}),2500);
 </script></body></html>
