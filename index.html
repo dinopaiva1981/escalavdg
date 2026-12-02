@@ -924,6 +924,14 @@ main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
 .shift-change-text b{color:var(--tx)}
 .shift-notice-card .mfoot{display:flex;justify-content:flex-end;margin-top:18px}
 @media(max-width:600px){.shift-notice-card{padding:20px;border-radius:19px}.shift-notice-card h2{font-size:21px}}
+
+/* R20 refinement · campo de busca Pessoas ocupa espaço real da toolbar */
+.toolbar .search.people-search{flex:1 1 420px;min-width:280px;max-width:700px}
+.toolbar .search.people-search .input{width:100%}
+@media(max-width:560px){
+ .toolbar .search.people-search{flex:1 1 100%;min-width:100%;max-width:none}
+ .toolbar .search.people-search .input{width:100%}
+}
 </style>
 </head>
 <body>
