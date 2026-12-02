@@ -481,6 +481,20 @@ body.dock-on .toast{bottom:104px}body.dock-on main{padding-bottom:120px}
 .lv-g{display:inline-flex;align-items:center;gap:8px;min-width:0}.lv-g span{color:var(--mu);font-size:12px}.lv-n{margin-left:auto;color:var(--mu);font-size:12px}.lv-n b{color:var(--tx)}
 @media(max-width:860px){.lv-n{margin-left:0}.lv-g{flex-wrap:wrap}.lv-g span{flex-basis:100%}}
 @media(max-width:560px){.toolbar .left{flex:1 1 100%;min-width:0}.toolbar .left>*{min-width:0;max-width:100%}.search{flex:1 1 100%}.toolbar .right{width:100%;justify-content:flex-end}}
+
+.shift-notice{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:18px;background:rgba(5,5,8,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .2s ease}
+.shift-notice[hidden]{display:none}
+.shift-notice-card{width:min(520px,100%);max-height:min(82vh,720px);overflow:auto;background:var(--s1);border:1px solid var(--ln2);border-radius:22px;box-shadow:var(--shadow);padding:24px;animation:mIn .35s var(--spring)}
+.shift-notice-k{display:inline-flex;align-items:center;gap:7px;color:var(--ac-ink);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.shift-notice-card h2{margin:9px 0 7px;font-size:23px;letter-spacing:-.035em}
+.shift-notice-card .lead{margin:0;color:var(--mu);font-size:13.5px;line-height:1.55}
+.shift-changes{display:grid;gap:9px;margin:18px 0}
+.shift-change{display:grid;gap:8px;padding:14px;border:1px solid var(--ln);border-radius:14px;background:var(--s2)}
+.shift-change-date{font-size:11px;color:var(--mu);font-weight:700}
+.shift-change-text{font-size:14px;line-height:1.5}
+.shift-change-text b{color:var(--tx)}
+.shift-notice-card .mfoot{display:flex;justify-content:flex-end;margin-top:18px}
+@media(max-width:600px){.shift-notice-card{padding:20px;border-radius:19px}.shift-notice-card h2{font-size:21px}}
 .onb{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:fade .3s ease}
 .onb[hidden]{display:none}
 .onb-card{display:grid;grid-template-columns:1.05fr 1fr;width:min(860px,100%);min-height:420px;border-radius:26px;overflow:hidden;background:var(--s1);border:1px solid var(--ln2);box-shadow:var(--shadow);animation:mIn .5s var(--spring)}
@@ -954,6 +968,7 @@ body.ro .ved{display:none}
 
 <div class="pop" id="pop" role="dialog" aria-label="Alterar status"></div>
 <div class="mbg" id="mbg"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="shift-notice" id="shiftNotice" hidden role="dialog" aria-modal="true" aria-labelledby="shiftNoticeTitle"></div>
 <div class="dock" id="dock" aria-live="polite"></div>
 <div class="onb" id="onb" hidden="" role="dialog" aria-modal="true" aria-label="Boas-vindas"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -1271,7 +1286,36 @@ function renderSelbar(){renderDock();const el=document.getElementById('selbar');
  const nd2=nextDuty(p);el.innerHTML=`<b>${esc(p.name)}</b>${nd2?`<span class="nx">Próximo plantão: <b>${WD[nd2.getDay()].toLowerCase()} ${dm(iso(nd2))}</b> · ${relDay(nd2)}</span>`:''}<span class="st">${ORDER.filter(k=>c[k]).map(k=>`<i class="sw s-${k}" title="${ST[k].l}">${c[k]} ${ST[k].s}</i>`).join('')}</span><button type="button" class="btn btn-sm btn-ghost" data-pp="${p.id}" title="PDF com a escala do ano desta pessoa">${IC('file',13)}Escala de ${esc(p.name)}</button><button type="button" class="btn btn-sm btn-ghost btn-icon" data-selrow="${p.id}" aria-label="Limpar seleção">${IC('x',13)}</button>`;el.classList.add('on')}
 let ME=null;try{ME=localStorage.getItem('esc-me')}catch(e){}
 function meP(){return ME&&S.people.find(p=>p.id===ME&&p.active!==false)||null}
-function setMe(id){ME=id||null;try{id?localStorage.setItem('esc-me',id):localStorage.removeItem('esc-me')}catch(e){}V.sel=ME;renderEscala()}
+function setMe(id){ME=id||null;try{id?localStorage.setItem('esc-me',id):localStorage.removeItem('esc-me')}catch(e){}V.sel=ME;renderEscala();setTimeout(showPendingShiftNotice,40)}
+/* Detecta trocas de sábado/domingo pelo histórico de grupos publicado.
+   A/B = rodízio de domingo; C/D = rodízio de sábado. */
+const SHIFT_ACK_PREFIX='esc-shift-ack-v1:';
+function shiftSide(g){return g==='A'||g==='B'?'domingo':g==='C'||g==='D'?'sábado':null}
+function shiftChanges(p){
+ const tl=(p.tl||[]).slice().sort((a,b)=>String(a.from||'').localeCompare(String(b.from||''))),out=[];
+ for(let i=1;i<tl.length;i++){
+  const before=shiftSide(tl[i-1].group),after=shiftSide(tl[i].group),from=String(tl[i].from||'');
+  if(from&&/^\d{4}-\d{2}-\d{2}$/.test(from)&&before&&after&&before!==after)
+   out.push({id:[p.id,from,tl[i-1].group,tl[i].group].join('|'),from,before,after});
+ }
+ return out
+}
+function showPendingShiftNotice(){
+ if(!RO())return;
+ const p=meP();if(!p)return;
+ let saved=[];try{saved=JSON.parse(localStorage.getItem(SHIFT_ACK_PREFIX+p.id)||'[]')}catch(e){}
+ if(!Array.isArray(saved))saved=[];
+ const ack=new Set(saved),pending=shiftChanges(p).filter(c=>!ack.has(c.id)).sort((a,b)=>a.from.localeCompare(b.from));
+ if(!pending.length)return;
+ const el=document.getElementById('shiftNotice');if(!el||!el.hidden)return;
+ el.innerHTML='<div class="shift-notice-card"><span class="shift-notice-k">Mudança na sua escala</span><h2 id="shiftNoticeTitle">Sua rotina de plantão mudou</h2><p class="lead">Confira a alteração na sua escala de fim de semana:</p><div class="shift-changes">'+pending.map(c=>'<article class="shift-change"><span class="shift-change-date">A partir de '+esc(dmy(c.from))+'</span><div class="shift-change-text">Seu plantão passa de <b>'+c.before+'</b> para <b>'+c.after+'</b>.</div></article>').join('')+'</div><p class="lead">A mudança já está registrada na escala publicada.</p><div class="mfoot"><button type="button" class="btn btn-primary" data-shift-ack>Ciente</button></div></div>';
+ el.hidden=false;
+ const btn=el.querySelector('[data-shift-ack]');
+ if(btn)btn.addEventListener('click',()=>{
+  try{localStorage.setItem(SHIFT_ACK_PREFIX+p.id,JSON.stringify([...new Set([...saved,...pending.map(c=>c.id)])]))}catch(e){}
+  el.hidden=true;
+ });
+}
 function stLabel(p,d){const s=status(p,d),h=dayHours(p,d,s),ho=isHome(p,d,s);return{s,h,ho,t:(s==='P'?'Plantão':s==='T'?'Trabalho':ST[s].l)+(ho?' · home office':'')}}
 function renderMe(){const el=document.getElementById('me');if(!RO()||!S.people.length){el.innerHTML='';return}const p=meP();
  if(!p){el.innerHTML=`<div class="card meask">${IC('users',18)}<div><b>Veja a sua escala em destaque</b><span>Escolha seu nome uma vez — fica salvo neste aparelho.</span></div><select class="input" id="meSel" aria-label="Seu nome"><option value="">Selecione seu nome</option>${S.people.filter(x=>x.active!==false).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>`;return}
@@ -2061,7 +2105,7 @@ function setRole(r,keep){setTimeout(()=>{if(document.getElementById('login').hid
 function pubLabel(){return TD&&TD.at?`${new Date(TD.at).toLocaleDateString('pt-BR')} ${new Date(TD.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}
 function applyRole(){document.body.classList.toggle('ro',RO());if(RO()&&V.tab==='pessoas'){V.tab='';go('escala')}document.getElementById('saved').hidden=RO();const c=document.getElementById('roleChip');
  c.innerHTML=RO()?`${IC('users',14)}<span>Colaborador${pubLabel()?' · atualizado '+pubLabel():''}</span><em>Entrar</em>`:`${IC('check',14)}<span>Gestor</span><em>Sair</em>`;
- c.title=RO()?'Trocar de perfil (gestor entra com senha)':'Sair do modo gestor';closePop();renderTips();renderAll();moveInd()}
+ c.title=RO()?'Trocar de perfil (gestor entra com senha)':'Sair do modo gestor';closePop();renderTips();renderAll();moveInd();if(RO())setTimeout(showPendingShiftNotice,80)}
 function logout(){try{sessionStorage.removeItem('esc-role');localStorage.removeItem('esc-role-keep');localStorage.removeItem(SKK)}catch(e){}GPW=null;PRIV=null;ROLE='colab';fromPub();applyRole();openAuth()}
 function openAuth(confirmOnly){const el=document.getElementById('login');el.hidden=false;
  if(confirmOnly){el.innerHTML=`<div class="lg-card"><div class="lg-brand"><div class="logo">5×2</div><div><b>Confirme a senha do gestor</b><small>Necessária para proteger os dados privados ao publicar</small></div></div><form class="lg-opt lg-g" data-auth="login" style="border:0;padding:0;background:none"><span style="flex:1;min-width:0"><input type="password" class="input" name="p1" placeholder="Senha do gestor" autocomplete="current-password" required><span class="lg-err" id="lgErr"></span><div class="lg-row" style="margin-top:10px"><button type="button" class="btn btn-ghost" data-auth-cancel>Cancelar</button><button class="btn btn-primary">Confirmar e publicar</button></div></span></form></div>`;setTimeout(()=>el.querySelector('input').focus(),50);return}
