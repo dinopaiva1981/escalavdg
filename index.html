@@ -1107,7 +1107,7 @@ const RO=()=>ROLE!=='gestor';
 /* ============ constantes ============ */
 const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],WDL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
-const ST={T:{l:'Trabalho',s:'T',f:'TRAB',k:'T'},F:{l:'Folga',s:'F',f:'FOLGA',k:'F'},P:{l:'Plantão',s:'P',f:'PLANTÃO',k:'P'},FC:{l:'Folga compensada',s:'FC',f:'F. COMP.',k:'C'},FE:{l:'Férias',s:'FÉ',f:'FÉRIAS',k:'E'}};
+const ST={T:{l:'Trabalho',s:'T',f:'TRAB',k:'T'},F:{l:'Folga',s:'F',f:'FOLGA',k:'F'},P:{l:'Plantão',s:'P',f:'PLANT.',k:'P'},FC:{l:'Folga compensada',s:'FC',f:'F. COMP.',k:'C'},FE:{l:'Férias',s:'FÉ',f:'FÉRIAS',k:'E'}};
 const ORDER=['T','F','P','FC','FE'],GROUPS=['A','B','C','D','E'],ROT=['A','B','C','D'];
 const gname=g=>g==='E'?'Grupo E · Apoio':'Grupo '+g,gshort=g=>g==='E'?'Apoio':'Grupo '+g;
 const WORK=s=>s==='T'||s==='P';
@@ -1409,7 +1409,7 @@ function renderSelbar(){renderDock();const el=document.getElementById('selbar');
  const nd2=nextDuty(p);el.innerHTML=`<b>${esc(p.name)}</b>${nd2?`<span class="nx">Próximo plantão: <b>${WD[nd2.getDay()].toLowerCase()} ${dm(iso(nd2))}</b> · ${relDay(nd2)}</span>`:''}<span class="st">${ORDER.filter(k=>c[k]).map(k=>`<i class="sw s-${k}" title="${ST[k].l}">${c[k]} ${ST[k].s}</i>`).join('')}</span><button type="button" class="btn btn-sm btn-ghost" data-pp="${p.id}" title="PDF com a escala do ano desta pessoa">${IC('file',13)}Escala de ${esc(p.name)}</button><button type="button" class="btn btn-sm btn-ghost btn-icon" data-selrow="${p.id}" aria-label="Limpar seleção">${IC('x',13)}</button>`;el.classList.add('on')}
 let ME=null;try{ME=localStorage.getItem('esc-me')}catch(e){}
 function meP(){return ME&&S.people.find(p=>p.id===ME&&p.active!==false)||null}
-function setMe(id){ME=id||null;try{id?localStorage.setItem('esc-me',id):localStorage.removeItem('esc-me')}catch(e){}V.sel=ME;queueWeekendShiftChanges(TD);renderEscala();setTimeout(showPendingShiftNotice,40)}
+function setMe(id){ME=id||null;try{id?localStorage.setItem('esc-me',id):localStorage.removeItem('esc-me')}catch(e){}const selected=meP();V.grp=selected?grpM(selected):'Todos';V.sel=ME;queueWeekendShiftChanges(TD);renderEscala();setTimeout(showPendingShiftNotice,40)}
 /* Detecta mudanças reais no rodízio comparando os plantões publicados de sábado e domingo. */
 const SHIFT_ACK_PREFIX='esc-shift-ack-v1:';
 const SHIFT_SNAPSHOT_PREFIX='esc-shift-snapshot-v2:';
@@ -2310,7 +2310,7 @@ function resolveConflict(){conflict=null;return;if(!conflict)return;const at=con
  document.getElementById('mbg').classList.add('on')}
 document.getElementById('mbg').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;if(b.dataset.cf==='pub'){snapshot('antes de carregar versão online',true);fromPub();setMeta(pubAt(),dataSig());save(1);toast('Versão online carregada')}else{setMeta(pubAt(),'-');save(1);toast('Rascunho mantido · publique para atualizar a versão online')}conflict=null;document.getElementById('mbg').classList.remove('on');renderAll()});
 function setRole(r,keep){setTimeout(()=>{if(document.getElementById('login').hidden)openOnb()},350);if(r!=='gestor'&&ME)V.sel=ME;else if(r==='gestor')V.sel=null;try{sessionStorage.setItem('esc-role',r);if(keep)localStorage.setItem('esc-role-keep',r);else localStorage.removeItem('esc-role-keep')}catch(e){}
- if(r==='gestor'){ROLE='gestor';loadGestor()}else{ROLE='colab';fromPub()}applyRole();if(conflict)resolveConflict()}
+ if(r==='gestor'){ROLE='gestor';loadGestor()}else{ROLE='colab';fromPub();const selected=meP();if(selected){V.sel=ME;V.grp=grpM(selected)}}applyRole();if(conflict)resolveConflict()}
 function pubLabel(){return TD&&TD.at?`${new Date(TD.at).toLocaleDateString('pt-BR')} ${new Date(TD.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}
 function applyRole(){document.body.classList.toggle('ro',RO());if(RO()&&V.tab==='pessoas'){V.tab='';go('escala')}document.getElementById('saved').hidden=RO();const c=document.getElementById('roleChip');
  c.innerHTML=RO()?`${IC('users',14)}<span>Colaborador${pubLabel()?' · atualizado '+pubLabel():''}</span><em>Entrar</em>`:`${IC('check',14)}<span>Gestor</span><em>Sair</em>`;
@@ -2473,8 +2473,7 @@ document.getElementById('onb').addEventListener('keydown',e=>{const n=ONB[OB.rol
 document.getElementById('helpBtn').addEventListener('click',()=>openOnb(true));
 /* ============ init ============ */
 let r0=null;try{r0=sessionStorage.getItem('esc-role')||localStorage.getItem('esc-role-keep')}catch(e){}
-if(r0!=='gestor'&&ME)V.sel=ME;
-if(r0==='gestor'){ROLE='gestor';loadGestor()}else{ROLE='colab';fromPub()}
+if(r0==='gestor'){ROLE='gestor';loadGestor()}else{ROLE='colab';fromPub();const selected=meP();if(selected){V.sel=ME;V.grp=grpM(selected)}}
 queueWeekendShiftChanges(TD);
 renderLegend();setThemeIcon();applyRole();if(!r0)openAuth();else setTimeout(()=>openOnb(),400);if(conflict)resolveConflict();
 /* Detecta novas publicações e avisa o colaborador selecionado sem exigir recarga da página. */
