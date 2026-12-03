@@ -1,0 +1,85 @@
+name: Hours and demands validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'supabase/**'
+      - '.github/workflows/hours-validation.yml'
+  push:
+    branches:
+      - feat/gestao-horas-demandas
+
+permissions:
+  contents: read
+
+jobs:
+  app-syntax:
+    name: App JavaScript syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check embedded application JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const marker = html.indexOf('const SRC=');
+          if (marker < 0) throw new Error('Application script marker not found');
+          const open = html.lastIndexOf('<script', marker);
+          const start = html.indexOf('>', open) + 1;
+          const end = html.indexOf('</script>', marker);
+          if (open < 0 || start <= 0 || end < 0) throw new Error('Application script block is incomplete');
+          const source = html.slice(start, end);
+          new vm.Script(source, { filename: 'index.html#application-script' });
+          for (const required of [
+            'function hoursRenderClosure()',
+            'async function hoursIsDateClosed',
+            'function xlsxHoursReport()',
+            'function pdfHoursReport()',
+            'async function submitHoursEntry'
+          ]) {
+            if (!source.includes(required)) throw new Error('Missing application feature: ' + required);
+          }
+          console.log('Application script syntax and required entry points passed.');
+          NODE
+
+  database-security:
+    name: PostgreSQL schema and RLS integration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: hours_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d hours_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: test_password
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: hours_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Prepare isolated Supabase Auth test surface
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/bootstrap.sql
+      - name: Apply production SQL schema to clean PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Run RLS, integrity, closure and audit tests
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/security.sql
