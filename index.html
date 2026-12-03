@@ -2452,7 +2452,7 @@ async function openHoursEntry(date,id){
  if(!manager){const p=S.people.find(x=>x.id===personId),day=new Date(d+'T12:00:00');if(!p||LOCK(day)||!WORK(status(p,day)))return toast('O registro está disponível apenas em dias de trabalho ou plantão da sua escala.')}
  document.getElementById('modal').className='modal hours-modal';
  document.getElementById('modal').innerHTML='<h2>'+(record?'Editar apontamento':'Registrar demanda')+'</h2><p class="lead">'+hoursDateLabel(d)+' · '+(manager?(record?hoursPersonName(record.person_id):'Escolha o colaborador'):'Seu registro de trabalho')+'</p>'+
- (manager&&!record?'<div class="hours-form"><label>Colaborador<select class="input" id="hePerson">'+S.people.filter(p=>p.active!==false).map(p=>'<option value="'+p.id+'">'+hEsc(p.name)+'</option>').join('')+'</select></label></div>':'')+
+ (manager?'<div class="hours-form"><label>Colaborador<select class="input" id="hePerson">'+S.people.filter(p=>p.active!==false).map(p=>'<option value="'+p.id+'" '+(record&&record.person_id===p.id?'selected':'')+'>'+hEsc(p.name)+'</option>').join('')+'</select></label></div>':'')+
  '<form class="hours-form" id="hoursEntryForm"><input type="hidden" id="heDate" value="'+hEsc(d)+'"><input type="hidden" id="heId" value="'+hEsc(record?record.id:'')+'">'+
  '<label>Projeto<select class="input" id="heProject" required><option value="">Selecione um projeto</option>'+active.map(p=>'<option value="'+p.id+'" '+(record&&record.project_id===p.id?'selected':'')+'>'+hEsc(p.name)+(p.active?'':' · inativo')+'</option>').join('')+'</select></label>'+
  '<label>Demanda ou atividade<input class="input" id="heTask" maxlength="180" required placeholder="Ex.: edição do vídeo institucional, direção de arte..." value="'+hEsc(record?record.task:'')+'"></label>'+
@@ -2461,7 +2461,7 @@ async function openHoursEntry(date,id){
  '<div class="mfoot"><button type="button" class="btn btn-ghost" data-mv="cancel">Cancelar</button><button class="btn btn-primary" type="submit">'+(record?'Salvar alterações':'Adicionar apontamento')+'</button></div></form>'+
  '<div id="hoursDayEntries" class="hours-entry-list"><div class="hours-help">Carregando outros registros deste dia…</div></div>';
  document.getElementById('mbg').classList.add('on');
- if(manager&&!record&&document.getElementById('hePerson'))document.getElementById('hePerson').value=ME&&S.people.find(p=>p.id===ME)?ME:(S.people.find(p=>p.active!==false)?.id||'');
+ if(manager&&document.getElementById('hePerson'))document.getElementById('hePerson').value=record?record.person_id:(ME&&S.people.find(p=>p.id===ME)?ME:(S.people.find(p=>p.active!==false)?.id||''));
  await renderHoursDayEntries(d,record?record.person_id:personId)
 }
 async function renderHoursDayEntries(date,personId){
@@ -2480,7 +2480,7 @@ async function submitHoursEntry(e){
  if(!project_id||task.length<2)return toast('Selecione um projeto e descreva a demanda.');
  if((start&&!end)||(!start&&end))return toast('Preencha início e fim, ou deixe os dois em branco.');
  if(start&&end&&end<=start)return toast('O horário final deve ser posterior ao inicial.');
- const person_id=hoursManager()?(document.getElementById('hePerson')?.value||record?.person_id||HRS.profile.person_id):HRS.profile.person_id;
+ const person_id=hoursManager()?(document.getElementById('hePerson')?.value||HRS.profile.person_id):HRS.profile.person_id;
  if(!person_id)return toast('Selecione um colaborador.');
  if(!hoursManager()){const p=S.people.find(x=>x.id===person_id),day=new Date(date+'T12:00:00');if(!p||LOCK(day)||!WORK(status(p,day)))return toast('A data não corresponde a um dia de trabalho ou plantão na sua escala.')}
  const payload={person_id,project_id,work_date:date,task,start_time:start,end_time:end};
