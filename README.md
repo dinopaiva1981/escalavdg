@@ -20,7 +20,7 @@ Plataforma da escala de plantões, folgas e férias do departamento de Videograf
 
 O registro de horas usa Supabase para autenticação individual e armazenamento compartilhado. **Importante: esta branch contém a integração e o esquema SQL, mas não cria nem conecta automaticamente um projeto Supabase. Até que um projeto seja criado e conectado, a gestão de horas permanece inativa e a escala antiga continua funcionando. Nenhum apontamento é salvo localmente como se estivesse sincronizado.**
 
-A integração Supabase está disponível para ser conectada nesta conversa. A criação do projeto e a execução do esquema ainda dependem de autorização e acesso à conta Supabase correta.
+A integração já está preparada no código, mas não existe uma conexão Supabase autorizada nesta sessão e nenhum projeto foi criado. A criação do projeto e a execução do esquema exigem acesso autorizado à conta Supabase do proprietário.
 
 ### 1. Criar o projeto e as tabelas
 
@@ -36,6 +36,8 @@ A integração Supabase está disponível para ser conectada nesta conversa. A c
 4. Salve e publique a escala em **Exportar → Publicar agora**.
 
 A chave anon/publishable é própria para uso no navegador. **Nunca informe a chave `service_role`**. A proteção dos dados fica nas políticas RLS criadas pelo SQL.
+
+Após a execução do esquema, as tabelas necessárias ficam habilitadas na publicação `supabase_realtime`. Apontamentos, projetos e status de fechamento são atualizados nas sessões conectadas sem precisar publicar o GitHub novamente.
 
 ### 3. Criar o primeiro gestor de horas
 
