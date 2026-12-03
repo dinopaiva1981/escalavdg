@@ -2385,12 +2385,12 @@ async function hoursAuthenticate(mode){
   }
  }catch(e){hoursAuthMessage(e.message||'Não foi possível autenticar.',true)}
 }
-async function hoursSignOut(){if(HRS.client)try{await HRS.client.auth.signOut()}catch(e){}HRS.profile=null;HRS.error='';HRS.pendingDate=null;HRS.projects=[];HRS.entries=[];renderHoursPage();renderHoursProjects()}
+async function hoursSignOut(){if(HRS.client)try{await HRS.client.auth.signOut()}catch(e){}HRS.profile=null;HRS.error='';HRS.pendingDate=null;HRS.projects=[];HRS.entries=[];renderHoursPage();renderHoursProjects();toast('Sessão de horas encerrada')}
 function hoursLoginPrompt(){
  const prompt=document.getElementById('hoursAuthPrompt');if(!prompt)return;
  const configured=!!(hoursCfg().url&&hoursCfg().anonKey);
  prompt.innerHTML='<div class="hours-auth-box"><h3>'+(configured?'Entre para registrar e consultar demandas':'Acesso às horas e demandas')+'</h3><p>'+(configured?'Use seu e-mail corporativo e uma senha. Cada conta só pode registrar e consultar os próprios apontamentos.':'O gestor ainda precisa conectar o banco compartilhado. A escala continua disponível normalmente.')+'</p>'+(HRS.error?'<div class="hours-status warn">'+hEsc(HRS.error)+'</div>':'')+
- (configured?'<div class="hours-auth-fields"><input class="input" type="email" id="hoursEmail" placeholder="E-mail corporativo" autocomplete="username"><input class="input" type="password" id="hoursPassword" placeholder="Senha" autocomplete="current-password"></div><div class="hours-auth-actions"><button type="button" class="btn btn-primary" data-hours-login="signin">Entrar</button><button type="button" class="btn btn-ghost" data-hours-login="signup">Criar acesso</button></div><div class="hours-auth-message" id="hoursAuthMessage"></div>':
+ (configured?'<div class="hours-auth-fields"><input class="input" type="email" id="hoursEmail" placeholder="E-mail corporativo" autocomplete="username"><input class="input" type="password" id="hoursPassword" placeholder="Senha" autocomplete="current-password"></div><div class="hours-auth-actions"><button type="button" class="btn btn-primary" data-hours-login="signin">Entrar</button><button type="button" class="btn btn-ghost" data-hours-login="signup">Criar acesso</button><button type="button" class="btn btn-ghost" data-hours-signout>Trocar conta / sair</button></div><div class="hours-auth-message" id="hoursAuthMessage"></div>':
  '<div class="hours-status">O gestor pode configurar o banco em Exportar → Conectar banco de horas. Nenhum apontamento será gravado apenas neste navegador.</div>')+'</div>';
  document.getElementById('hoursWorkspace').hidden=true
 }
@@ -2409,6 +2409,7 @@ async function hoursLoadEntries(){
  const r=await q;if(r.error)throw r.error;HRS.entries=r.data||[];return HRS.entries
 }
 async function refreshHours(showToast){
+ if(!hoursSigned()&&HRS.client){try{const ss=await HRS.client.auth.getSession();if(ss.data&&ss.data.session)await hoursLoadProfile(ss.data.session)}catch(e){}}
  if(!hoursSigned()){renderHoursPage();return}
  if(HRS.refreshing)return;HRS.refreshing=true;HRS.loading=true;
  try{
