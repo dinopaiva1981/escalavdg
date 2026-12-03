@@ -185,12 +185,22 @@ language plpgsql
 set search_path = public
 as $
 begin
-  if tg_op = 'UPDATE' and new.created_by is distinct from old.created_by then
-    raise exception 'O autor original do apontamento não pode ser alterado.'
-      using errcode = '42501';
-  end if;
+  if tg_op = 'UPDATE' then
+    if new.created_by is distinct from old.created_by then
+      raise exception 'O autor original do apontamento não pode ser alterado.'
+        using errcode = '42501';
+    end if;
 
-  if tg_op = 'INSERT' or new.project_id is distinct from old.project_id then
+    if new.project_id is distinct from old.project_id then
+      if not exists (
+        select 1 from public.projects p
+        where p.id = new.project_id and p.active = true
+      ) then
+        raise exception 'O projeto está inativo ou não existe.'
+          using errcode = '23514';
+      end if;
+    end if;
+  elsif tg_op = 'INSERT' then
     if not exists (
       select 1 from public.projects p
       where p.id = new.project_id and p.active = true
@@ -458,10 +468,18 @@ declare
   actor text := lower(coalesce(auth.jwt()->>'email',''));
   action text;
 begin
-  if tg_op = 'INSERT' and new.is_closed then
-    action := 'closed';
-  elsif tg_op = 'UPDATE' and old.is_closed is distinct from new.is_closed then
-    action := case when new.is_closed then 'closed' else 'reopened' end;
+  if tg_op = 'INSERT' then
+    if new.is_closed then
+      action := 'closed';
+    else
+      return new;
+    end if;
+  elsif tg_op = 'UPDATE' then
+    if old.is_closed is distinct from new.is_closed then
+      action := case when new.is_closed then 'closed' else 'reopened' end;
+    else
+      return new;
+    end if;
   else
     return new;
   end if;
@@ -490,11 +508,12 @@ declare
   months date[] := array[]::date[];
   month_item date;
 begin
-  if tg_op = 'DELETE' or tg_op = 'UPDATE' then
+  if tg_op = 'DELETE' then
     months := array_append(months, date_trunc('month', old.work_date)::date);
-  end if;
-
-  if tg_op = 'INSERT' or tg_op = 'UPDATE' then
+  elsif tg_op = 'UPDATE' then
+    months := array_append(months, date_trunc('month', old.work_date)::date);
+    months := array_append(months, date_trunc('month', new.work_date)::date);
+  elsif tg_op = 'INSERT' then
     months := array_append(months, date_trunc('month', new.work_date)::date);
   end if;
 
