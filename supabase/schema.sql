@@ -357,6 +357,12 @@ begin
 
   perform public.lock_hours_month(new.period_month);
 
+  if tg_op = 'UPDATE' and old.is_closed = true and new.is_closed = false
+     and char_length(trim(coalesce(new.note,''))) < 8 then
+    raise exception 'Informe uma justificativa de pelo menos 8 caracteres para reabrir a competência.'
+      using errcode = '23514';
+  end if;
+
   if tg_op = 'UPDATE' then
     if old.period_month is distinct from new.period_month then
       raise exception 'A competência de um fechamento não pode ser alterada.'
