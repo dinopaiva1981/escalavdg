@@ -2461,6 +2461,14 @@ async function refreshHours(showToast){
  finally{HRS.loading=false;HRS.refreshing=false;if(V.tab==='horas')renderHoursPage(true)}
 }
 function hoursIsClosed(){return !!(HRS.closure&&HRS.closure.is_closed)}
+async function hoursIsDateClosed(date){
+ if(!hoursSigned())return false;
+ const month=String(date||'').slice(0,7),first=month+'-01';
+ if(month===HRS.month)return hoursIsClosed();
+ const r=await HRS.client.from('period_closures').select('is_closed').eq('period_month',first).maybeSingle();
+ if(r.error)throw r.error;
+ return !!(r.data&&r.data.is_closed)
+}
 function hoursFormatStamp(v){if(!v)return '—';const d=new Date(v);return d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}
 function hoursMonthLabel(){const [y,m]=HRS.month.split('-');return m+'/'+y}
 function hoursRenderClosure(){
@@ -2528,10 +2536,11 @@ function renderHoursPage(loaded){
  if(!loaded&&HRS.entries.length===0&&!HRS.loading)refreshHours(false)
 }
 async function openHoursEntry(date,id){
- if(hoursIsClosed())return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.');
  if(!hoursSigned()){HRS.pendingDate=date||todayISO();go('horas');toast('Entre com seu e-mail para registrar a demanda deste dia');return}
  const manager=hoursManager(),personId=HRS.profile.person_id;let record=null;
  if(id){const found=await HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,projects(name)').eq('id',id).maybeSingle();if(found.error||!found.data)return toast(found.error&&found.error.message||'Apontamento não encontrado.');record=found.data}
+ const entryDate=record?record.work_date:(date||todayISO());
+ try{if(await hoursIsDateClosed(entryDate))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(e){return toast(e.message||'Não foi possível verificar o fechamento do mês.')}
  if(!manager&&!personId)return toast('Seu acesso ainda não está vinculado a uma pessoa.');
  if(!manager&&record&&record.person_id!==personId)return toast('Você só pode editar seus próprios apontamentos.');
  let projects=HRS.projects;try{if(!projects.length)projects=await hoursLoadProjects()}catch(e){return toast(e.message||'Falha ao carregar projetos.')}
@@ -2562,8 +2571,9 @@ async function renderHoursDayEntries(date,personId){
  ((manager||e.person_id===personId)?'<div class="hours-actions"><button type="button" data-hours-edit="'+e.id+'" data-hours-date="'+e.work_date+'">Editar</button><button type="button" data-hours-delete="'+e.id+'">Excluir</button></div>':'')+'</div>').join('')||'<div class="hours-help">Nenhuma outra demanda neste dia.</div>'
 }
 async function submitHoursEntry(e){
- e.preventDefault();if(!hoursSigned())return;if(hoursIsClosed())return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.');
+ e.preventDefault();if(!hoursSigned())return;
  const date=document.getElementById('heDate').value,id=document.getElementById('heId').value,project_id=document.getElementById('heProject').value,task=document.getElementById('heTask').value.trim(),start=document.getElementById('heStart').value||null,end=document.getElementById('heEnd').value||null;
+ try{if(await hoursIsDateClosed(date))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(e){return toast(e.message||'Não foi possível verificar o fechamento do mês.')}
  if(!project_id||task.length<2)return toast('Selecione um projeto e descreva a demanda.');
  if((start&&!end)||(!start&&end))return toast('Preencha início e fim, ou deixe os dois em branco.');
  if(start&&end&&end<=start)return toast('O horário final deve ser posterior ao inicial.');
@@ -2576,9 +2586,9 @@ async function submitHoursEntry(e){
  toast(id?'Apontamento atualizado':'Demanda registrada');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');await refreshHours(false)
 }
 async function deleteHoursEntry(id){
- if(hoursIsClosed())return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.');
- let q=HRS.client.from('time_entries').select('id,person_id').eq('id',id).maybeSingle(),got=await q;
+ let q=HRS.client.from('time_entries').select('id,person_id,work_date').eq('id',id).maybeSingle(),got=await q;
  if(got.error||!got.data)return toast('Apontamento não encontrado ou sem permissão.');
+ try{if(await hoursIsDateClosed(got.data.work_date))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(e){return toast(e.message||'Não foi possível verificar o fechamento do mês.')}
  if(!hoursManager()&&got.data.person_id!==HRS.profile.person_id)return toast('Você só pode excluir seus próprios apontamentos.');
  if(!confirm('Excluir este apontamento?'))return;
  const r=await HRS.client.from('time_entries').delete().eq('id',id);if(r.error)return toast(r.error.message||'Não foi possível excluir.');
