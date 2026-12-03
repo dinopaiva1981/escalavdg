@@ -5,8 +5,10 @@ Plataforma da escala de plantões, folgas e férias do departamento de Videograf
 **Acesso:** abra o link do GitHub Pages deste repositório.
 
 - **Colaborador:** clique em *Colaborador* para ver a escala, o calendário e as férias e baixar os PDFs.
-- **Gestor da escala:** entre com a senha para editar e publicar.
-- **Horas e demandas:** cada colaborador entra com uma conta individual (e-mail e senha). Gestores de horas administram projetos, vínculos e relatórios.
+- **Equipe:** entre com seu código individual e senha. O acesso liberado depende do seu perfil.
+- **Gestor da escala:** administra e publica a escala quando recebe essa permissão.
+- **Gestor de horas e demandas:** administra projetos, apontamentos, fechamentos e relatórios quando recebe essa permissão.
+- **Admin Master:** cria e administra todas as contas e permissões.
 
 ## Publicação da escala
 
@@ -57,7 +59,7 @@ A Project URL e a chave publicável já estão configuradas como padrão no cód
 
 A chave publicável é apropriada para uso no navegador porque todas as tabelas expostas têm RLS e as regras de acesso são aplicadas no banco. **Nunca use a chave `service_role` no HTML.**
 
-As tabelas `time_entries`, `projects` e `period_closure_status` estão na publicação `supabase_realtime`. Alterações de dados são sincronizadas sem nova publicação do GitHub. Publicar continua necessário apenas quando o código da plataforma muda.
+As tabelas `time_entries`, `projects`, `period_closure_status` e `scale_state` estão na publicação `supabase_realtime`. Alterações de dados são sincronizadas sem nova publicação do GitHub. Publicar continua necessário apenas quando o código da plataforma muda.
 
 ## Regras do apontamento
 
@@ -76,7 +78,7 @@ As tabelas `time_entries`, `projects` e `period_closure_status` estão na public
 - O fechamento congela a quantidade de apontamentos, minutos informados, pessoas e projetos daquele mês.
 - Depois de fechado, o mês não aceita inclusões, edições nem exclusões, nem mesmo pelo gestor.
 - A reabertura é exclusiva do gestor de horas e exige justificativa com pelo menos 8 caracteres.
-- Cada fechamento e reabertura gera um evento de auditoria com e-mail do gestor, data, hora e justificativa/observação.
+- Cada fechamento e reabertura gera um evento de auditoria com nome do responsável, data, hora e justificativa/observação.
 - Ao reabrir, o snapshot do último fechamento é preservado. Um novo fechamento cria um snapshot atualizado.
 - Colaboradores visualizam o estado da competência e apenas seus próprios totais. Snapshot consolidado da equipe e histórico de auditoria são exclusivos do gestor de horas.
 
