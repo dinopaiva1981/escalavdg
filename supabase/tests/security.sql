@@ -132,6 +132,10 @@ begin
   where period_month=(date_trunc('month',current_date)-interval '1 month')::date;
   if n <> 3 then raise exception 'Snapshot should contain 3 entries, got %', n; end if;
 
+  select count(*) into n from public.period_closure_status
+  where period_month=(date_trunc('month',current_date)-interval '1 month')::date and is_closed=true;
+  if n <> 1 then raise exception 'Realtime closure status was not synchronized on close'; end if;
+
   update public.period_closures set entry_count=999,note='Tentativa de adulteração'
   where period_month=(date_trunc('month',current_date)-interval '1 month')::date;
 
@@ -174,6 +178,10 @@ begin
   if not public.hours_period_is_closed((date_trunc('month',current_date)-interval '1 month')::date) then
     raise exception 'Collaborator did not receive closed status';
   end if;
+
+  select count(*) into n from public.period_closure_status
+  where period_month=(date_trunc('month',current_date)-interval '1 month')::date and is_closed=true;
+  if n <> 1 then raise exception 'Collaborator cannot read the realtime closure state'; end if;
 
   select count(*) into n from public.period_closures;
   if n <> 0 then raise exception 'Collaborator can read manager closure data'; end if;
@@ -222,6 +230,10 @@ begin
   select count(*) into n from public.period_closure_events
   where period_month=(date_trunc('month',current_date)-interval '1 month')::date;
   if n <> 2 then raise exception 'Expected close+reopen audit events, got %',n; end if;
+
+  select count(*) into n from public.period_closure_status
+  where period_month=(date_trunc('month',current_date)-interval '1 month')::date and is_closed=false;
+  if n <> 1 then raise exception 'Realtime closure status was not synchronized on reopen'; end if;
 end
 $$;
 commit;
