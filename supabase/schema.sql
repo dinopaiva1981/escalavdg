@@ -266,3 +266,212 @@ using (
 -- values ('colaborador@empresa.com', 'ID_DA_PESSOA_NO_APP', 'collaborator')
 -- on conflict (email) do update
 -- set person_id=excluded.person_id, role='collaborator';
+
+
+-- ============================================================
+-- Fechamento mensal de horas e demandas
+-- ============================================================
+
+create table if not exists public.period_closures (
+  period_month date primary key
+    check (period_month = date_trunc('month', period_month)::date),
+  is_closed boolean not null default false,
+  note text not null default '' check (char_length(note) <= 500),
+  closed_by_email text,
+  closed_at timestamptz,
+  reopened_by_email text,
+  reopened_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.period_closure_events (
+  id uuid primary key default gen_random_uuid(),
+  period_month date not null
+    references public.period_closures(period_month) on delete restrict,
+  event_type text not null check (event_type in ('closed','reopened')),
+  actor_email text not null,
+  note text not null default '',
+  occurred_at timestamptz not null default now()
+);
+
+create index if not exists period_closure_events_month_idx
+  on public.period_closure_events(period_month, occurred_at desc);
+
+alter table public.period_closures enable row level security;
+alter table public.period_closure_events enable row level security;
+
+grant select, insert, update on public.period_closures to authenticated;
+grant select on public.period_closure_events to authenticated;
+
+drop policy if exists "team can read period closures" on public.period_closures;
+create policy "team can read period closures"
+on public.period_closures for select to authenticated
+using (public.current_staff_role() in ('manager','collaborator'));
+
+drop policy if exists "managers create period closures" on public.period_closures;
+create policy "managers create period closures"
+on public.period_closures for insert to authenticated
+with check (public.is_hours_manager());
+
+drop policy if exists "managers update period closures" on public.period_closures;
+create policy "managers update period closures"
+on public.period_closures for update to authenticated
+using (public.is_hours_manager())
+with check (public.is_hours_manager());
+
+drop policy if exists "managers read closure audit" on public.period_closure_events;
+create policy "managers read closure audit"
+on public.period_closure_events for select to authenticated
+using (public.is_hours_manager());
+
+-- Serializa lançamentos e fechamento para impedir corrida entre uma gravação
+-- e o fechamento da mesma competência.
+create or replace function public.lock_hours_month(p_month date)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform pg_advisory_xact_lock(
+    hashtextextended('hours-month:' || to_char(date_trunc('month', p_month), 'YYYY-MM'), 0)
+  );
+end
+$$;
+
+revoke all on function public.lock_hours_month(date) from public;
+
+create or replace function public.prepare_period_closure()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  actor text := lower(coalesce(auth.jwt()->>'email',''));
+begin
+  if not public.is_hours_manager() then
+    raise exception 'Somente o gestor de horas pode fechar ou reabrir uma competência.'
+      using errcode = '42501';
+  end if;
+
+  perform public.lock_hours_month(new.period_month);
+
+  if tg_op = 'UPDATE' then
+    if old.period_month is distinct from new.period_month then
+      raise exception 'A competência de um fechamento não pode ser alterada.'
+        using errcode = '23514';
+    end if;
+
+    if old.is_closed is distinct from new.is_closed then
+      if new.is_closed then
+        new.closed_by_email := actor;
+        new.closed_at := now();
+        new.reopened_by_email := null;
+        new.reopened_at := null;
+      else
+        new.reopened_by_email := actor;
+        new.reopened_at := now();
+      end if;
+    else
+      new.closed_by_email := old.closed_by_email;
+      new.closed_at := old.closed_at;
+      new.reopened_by_email := old.reopened_by_email;
+      new.reopened_at := old.reopened_at;
+    end if;
+  elsif new.is_closed then
+    new.closed_by_email := actor;
+    new.closed_at := now();
+    new.reopened_by_email := null;
+    new.reopened_at := null;
+  end if;
+
+  new.updated_at := now();
+  return new;
+end
+$$;
+
+drop trigger if exists period_closures_prepare on public.period_closures;
+create trigger period_closures_prepare
+before insert or update on public.period_closures
+for each row execute function public.prepare_period_closure();
+
+create or replace function public.audit_period_closure()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  actor text := lower(coalesce(auth.jwt()->>'email',''));
+  action text;
+begin
+  if tg_op = 'INSERT' and new.is_closed then
+    action := 'closed';
+  elsif tg_op = 'UPDATE' and old.is_closed is distinct from new.is_closed then
+    action := case when new.is_closed then 'closed' else 'reopened' end;
+  else
+    return new;
+  end if;
+
+  insert into public.period_closure_events(period_month, event_type, actor_email, note)
+  values (new.period_month, action, actor, coalesce(new.note,''));
+
+  return new;
+end
+$$;
+
+drop trigger if exists period_closures_audit on public.period_closures;
+create trigger period_closures_audit
+after insert or update on public.period_closures
+for each row execute function public.audit_period_closure();
+
+-- A trava vale para colaboradores e gestores. Para editar um mês fechado,
+-- o gestor precisa reabrir a competência explicitamente.
+create or replace function public.guard_closed_hours_period()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  months date[] := array[]::date[];
+  month_item date;
+begin
+  if tg_op = 'DELETE' or tg_op = 'UPDATE' then
+    months := array_append(months, date_trunc('month', old.work_date)::date);
+  end if;
+
+  if tg_op = 'INSERT' or tg_op = 'UPDATE' then
+    months := array_append(months, date_trunc('month', new.work_date)::date);
+  end if;
+
+  select coalesce(array_agg(distinct m order by m), array[]::date[])
+    into months
+  from unnest(months) as m;
+
+  foreach month_item in array months loop
+    perform public.lock_hours_month(month_item);
+    if exists (
+      select 1
+      from public.period_closures c
+      where c.period_month = month_item
+        and c.is_closed = true
+    ) then
+      raise exception 'A competência % está fechada. Solicite ao gestor a reabertura antes de alterar apontamentos.',
+        to_char(month_item, 'MM/YYYY')
+        using errcode = '55000';
+    end if;
+  end loop;
+
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end
+$$;
+
+drop trigger if exists time_entries_guard_closed_period on public.time_entries;
+create trigger time_entries_guard_closed_period
+before insert or update or delete on public.time_entries
+for each row execute function public.guard_closed_hours_period();
