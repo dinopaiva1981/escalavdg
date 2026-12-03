@@ -62,7 +62,7 @@ jobs:
           for (const [source, needle, message] of securityChecks) {
             if (!source.includes(needle)) throw new Error(message);
           }
-          if (html.includes('SUPABASE_SERVICE_ROLE_KEY') || html.includes('service_role')) {
+          if (html.includes('SUPABASE_SERVICE_ROLE_KEY') || html.includes('sb_secret_')) {
             throw new Error('A privileged Supabase key must never appear in the browser application');
           }
           console.log('Application syntax, entry points and Admin Master security guards passed.');
