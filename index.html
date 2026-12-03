@@ -3032,7 +3032,7 @@ function applyRole(){
  const saved=document.getElementById('saved');if(saved)saved.hidden=RO();
  const chip=document.getElementById('roleChip');
  const label=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':'Colaborador';
- if(chip){chip.innerHTML=authenticated?`${IC('users',14)}<span>${label}</span><em>Sair</em>:`${IC('users',14)}<span>Entrar</span><em>Login</em>`;chip.title=authenticated?'Encerrar sessão':'Entrar na plataforma'}
+ if(chip){chip.innerHTML=authenticated?`${IC('users',14)}<span>${label}</span><em>Sair</em>`:`${IC('users',14)}<span>Entrar</span><em>Login</em>`;chip.title=authenticated?'Encerrar sessão':'Entrar na plataforma'}
  closePop();renderTips();renderAll();moveInd();if(RO()&&authenticated)setTimeout(showPendingShiftNotice,80);
 }
 async function logout(){await hoursSignOut()}
