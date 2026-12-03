@@ -1,42 +1,43 @@
 -- Escala 5x2 · Horas e demandas
 -- Execute no SQL Editor do Supabase antes de configurar o app.
--- RLS é a barreira de segurança; a chave anon pode ser pública, service_role nunca deve ir ao navegador.
+-- Nunca coloque a chave service_role no navegador.
 
 create extension if not exists pgcrypto;
 create extension if not exists btree_gist;
 
+-- O email é o identificador da conta Auth. O person_id é o ID estável
+-- do cadastro da pessoa na escala (S.people[].id).
 create table if not exists public.staff_profiles (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  person_id text not null unique,
+  email text primary key check (email = lower(trim(email))),
+  person_id text,
   role text not null default 'collaborator'
     check (role in ('manager','collaborator')),
   created_at timestamptz not null default now()
 );
+create unique index if not exists staff_profiles_person_unique
+  on public.staff_profiles(person_id) where person_id is not null;
 
 create or replace function public.current_staff_role()
-returns text
-language sql stable security definer
-set search_path = public
+returns text language sql stable security definer
+set search_path = public, auth
 as $$
   select role from public.staff_profiles
-  where user_id = auth.uid()
+  where email = lower(coalesce(auth.jwt()->>'email',''))
   limit 1
 $$;
 
 create or replace function public.current_staff_person_id()
-returns text
-language sql stable security definer
-set search_path = public
+returns text language sql stable security definer
+set search_path = public, auth
 as $$
   select person_id from public.staff_profiles
-  where user_id = auth.uid()
+  where email = lower(coalesce(auth.jwt()->>'email',''))
   limit 1
 $$;
 
 create or replace function public.is_hours_manager()
-returns boolean
-language sql stable security definer
-set search_path = public
+returns boolean language sql stable security definer
+set search_path = public, auth
 as $$
   select coalesce(public.current_staff_role() = 'manager', false)
 $$;
@@ -56,7 +57,6 @@ create table if not exists public.projects (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 create unique index if not exists projects_name_ci_unique
   on public.projects (lower(trim(name)));
 
@@ -76,15 +76,37 @@ create table if not exists public.time_entries (
     (start_time is not null and end_time is not null and end_time > start_time)
   )
 );
-
 create index if not exists time_entries_date_person_idx
   on public.time_entries (work_date desc, person_id);
 create index if not exists time_entries_project_idx
   on public.time_entries (project_id);
 
+-- Restrição GiST: evita sobreposição inclusive em gravações concorrentes.
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'time_entries_no_overlap'
+      and conrelid = 'public.time_entries'::regclass
+  ) then
+    alter table public.time_entries
+      add constraint time_entries_no_overlap
+      exclude using gist (
+        person_id with =,
+        work_date with =,
+        tsrange(
+          (work_date + start_time)::timestamp,
+          (work_date + end_time)::timestamp,
+          '[)'
+        ) with &&
+      )
+      where (start_time is not null);
+  end if;
+end
+$$;
+
 create or replace function public.set_hours_updated_at()
-returns trigger
-language plpgsql
+returns trigger language plpgsql
 set search_path = public
 as $$
 begin
@@ -92,60 +114,46 @@ begin
   return new;
 end
 $$;
-
 drop trigger if exists projects_set_updated_at on public.projects;
 create trigger projects_set_updated_at
 before update on public.projects
 for each row execute function public.set_hours_updated_at();
-
 drop trigger if exists time_entries_set_updated_at on public.time_entries;
 create trigger time_entries_set_updated_at
 before update on public.time_entries
 for each row execute function public.set_hours_updated_at();
 
--- Impede intervalos sobrepostos para a mesma pessoa no mesmo dia.
-create or replace function public.prevent_time_entry_overlap()
-returns trigger
-language plpgsql
-set search_path = public
-as $$
-begin
-  if new.start_time is not null and exists (
-    select 1
-    from public.time_entries e
-    where e.person_id = new.person_id
-      and e.work_date = new.work_date
-      and e.id <> coalesce(new.id, '00000000-0000-0000-0000-000000000000'::uuid)
-      and e.start_time is not null
-      and e.start_time < new.end_time
-      and e.end_time > new.start_time
-  ) then
-    raise exception 'Este intervalo sobrepõe outro apontamento da mesma pessoa neste dia.'
-      using errcode = '23P01';
-  end if;
-  return new;
-end
-$$;
-
-drop trigger if exists time_entries_no_overlap on public.time_entries;
-create trigger time_entries_no_overlap
-before insert or update on public.time_entries
-for each row execute function public.prevent_time_entry_overlap();
-
 alter table public.staff_profiles enable row level security;
 alter table public.projects enable row level security;
 alter table public.time_entries enable row level security;
 
-grant select on public.staff_profiles to authenticated;
+grant select, insert, update, delete on public.staff_profiles to authenticated;
 grant select, insert, update, delete on public.projects to authenticated;
 grant select, insert, update, delete on public.time_entries to authenticated;
 
+-- Cada pessoa só pode consultar seu vínculo. Gestores administram os vínculos.
 drop policy if exists "staff can read own profile; managers read all" on public.staff_profiles;
 create policy "staff can read own profile; managers read all"
 on public.staff_profiles for select to authenticated
-using (user_id = auth.uid() or public.is_hours_manager());
+using (email = lower(coalesce(auth.jwt()->>'email','')) or public.is_hours_manager());
 
--- Projetos são visíveis a membros autenticados; somente gestores gerenciam catálogo.
+drop policy if exists "managers insert profiles" on public.staff_profiles;
+create policy "managers insert profiles"
+on public.staff_profiles for insert to authenticated
+with check (public.is_hours_manager());
+
+drop policy if exists "managers update profiles" on public.staff_profiles;
+create policy "managers update profiles"
+on public.staff_profiles for update to authenticated
+using (public.is_hours_manager())
+with check (public.is_hours_manager());
+
+drop policy if exists "managers delete profiles" on public.staff_profiles;
+create policy "managers delete profiles"
+on public.staff_profiles for delete to authenticated
+using (public.is_hours_manager());
+
+-- O catálogo é visível a membros vinculados. Somente gestores o mantêm.
 drop policy if exists "team can read projects" on public.projects;
 create policy "team can read projects"
 on public.projects for select to authenticated
@@ -167,7 +175,7 @@ create policy "managers delete projects"
 on public.projects for delete to authenticated
 using (public.is_hours_manager());
 
--- Gestores consultam a equipe. Colaboradores só leem e alteram seus próprios registros.
+-- Gestores consultam a equipe; colaboradores consultam apenas seus apontamentos.
 drop policy if exists "read own entries or all as manager" on public.time_entries;
 create policy "read own entries or all as manager"
 on public.time_entries for select to authenticated
@@ -181,7 +189,7 @@ drop policy if exists "insert own entries or manager entries" on public.time_ent
 create policy "insert own entries or manager entries"
 on public.time_entries for insert to authenticated
 with check (
-  (public.current_staff_role() = 'manager') or
+  public.is_hours_manager() or
   (public.current_staff_role() = 'collaborator'
     and person_id = public.current_staff_person_id()
     and created_by = auth.uid())
@@ -210,11 +218,13 @@ using (
     and person_id = public.current_staff_person_id())
 );
 
--- O vínculo de usuário com colaborador é criado pelo gestor no SQL Editor,
--- nunca por formulário público. Exemplo:
--- insert into public.staff_profiles (user_id, person_id, role)
--- select id, 'ID_DA_PESSOA_NO_APP', 'collaborator'
--- from auth.users where email = 'colaborador@empresa.com';
+-- Primeiro acesso: a pessoa cria a conta Auth pelo próprio app.
+-- Depois o gestor vincula o e-mail ao ID de Pessoas:
+-- insert into public.staff_profiles(email,person_id,role)
+-- values ('gestor@empresa.com', null, 'manager')
+-- on conflict (email) do update set role='manager', person_id=null;
 --
--- Para o gestor, use role='manager'. O person_id deve ser o id estável
--- correspondente ao cadastro em Pessoas.
+-- insert into public.staff_profiles(email,person_id,role)
+-- values ('colaborador@empresa.com', 'ID_DA_PESSOA_NO_APP', 'collaborator')
+-- on conflict (email) do update
+-- set person_id=excluded.person_id, role='collaborator';
