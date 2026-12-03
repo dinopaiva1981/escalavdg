@@ -5,6 +5,12 @@
 create extension if not exists pgcrypto;
 create extension if not exists btree_gist;
 
+-- Internal authorization and trigger functions stay outside exposed API schemas.
+create schema if not exists private;
+revoke all on schema private from public;
+revoke all on schema private from anon;
+grant usage on schema private to authenticated;
+
 -- O email é o identificador da conta Auth. O person_id é o ID estável
 -- do cadastro da pessoa na escala (S.people[].id).
 create table if not exists public.staff_profiles (
@@ -17,37 +23,39 @@ create table if not exists public.staff_profiles (
 create unique index if not exists staff_profiles_person_unique
   on public.staff_profiles(person_id) where person_id is not null;
 
-create or replace function public.current_staff_role()
+create or replace function private.current_staff_role()
 returns text language sql stable security definer
-set search_path = public, auth
-as $$
+set search_path = ''
+as $
   select role from public.staff_profiles
-  where email = lower(coalesce(auth.jwt()->>'email',''))
+  where (select auth.uid()) is not null
+    and email = lower(coalesce((select auth.jwt()->>'email'),''))
   limit 1
-$$;
+$;
 
-create or replace function public.current_staff_person_id()
+create or replace function private.current_staff_person_id()
 returns text language sql stable security definer
-set search_path = public, auth
-as $$
+set search_path = ''
+as $
   select person_id from public.staff_profiles
-  where email = lower(coalesce(auth.jwt()->>'email',''))
+  where (select auth.uid()) is not null
+    and email = lower(coalesce((select auth.jwt()->>'email'),''))
   limit 1
-$$;
+$;
 
-create or replace function public.is_hours_manager()
+create or replace function private.is_hours_manager()
 returns boolean language sql stable security definer
-set search_path = public, auth
-as $$
-  select coalesce(public.current_staff_role() = 'manager', false)
-$$;
+set search_path = ''
+as $
+  select coalesce((select auth.uid()) is not null and private.current_staff_role() = 'manager', false)
+$;
 
-revoke all on function public.current_staff_role() from public;
-revoke all on function public.current_staff_person_id() from public;
-revoke all on function public.is_hours_manager() from public;
-grant execute on function public.current_staff_role() to authenticated;
-grant execute on function public.current_staff_person_id() to authenticated;
-grant execute on function public.is_hours_manager() to authenticated;
+revoke all on function private.current_staff_role() from public;
+revoke all on function private.current_staff_person_id() from public;
+revoke all on function private.is_hours_manager() from public;
+grant execute on function private.current_staff_role() to authenticated;
+grant execute on function private.current_staff_person_id() to authenticated;
+grant execute on function private.is_hours_manager() to authenticated;
 
 create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
@@ -135,45 +143,45 @@ grant select, insert, update, delete on public.time_entries to authenticated;
 drop policy if exists "staff can read own profile; managers read all" on public.staff_profiles;
 create policy "staff can read own profile; managers read all"
 on public.staff_profiles for select to authenticated
-using (email = lower(coalesce(auth.jwt()->>'email','')) or public.is_hours_manager());
+using (email = lower(coalesce(auth.jwt()->>'email','')) or private.is_hours_manager());
 
 drop policy if exists "managers insert profiles" on public.staff_profiles;
 create policy "managers insert profiles"
 on public.staff_profiles for insert to authenticated
-with check (public.is_hours_manager());
+with check (private.is_hours_manager());
 
 drop policy if exists "managers update profiles" on public.staff_profiles;
 create policy "managers update profiles"
 on public.staff_profiles for update to authenticated
-using (public.is_hours_manager())
-with check (public.is_hours_manager());
+using (private.is_hours_manager())
+with check (private.is_hours_manager());
 
 drop policy if exists "managers delete profiles" on public.staff_profiles;
 create policy "managers delete profiles"
 on public.staff_profiles for delete to authenticated
-using (public.is_hours_manager());
+using (private.is_hours_manager());
 
 -- O catálogo é visível a membros vinculados. Somente gestores o mantêm.
 drop policy if exists "team can read projects" on public.projects;
 create policy "team can read projects"
 on public.projects for select to authenticated
-using (public.current_staff_role() in ('manager','collaborator'));
+using (private.current_staff_role() in ('manager','collaborator'));
 
 drop policy if exists "managers insert projects" on public.projects;
 create policy "managers insert projects"
 on public.projects for insert to authenticated
-with check (public.is_hours_manager());
+with check (private.is_hours_manager());
 
 drop policy if exists "managers update projects" on public.projects;
 create policy "managers update projects"
 on public.projects for update to authenticated
-using (public.is_hours_manager())
-with check (public.is_hours_manager());
+using (private.is_hours_manager())
+with check (private.is_hours_manager());
 
 drop policy if exists "managers delete projects" on public.projects;
 create policy "managers delete projects"
 on public.projects for delete to authenticated
-using (public.is_hours_manager());
+using (private.is_hours_manager());
 
 
 -- Auditoria e validação de projeto no servidor.
@@ -224,18 +232,18 @@ drop policy if exists "read own entries or all as manager" on public.time_entrie
 create policy "read own entries or all as manager"
 on public.time_entries for select to authenticated
 using (
-  public.is_hours_manager() or
-  (public.current_staff_role() = 'collaborator'
-    and person_id = public.current_staff_person_id())
+  private.is_hours_manager() or
+  (private.current_staff_role() = 'collaborator'
+    and person_id = private.current_staff_person_id())
 );
 
 drop policy if exists "insert own entries or manager entries" on public.time_entries;
 create policy "insert own entries or manager entries"
 on public.time_entries for insert to authenticated
 with check (
-  public.is_hours_manager() or
-  (public.current_staff_role() = 'collaborator'
-    and person_id = public.current_staff_person_id()
+  private.is_hours_manager() or
+  (private.current_staff_role() = 'collaborator'
+    and person_id = private.current_staff_person_id()
     and created_by = auth.uid()
     and exists (
       select 1 from public.projects p
@@ -247,23 +255,23 @@ drop policy if exists "update own entries or manager entries" on public.time_ent
 create policy "update own entries or manager entries"
 on public.time_entries for update to authenticated
 using (
-  public.is_hours_manager() or
-  (public.current_staff_role() = 'collaborator'
-    and person_id = public.current_staff_person_id())
+  private.is_hours_manager() or
+  (private.current_staff_role() = 'collaborator'
+    and person_id = private.current_staff_person_id())
 )
 with check (
-  public.is_hours_manager() or
-  (public.current_staff_role() = 'collaborator'
-    and person_id = public.current_staff_person_id())
+  private.is_hours_manager() or
+  (private.current_staff_role() = 'collaborator'
+    and person_id = private.current_staff_person_id())
 );
 
 drop policy if exists "delete own entries or manager entries" on public.time_entries;
 create policy "delete own entries or manager entries"
 on public.time_entries for delete to authenticated
 using (
-  public.is_hours_manager() or
-  (public.current_staff_role() = 'collaborator'
-    and person_id = public.current_staff_person_id())
+  private.is_hours_manager() or
+  (private.current_staff_role() = 'collaborator'
+    and person_id = private.current_staff_person_id())
 );
 
 -- Primeiro acesso: a pessoa cria a conta Auth pelo próprio app.
@@ -325,32 +333,32 @@ drop policy if exists "team can read period closures" on public.period_closures;
 drop policy if exists "managers read period closures" on public.period_closures;
 create policy "managers read period closures"
 on public.period_closures for select to authenticated
-using (public.is_hours_manager());
+using (private.is_hours_manager());
 
 drop policy if exists "managers create period closures" on public.period_closures;
 create policy "managers create period closures"
 on public.period_closures for insert to authenticated
-with check (public.is_hours_manager());
+with check (private.is_hours_manager());
 
 drop policy if exists "managers update period closures" on public.period_closures;
 create policy "managers update period closures"
 on public.period_closures for update to authenticated
-using (public.is_hours_manager())
-with check (public.is_hours_manager());
+using (private.is_hours_manager())
+with check (private.is_hours_manager());
 
 drop policy if exists "managers read closure audit" on public.period_closure_events;
 create policy "managers read closure audit"
 on public.period_closure_events for select to authenticated
-using (public.is_hours_manager());
+using (private.is_hours_manager());
 
 -- Serializa lançamentos e fechamento para impedir corrida entre uma gravação
 -- e o fechamento da mesma competência.
-create or replace function public.lock_hours_month(p_month date)
+create or replace function private.lock_hours_month(p_month date)
 returns void
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 begin
   perform pg_advisory_xact_lock(
     hashtextextended('hours-month:' || to_char(date_trunc('month', p_month), 'YYYY-MM'), 0)
@@ -358,24 +366,24 @@ begin
 end
 $$;
 
-revoke all on function public.lock_hours_month(date) from public;
+revoke all on function private.lock_hours_month(date) from public;
 
-create or replace function public.prepare_period_closure()
+create or replace function private.prepare_period_closure()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, auth
-as $$
+set search_path = ''
+as $
 declare
   actor text := lower(coalesce(auth.jwt()->>'email',''));
   should_snapshot boolean := false;
 begin
-  if not public.is_hours_manager() then
+  if not private.is_hours_manager() then
     raise exception 'Somente o gestor de horas pode fechar ou reabrir uma competência.'
       using errcode = '42501';
   end if;
 
-  perform public.lock_hours_month(new.period_month);
+  perform private.lock_hours_month(new.period_month);
 
   if new.is_closed
      and date_trunc('month', new.period_month)::date >=
@@ -457,14 +465,14 @@ $$;
 drop trigger if exists period_closures_prepare on public.period_closures;
 create trigger period_closures_prepare
 before insert or update on public.period_closures
-for each row execute function public.prepare_period_closure();
+for each row execute function private.prepare_period_closure();
 
-create or replace function public.audit_period_closure()
+create or replace function private.audit_period_closure()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, auth
-as $$
+set search_path = ''
+as $
 declare
   actor text := lower(coalesce(auth.jwt()->>'email',''));
   action text;
@@ -495,16 +503,16 @@ $$;
 drop trigger if exists period_closures_audit on public.period_closures;
 create trigger period_closures_audit
 after insert or update on public.period_closures
-for each row execute function public.audit_period_closure();
+for each row execute function private.audit_period_closure();
 
 -- A trava vale para colaboradores e gestores. Para editar um mês fechado,
 -- o gestor precisa reabrir a competência explicitamente.
-create or replace function public.guard_closed_hours_period()
+create or replace function private.guard_closed_hours_period()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 declare
   months date[] := array[]::date[];
   month_item date;
@@ -523,7 +531,7 @@ begin
   from unnest(months) as m;
 
   foreach month_item in array months loop
-    perform public.lock_hours_month(month_item);
+    perform private.lock_hours_month(month_item);
     if exists (
       select 1
       from public.period_closures c
@@ -546,7 +554,7 @@ $$;
 drop trigger if exists time_entries_guard_closed_period on public.time_entries;
 create trigger time_entries_guard_closed_period
 before insert or update or delete on public.time_entries
-for each row execute function public.guard_closed_hours_period();
+for each row execute function private.guard_closed_hours_period();
 
 
 -- Estatísticas da competência com respeito às políticas RLS:
@@ -557,15 +565,15 @@ create or replace function public.hours_period_is_closed(p_month date)
 returns boolean
 language sql
 stable
-security definer
-set search_path = public
-as $$
+security invoker
+set search_path = ''
+as $
   select coalesce((
     select c.is_closed
-    from public.period_closures c
+    from public.period_closure_status c
     where c.period_month = date_trunc('month', p_month)::date
   ), false)
-$$;
+$;
 
 revoke all on function public.hours_period_is_closed(date) from public;
 grant execute on function public.hours_period_is_closed(date) to authenticated;
@@ -619,14 +627,14 @@ grant select on public.period_closure_status to authenticated;
 drop policy if exists "team read period closure status" on public.period_closure_status;
 create policy "team read period closure status"
 on public.period_closure_status for select to authenticated
-using (public.current_staff_role() in ('manager','collaborator'));
+using (private.current_staff_role() in ('manager','collaborator'));
 
-create or replace function public.sync_period_closure_status()
+create or replace function private.sync_period_closure_status()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 begin
   if tg_op = 'DELETE' then
     delete from public.period_closure_status
@@ -646,7 +654,7 @@ $$;
 drop trigger if exists period_closures_sync_status on public.period_closures;
 create trigger period_closures_sync_status
 after insert or update or delete on public.period_closures
-for each row execute function public.sync_period_closure_status();
+for each row execute function private.sync_period_closure_status();
 
 -- Backfill status rows if this schema is applied to a database that already
 -- has monthly closure records.
