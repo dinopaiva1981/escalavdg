@@ -18,7 +18,9 @@ Plataforma da escala de plantões, folgas e férias do departamento de Videograf
 
 ## Ativar a gestão de horas e demandas
 
-O registro de horas usa Supabase para autenticação individual e armazenamento compartilhado. **Sem essa configuração, a escala antiga continua funcionando e nenhum apontamento é salvo localmente como se estivesse sincronizado.**
+O registro de horas usa Supabase para autenticação individual e armazenamento compartilhado. **Importante: esta branch contém a integração e o esquema SQL, mas não cria nem conecta automaticamente um projeto Supabase. Até que um projeto seja criado e conectado, a gestão de horas permanece inativa e a escala antiga continua funcionando. Nenhum apontamento é salvo localmente como se estivesse sincronizado.**
+
+A integração Supabase está disponível para ser conectada nesta conversa. A criação do projeto e a execução do esquema ainda dependem de autorização e acesso à conta Supabase correta.
 
 ### 1. Criar o projeto e as tabelas
 
@@ -73,6 +75,18 @@ O colaborador só pode consultar, criar, editar e excluir os próprios apontamen
 - Intervalos sobrepostos para a mesma pessoa no mesmo dia são bloqueados também pelo banco.
 - Projetos desativados deixam de aparecer em novos registros; o histórico permanece.
 - O tempo total considera apenas registros que têm início e fim informados. Apontamentos sem horário continuam nos relatórios.
+
+## Fechamento mensal
+
+- A competência aparece como **aberta** ou **fechada** no painel Horas e demandas.
+- Somente competências de meses já encerrados podem ser fechadas. O mês atual e meses futuros são recusados também pelo banco.
+- O fechamento congela a quantidade de apontamentos, minutos informados, pessoas e projetos daquele mês.
+- Depois de fechado, o mês não aceita inclusões, edições nem exclusões, nem mesmo pelo gestor.
+- A reabertura é exclusiva do gestor de horas e exige justificativa com pelo menos 8 caracteres.
+- Cada fechamento e reabertura gera um evento de auditoria com e-mail do gestor, data, hora e justificativa/observação.
+- Ao reabrir, o snapshot do último fechamento é preservado. Um novo fechamento cria um snapshot atualizado.
+
+O SQL serializa gravações e fechamento por competência para impedir que uma gravação concorrente passe enquanto o gestor fecha o mês. As políticas RLS e os gatilhos do banco aplicam as regras mesmo quando uma chamada não vem da interface.
 
 ## Exportações
 
