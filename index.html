@@ -1130,6 +1130,7 @@ main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
   <div class="vhead"><div><h1>Horas e demandas</h1><p>Registre em quais projetos a equipe dedicou energia e acompanhe a distribuição do trabalho.</p><span id="hoursSessionInfo" class="hint"></span></div><div class="btns"><button class="btn btn-ghost" data-hours-signout hidden>Sair</button><button class="btn btn-ghost" data-hours-refresh>Atualizar</button><button class="btn btn-primary" data-hours-new>+ Novo apontamento</button></div></div>
   <div id="hoursAuthPrompt" class="card rule"></div>
   <div id="hoursWorkspace" hidden>
+    <div class="card vcard hours-project-manager" id="hoursProjectManagerHours" hidden></div>
     <div class="kpis" id="hoursKpis"></div>
     <div class="card vcard hours-filterbar">
       <label>Mês<input class="input" type="month" id="hoursMonth"></label>
@@ -1785,7 +1786,7 @@ function applyHome(v,moveTo,bringFrom){if(!popT||popT.ro)return;const p=S.people
  if(bringFrom){const f=pISO(bringFrom);return commit(()=>{rawHome(p,f,false);rawHome(p,d,true)},`${p.name}: home da semana passa de ${WD[f.getDay()].toLowerCase()} ${dm(bringFrom)} para ${WD[d.getDay()].toLowerCase()} ${dm(iso(d))}`)}
  if(isHome(p,d)===v)return;commit(()=>rawHome(p,d,v),`${p.name} · ${dm(iso(d))}: ${v?'home office':'presencial'}`)}
 function openPop(pid,date,anchor){const p=S.people.find(x=>x.id===pid);if(!p)return;closePop();popT={pid,date,anchor,ro:RO()};anchor&&anchor.classList.add('open');
- if(RO()){const s=status(p,date),hl=holOn(date),fc=s==='FC'?compSourceAt(p,iso(date)):null,el=document.getElementById('pop');el.innerHTML=`<div class="pop-h"><b>${esc(p.name)}</b><span>${WDL[date.getDay()]}, ${date.toLocaleDateString('pt-BR')} · ${gname(groupAt(p,iso(date)))}</span>${hl?`<em>★ ${esc(hl.name)} · ${esc(hl.scope)}</em>`:''}</div><div class="opt on" style="cursor:default"><i class="sw s-${s}">${ST[s].s}</i>${ST[s].l}</div>${(h=>h?`<div class="pop-hr" style="margin-top:6px">${IC('cal',13)}${s==='P'?'Plantão':'Horário'} <b>${h.s} às ${h.e}</b>${h.x?' · especial':''}</div>`:'')(dayHours(p,date,s))}${isHome(p,date,s)?`<div class="pop-hr ho" style="margin-top:6px">${IC('home',13)}<b>Home office</b>${hasHo(p,date)?' · só neste dia':''}</div>`:''}${(WORK(s)&&!LOCK(date)&&(!HRS.profile||(HRS.profile.role==='collaborator'&&HRS.profile.person_id===pid)))?`<button type="button" class="opt hours-pop-action" data-hours-open="1">${IC('cal',14)}${HRS.profile?'Registrar demanda deste dia':'Entrar e registrar demanda'}</button>`:''}<div class="pop-f">${(HRS.profile&&HRS.profile.role==='collaborator'&&HRS.profile.person_id===pid&&WORK(s)&&!LOCK(date))?(HRS.profile?'Você pode registrar mais de um projeto neste dia.':'Seu acesso será validado antes do registro.'):'Modo visualização'}</div>`;if(s==='FC'){const box=document.createElement('div');box.className='pop-hr';box.textContent=fc?'Compensa '+(fc.holiday?fc.holiday.name:'feriado')+' de '+dm(fc.source):'Origem do feriado não identificada';el.appendChild(box)}placePop(el,anchor);return}
+ if(RO()){const s=status(p,date),hl=holOn(date),fc=s==='FC'?compSourceAt(p,iso(date)):null,el=document.getElementById('pop');el.innerHTML=`<div class="pop-h"><b>${esc(p.name)}</b><span>${WDL[date.getDay()]}, ${date.toLocaleDateString('pt-BR')} · ${gname(groupAt(p,iso(date)))}</span>${hl?`<em>★ ${esc(hl.name)} · ${esc(hl.scope)}</em>`:''}</div><div class="opt on" style="cursor:default"><i class="sw s-${s}">${ST[s].s}</i>${ST[s].l}</div>${(h=>h?`<div class="pop-hr" style="margin-top:6px">${IC('cal',13)}${s==='P'?'Plantão':'Horário'} <b>${h.s} às ${h.e}</b>${h.x?' · especial':''}</div>`:'')(dayHours(p,date,s))}${isHome(p,date,s)?`<div class="pop-hr ho" style="margin-top:6px">${IC('home',13)}<b>Home office</b>${hasHo(p,date)?' · só neste dia':''}</div>`:''}${(WORK(s)&&!LOCK(date)&&((HRS.profile&&HRS.profile.role==='collaborator'&&HRS.profile.person_id===pid)||(!HRS.profile&&ME===pid)))?`<button type="button" class="opt hours-pop-action" data-hours-open="1">${IC('cal',14)}${HRS.profile?'Registrar demanda deste dia':'Entrar e registrar demanda'}</button>`:''}<div class="pop-f">${(HRS.profile&&HRS.profile.role==='collaborator'&&HRS.profile.person_id===pid&&WORK(s)&&!LOCK(date))?(HRS.profile?'Você pode registrar mais de um projeto neste dia.':'Seu acesso será validado antes do registro.'):'Modo visualização'}</div>`;if(s==='FC'){const box=document.createElement('div');box.className='pop-hr';box.textContent=fc?'Compensa '+(fc.holiday?fc.holiday.name:'feriado')+' de '+dm(fc.source):'Origem do feriado não identificada';el.appendChild(box)}placePop(el,anchor);return}
  const cur=status(p,date),def=defStatus(p,date),ov=isOv(p,date),hl=holOn(date),el=document.getElementById('pop');
  const cs=candidates(p,date),work=WORK(cur),we=date.getDay()%6===0,pn=active().filter(o=>duty(o,date)).length;
  const sw=cs.length?`<div class="pop-sec"><div class="pop-st">${cur==='P'?'Quem pode cobrir este plantão':work?'Trocar o dia com':'Trocar a folga com'}<span>troca os dois neste dia</span></div>${cs.slice(0,4).map(c=>`<button type="button" class="cand" data-swap="${c.o.id}"><span class="av" style="--g:var(--g${groupAt(c.o,iso(date))})">${esc(initials(c.o.name))}</span><span class="cn"><b>${esc(c.o.name)}</b><small>Grupo ${groupAt(c.o,iso(date))} · ${ST[c.s].l.toLowerCase()} · ${plural(c.pl,'plantão','plantões')} no mês</small></span>${c.wk>5?`<em class="w" title="Ficaria com ${c.wk} dias de trabalho nesta semana: lembre de dar uma folga compensada">+1 dia</em>`:c.wk<4?`<em class="w" title="Ficaria com ${c.wk} dias de trabalho nesta semana">${c.wk} dias</em>`:'<em>5×2 ok</em>'}</button>`).join('')}</div>`:'';
@@ -2366,7 +2367,7 @@ async function hoursLoadProfile(session){
   if(V.tab==='horas'||V.tab==='pessoas'||V.tab==='escala')renderAll()
  }catch(e){HRS.error=e.message||'Falha ao verificar o acesso.';HRS.profile=null;if(V.tab==='horas')renderHoursPage()}
 }
-async function hoursInit(){try{await hoursClient()}catch(e){HRS.error=e.message||''}}
+async function hoursInit(){try{await hoursClient();if(hoursSigned())await refreshHours(false)}catch(e){HRS.error=e.message||''}}
 function hoursAuthMessage(msg,warn){const el=document.getElementById('hoursAuthMessage');if(el){el.textContent=msg||'';el.classList.toggle('warn',!!warn)}}
 async function hoursAuthenticate(mode){
  const email=String(document.getElementById('hoursEmail')?.value||'').trim().toLowerCase(),password=String(document.getElementById('hoursPassword')?.value||'');
@@ -2512,11 +2513,13 @@ async function toggleHoursProject(id){
  await refreshHours(false);toast(p.active?'Projeto desativado':'Projeto reativado')
 }
 function renderHoursProjects(){
- const el=document.getElementById('hoursProjectManager');if(!el)return;
- if(!hoursManager()){el.innerHTML='<div class="hours-admin-head"><div><h2>Projetos e demandas</h2><div class="hint">O catálogo é administrado pela conta gestora de horas. Entre na área Horas e demandas para autenticar o perfil com permissão de gestão.</div></div><button type="button" class="btn btn-ghost" data-tab-go="horas">Abrir Horas e demandas</button></div>';return}
+ const el=document.getElementById('hoursProjectManager'),elHours=document.getElementById('hoursProjectManagerHours'),targets=[el,elHours].filter(Boolean);
+ if(!targets.length)return;
+ if(!hoursManager()){targets.forEach(x=>{x.hidden=x.id==='hoursProjectManagerHours';x.innerHTML=x.id==='hoursProjectManager'?'<div class="hours-admin-head"><div><h2>Projetos e demandas</h2><div class="hint">O catálogo é administrado pela conta gestora de horas. Entre na área Horas e demandas para autenticar o perfil com permissão de gestão.</div></div><button type="button" class="btn btn-ghost" data-tab-go="horas">Abrir Horas e demandas</button></div>':''});return}
  const rows=HRS.projects.map(p=>'<div class="hours-project-row"><div class="hpr-main"><b>'+hEsc(p.name)+'</b><small>'+hEsc(p.description||'Sem descrição')+'</small></div>'+(p.active?'':'<span class="inactive">Inativo</span>')+
  '<div class="hours-actions"><button type="button" data-hours-project-edit="'+p.id+'">Editar</button><button type="button" data-hours-project-toggle="'+p.id+'">'+(p.active?'Desativar':'Reativar')+'</button></div></div>').join('');
- el.innerHTML='<div class="hours-admin-head"><div><h2>Catálogo de projetos</h2><div class="hint">Gerencie os projetos disponíveis no seletor de demandas.</div></div><button type="button" class="btn btn-primary" data-hours-project-add>+ Novo projeto</button></div><div class="hours-project-list">'+(rows||'<div class="hours-empty">Nenhum projeto cadastrado.</div>')+'</div>'
+ const markup='<div class="hours-admin-head"><div><h2>Catálogo de projetos</h2><div class="hint">Gerencie os projetos disponíveis no seletor de demandas.</div></div><button type="button" class="btn btn-primary" data-hours-project-add>+ Novo projeto</button></div><div class="hours-project-list">'+(rows||'<div class="hours-empty">Nenhum projeto cadastrado.</div>')+'</div>';
+ targets.forEach(x=>{x.hidden=x.id==='hoursProjectManagerHours'&&!hoursManager();x.innerHTML=markup})
 }
 function renderHoursAccess(){
  const el=document.getElementById('hoursAccessManager');if(!el||!hoursManager())return;
@@ -2530,6 +2533,7 @@ async function saveHoursAccess(e){
  e.preventDefault();if(!hoursManager())return;
  const email=String(document.getElementById('haEmail').value||'').trim().toLowerCase(),person_id=document.getElementById('haPerson').value;
  if(!/^\S+@\S+\.\S+$/.test(email)||!person_id)return toast('Confira o e-mail e a pessoa.');
+ if(HRS.profile.email&&email===HRS.profile.email)return toast('O próprio gestor não pode substituir seu acesso por um perfil de colaborador.');
  const r=await HRS.client.from('staff_profiles').upsert({email,person_id,role:'collaborator'},{onConflict:'email'});
  if(r.error)return toast(r.error.message||'Não foi possível vincular.');
  document.getElementById('haEmail').value='';const q=await HRS.client.from('staff_profiles').select('email,person_id,role').order('email');
@@ -2614,7 +2618,7 @@ document.addEventListener('submit',e=>{
 });
 
 /* ============ navegação ============ */
-function renderAll(){renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas')renderHoursPage();if(V.tab==='pessoas')renderHoursProjects();if(V.tab==='ferias')renderVac();if(V.tab==='exportar')renderExport()}
+function renderAll(){renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas'){renderHoursPage();renderHoursProjects()}if(V.tab==='pessoas')renderHoursProjects();if(V.tab==='ferias')renderVac();if(V.tab==='exportar')renderExport()}
 function go(tab){if(tab==='pessoas'&&RO())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function nav(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.day=null;V.wk=null;V.dir=n;V.enter=true;closePop();save(1);renderAll()}
 function goToday(){V.wk=null;const t=new Date(),ch=V.y!==t.getFullYear()||V.m!==t.getMonth();V.dir=(t.getFullYear()*12+t.getMonth())>=(V.y*12+V.m)?1:-1;V.y=t.getFullYear();V.m=t.getMonth();V.day=V.tab==='calendario'?t.getDate():V.day;V.enter=ch;if(V.tab!=='escala'&&V.tab!=='calendario'){V.tab='';go('escala')}else{save(1);renderAll()}
