@@ -183,7 +183,7 @@ create or replace function public.protect_time_entry_metadata()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
 begin
   if tg_op = 'UPDATE' then
     if new.created_by is distinct from old.created_by then
@@ -212,7 +212,7 @@ begin
 
   return new;
 end
-$;
+$$;
 
 drop trigger if exists time_entries_protect_metadata on public.time_entries;
 create trigger time_entries_protect_metadata
@@ -559,13 +559,13 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select coalesce((
     select c.is_closed
     from public.period_closures c
     where c.period_month = date_trunc('month', p_month)::date
   ), false)
-$;
+$$;
 
 revoke all on function public.hours_period_is_closed(date) from public;
 grant execute on function public.hours_period_is_closed(date) to authenticated;
