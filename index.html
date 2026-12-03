@@ -2356,7 +2356,7 @@ let rsArm=0;
 
 
 /* ============ HORAS E DEMANDAS · autenticação e persistência ============ */
-const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles:[],month:todayISO().slice(0,7),projectFilter:'',personFilter:'',loading:false,initialized:false,error:'',refreshing:false,pendingDate:null,closure:null,closureEvents:[],periodStats:null};
+const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles:[],month:todayISO().slice(0,7),projectFilter:'',personFilter:'',loading:false,initialized:false,error:'',refreshing:false,pendingDate:null,closure:null,closureEvents:[],periodStats:null,realtimeChannel:null,refreshAgain:false};
 const hEsc=v=>esc(String(v??''));
 const hoursCfg=()=>S.cfg&&S.cfg.hoursDb?S.cfg.hoursDb:{};
 const hoursManager=()=>!!(HRS.profile&&HRS.profile.role==='manager');
@@ -2377,6 +2377,23 @@ async function hoursClient(){
  if(got.data&&got.data.session)await hoursLoadProfile(got.data.session);
  HRS.initialized=true;return HRS.client
 }
+function hoursRealtimeRefresh(){
+ if(!hoursSigned())return;
+ if(HRS.refreshing){HRS.refreshAgain=true;return}
+ refreshHours(false)
+}
+function hoursSubscribeRealtime(){
+ if(!HRS.client||!hoursSigned()||HRS.realtimeChannel)return;
+ const channel=HRS.client.channel('escala-horas-live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'time_entries'},()=>hoursRealtimeRefresh())
+  .on('postgres_changes',{event:'*',schema:'public',table:'projects'},()=>hoursRealtimeRefresh())
+  .on('postgres_changes',{event:'*',schema:'public',table:'period_closure_status'},()=>hoursRealtimeRefresh())
+  .subscribe((status)=>{
+   HRS.realtimeStatus=status;
+   if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')HRS.realtimeChannel=null;
+  });
+ HRS.realtimeChannel=channel
+}
 async function hoursLoadProfile(session){
  HRS.profile=null;
  if(!session){if(V.tab==='horas')renderHoursPage();return}
@@ -2390,6 +2407,7 @@ async function hoursLoadProfile(session){
    ME=HRS.profile.person_id;V.sel=ME;const p=S.people.find(x=>x.id===ME);if(p)V.grp=grpM(p)
   }
   HRS.error=HRS.profile?'':(r.data?'Seu acesso ainda não foi vinculado a uma pessoa da escala. Peça ao gestor para liberar o vínculo.':'Sua conta foi autenticada, mas ainda não possui um perfil de acesso. Peça ao gestor para vinculá-la.');
+  if(HRS.profile)hoursSubscribeRealtime();
   if(V.tab==='horas'||V.tab==='pessoas'||V.tab==='escala')renderAll()
  }catch(e){HRS.error=e.message||'Falha ao verificar o acesso.';HRS.profile=null;if(V.tab==='horas')renderHoursPage()}
 }
@@ -2465,7 +2483,7 @@ async function refreshHours(showToast){
   if(hoursManager()){const a=await HRS.client.from('staff_profiles').select('email,person_id,role').order('email');if(a.error)throw a.error;HRS.profiles=a.data||[]}
   renderHoursPage(true);renderHoursProjects();if(showToast)toast('Apontamentos atualizados')
  }catch(e){HRS.error=e.message||'Falha ao carregar apontamentos';if(showToast)toast(HRS.error);renderHoursPage()}
- finally{HRS.loading=false;HRS.refreshing=false;if(V.tab==='horas')renderHoursPage(true)}
+ finally{HRS.loading=false;HRS.refreshing=false;if(V.tab==='horas')renderHoursPage(true);if(HRS.refreshAgain){HRS.refreshAgain=false;setTimeout(()=>hoursRealtimeRefresh(),0)}}
 }
 function hoursIsClosed(){return !!(HRS.closure&&HRS.closure.is_closed)}
 async function hoursIsDateClosed(date){
