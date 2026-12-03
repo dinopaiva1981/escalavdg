@@ -1786,7 +1786,7 @@ function applyHome(v,moveTo,bringFrom){if(!popT||popT.ro)return;const p=S.people
  if(bringFrom){const f=pISO(bringFrom);return commit(()=>{rawHome(p,f,false);rawHome(p,d,true)},`${p.name}: home da semana passa de ${WD[f.getDay()].toLowerCase()} ${dm(bringFrom)} para ${WD[d.getDay()].toLowerCase()} ${dm(iso(d))}`)}
  if(isHome(p,d)===v)return;commit(()=>rawHome(p,d,v),`${p.name} · ${dm(iso(d))}: ${v?'home office':'presencial'}`)}
 function openPop(pid,date,anchor){const p=S.people.find(x=>x.id===pid);if(!p)return;closePop();popT={pid,date,anchor,ro:RO()};anchor&&anchor.classList.add('open');
- if(RO()){const s=status(p,date),hl=holOn(date),fc=s==='FC'?compSourceAt(p,iso(date)):null,el=document.getElementById('pop');el.innerHTML=`<div class="pop-h"><b>${esc(p.name)}</b><span>${WDL[date.getDay()]}, ${date.toLocaleDateString('pt-BR')} · ${gname(groupAt(p,iso(date)))}</span>${hl?`<em>★ ${esc(hl.name)} · ${esc(hl.scope)}</em>`:''}</div><div class="opt on" style="cursor:default"><i class="sw s-${s}">${ST[s].s}</i>${ST[s].l}</div>${(h=>h?`<div class="pop-hr" style="margin-top:6px">${IC('cal',13)}${s==='P'?'Plantão':'Horário'} <b>${h.s} às ${h.e}</b>${h.x?' · especial':''}</div>`:'')(dayHours(p,date,s))}${isHome(p,date,s)?`<div class="pop-hr ho" style="margin-top:6px">${IC('home',13)}<b>Home office</b>${hasHo(p,date)?' · só neste dia':''}</div>`:''}${(WORK(s)&&!LOCK(date)&&((HRS.profile&&HRS.profile.role==='collaborator'&&HRS.profile.person_id===pid)||(!HRS.profile&&ME===pid)))?`<button type="button" class="opt hours-pop-action" data-hours-open="1">${IC('cal',14)}${HRS.profile?'Registrar demanda deste dia':'Entrar e registrar demanda'}</button>`:''}<div class="pop-f">${(HRS.profile&&HRS.profile.role==='collaborator'&&HRS.profile.person_id===pid&&WORK(s)&&!LOCK(date))?(HRS.profile?'Você pode registrar mais de um projeto neste dia.':'Seu acesso será validado antes do registro.'):'Modo visualização'}</div>`;if(s==='FC'){const box=document.createElement('div');box.className='pop-hr';box.textContent=fc?'Compensa '+(fc.holiday?fc.holiday.name:'feriado')+' de '+dm(fc.source):'Origem do feriado não identificada';el.appendChild(box)}placePop(el,anchor);return}
+ if(RO()){const s=status(p,date),hl=holOn(date),fc=s==='FC'?compSourceAt(p,iso(date)):null,el=document.getElementById('pop');el.innerHTML=`<div class="pop-h"><b>${esc(p.name)}</b><span>${WDL[date.getDay()]}, ${date.toLocaleDateString('pt-BR')} · ${gname(groupAt(p,iso(date)))}</span>${hl?`<em>★ ${esc(hl.name)} · ${esc(hl.scope)}</em>`:''}</div><div class="opt on" style="cursor:default"><i class="sw s-${s}">${ST[s].s}</i>${ST[s].l}</div>${(h=>h?`<div class="pop-hr" style="margin-top:6px">${IC('cal',13)}${s==='P'?'Plantão':'Horário'} <b>${h.s} às ${h.e}</b>${h.x?' · especial':''}</div>`:'')(dayHours(p,date,s))}${isHome(p,date,s)?`<div class="pop-hr ho" style="margin-top:6px">${IC('home',13)}<b>Home office</b>${hasHo(p,date)?' · só neste dia':''}</div>`:''}${(WORK(s)&&!LOCK(date)&&((HRS.profile&&HRS.profile.role==='collaborator'&&HRS.profile.person_id===pid)||(!HRS.profile&&ME===pid)))?`<button type="button" class="opt hours-pop-action" data-hours-open="1">${IC('cal',14)}${HRS.profile?'Registrar demanda deste dia':'Entrar e registrar demanda'}</button>`:''}<div class="pop-f">${(WORK(s)&&!LOCK(date)&&((HRS.profile&&HRS.profile.role==='collaborator'&&HRS.profile.person_id===pid)||(!HRS.profile&&ME===pid)))?(HRS.profile?'Você pode registrar mais de um projeto neste dia.':'Seu acesso será validado antes do registro.'):'Modo visualização'}</div>`;if(s==='FC'){const box=document.createElement('div');box.className='pop-hr';box.textContent=fc?'Compensa '+(fc.holiday?fc.holiday.name:'feriado')+' de '+dm(fc.source):'Origem do feriado não identificada';el.appendChild(box)}placePop(el,anchor);return}
  const cur=status(p,date),def=defStatus(p,date),ov=isOv(p,date),hl=holOn(date),el=document.getElementById('pop');
  const cs=candidates(p,date),work=WORK(cur),we=date.getDay()%6===0,pn=active().filter(o=>duty(o,date)).length;
  const sw=cs.length?`<div class="pop-sec"><div class="pop-st">${cur==='P'?'Quem pode cobrir este plantão':work?'Trocar o dia com':'Trocar a folga com'}<span>troca os dois neste dia</span></div>${cs.slice(0,4).map(c=>`<button type="button" class="cand" data-swap="${c.o.id}"><span class="av" style="--g:var(--g${groupAt(c.o,iso(date))})">${esc(initials(c.o.name))}</span><span class="cn"><b>${esc(c.o.name)}</b><small>Grupo ${groupAt(c.o,iso(date))} · ${ST[c.s].l.toLowerCase()} · ${plural(c.pl,'plantão','plantões')} no mês</small></span>${c.wk>5?`<em class="w" title="Ficaria com ${c.wk} dias de trabalho nesta semana: lembre de dar uma folga compensada">+1 dia</em>`:c.wk<4?`<em class="w" title="Ficaria com ${c.wk} dias de trabalho nesta semana">${c.wk} dias</em>`:'<em>5×2 ok</em>'}</button>`).join('')}</div>`:'';
@@ -2334,7 +2334,7 @@ const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles
 const hEsc=v=>esc(String(v??''));
 const hoursCfg=()=>S.cfg&&S.cfg.hoursDb?S.cfg.hoursDb:{};
 const hoursManager=()=>!!(HRS.profile&&HRS.profile.role==='manager');
-const hoursSigned=()=>!!(HRS.profile&&HRS.client);
+const hoursSigned=()=>!!(HRS.profile&&HRS.client&&(HRS.profile.role==='manager'||(HRS.profile.role==='collaborator'&&!!HRS.profile.person_id)));
 const hoursDateLabel=v=>{const p=String(v||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:v};
 const hoursDuration=(a,b)=>{if(!a||!b)return null;const mins=t=>Number(String(t).slice(0,2))*60+Number(String(t).slice(3,5)),n=mins(b)-mins(a);return n>0?n:null};
 const hoursDurationText=n=>n==null?'—':Math.floor(n/60)+'h'+(n%60?String(n%60).padStart(2,'0'):'');
@@ -2358,12 +2358,12 @@ async function hoursLoadProfile(session){
   const c=HRS.client||await hoursClient(),email=String(session.user.email||'').toLowerCase();
   const r=await c.from('staff_profiles').select('email,person_id,role').eq('email',email).maybeSingle();
   if(r.error)throw r.error;
-  HRS.profile=r.data||null;
+  HRS.profile=r.data&&((r.data.role==='manager')||(r.data.role==='collaborator'&&r.data.person_id))?r.data:null;
   if(HRS.profile&&HRS.profile.role==='collaborator'&&HRS.profile.person_id){
    try{localStorage.setItem('esc-me',HRS.profile.person_id)}catch(e){}
    ME=HRS.profile.person_id;V.sel=ME;const p=S.people.find(x=>x.id===ME);if(p)V.grp=grpM(p)
   }
-  HRS.error=HRS.profile?'':'Sua conta foi autenticada, mas ainda não foi vinculada a um colaborador. Peça ao gestor para liberar seu acesso.';
+  HRS.error=HRS.profile?'':(r.data?'Seu acesso ainda não foi vinculado a uma pessoa da escala. Peça ao gestor para liberar o vínculo.':'Sua conta foi autenticada, mas ainda não possui um perfil de acesso. Peça ao gestor para vinculá-la.');
   if(V.tab==='horas'||V.tab==='pessoas'||V.tab==='escala')renderAll()
  }catch(e){HRS.error=e.message||'Falha ao verificar o acesso.';HRS.profile=null;if(V.tab==='horas')renderHoursPage()}
 }
@@ -2385,11 +2385,11 @@ async function hoursAuthenticate(mode){
   }
  }catch(e){hoursAuthMessage(e.message||'Não foi possível autenticar.',true)}
 }
-async function hoursSignOut(){if(HRS.client)try{await HRS.client.auth.signOut()}catch(e){}HRS.profile=null;HRS.projects=[];HRS.entries=[];renderHoursPage();renderHoursProjects()}
+async function hoursSignOut(){if(HRS.client)try{await HRS.client.auth.signOut()}catch(e){}HRS.profile=null;HRS.error='';HRS.pendingDate=null;HRS.projects=[];HRS.entries=[];renderHoursPage();renderHoursProjects()}
 function hoursLoginPrompt(){
  const prompt=document.getElementById('hoursAuthPrompt');if(!prompt)return;
  const configured=!!(hoursCfg().url&&hoursCfg().anonKey);
- prompt.innerHTML='<div class="hours-auth-box"><h3>'+(configured?'Entre para registrar e consultar demandas':'Acesso às horas e demandas')+'</h3><p>'+(configured?'Use seu e-mail corporativo e uma senha. Cada conta só pode registrar e consultar os próprios apontamentos.':'O gestor ainda precisa conectar o banco compartilhado. A escala continua disponível normalmente.')+'</p>'+
+ prompt.innerHTML='<div class="hours-auth-box"><h3>'+(configured?'Entre para registrar e consultar demandas':'Acesso às horas e demandas')+'</h3><p>'+(configured?'Use seu e-mail corporativo e uma senha. Cada conta só pode registrar e consultar os próprios apontamentos.':'O gestor ainda precisa conectar o banco compartilhado. A escala continua disponível normalmente.')+'</p>'+(HRS.error?'<div class="hours-status warn">'+hEsc(HRS.error)+'</div>':'')+
  (configured?'<div class="hours-auth-fields"><input class="input" type="email" id="hoursEmail" placeholder="E-mail corporativo" autocomplete="username"><input class="input" type="password" id="hoursPassword" placeholder="Senha" autocomplete="current-password"></div><div class="hours-auth-actions"><button type="button" class="btn btn-primary" data-hours-login="signin">Entrar</button><button type="button" class="btn btn-ghost" data-hours-login="signup">Criar acesso</button></div><div class="hours-auth-message" id="hoursAuthMessage"></div>':
  '<div class="hours-status">O gestor pode configurar o banco em Exportar → Conectar banco de horas. Nenhum apontamento será gravado apenas neste navegador.</div>')+'</div>';
  document.getElementById('hoursWorkspace').hidden=true
@@ -2448,6 +2448,7 @@ async function openHoursEntry(date,id){
  if(!manager&&record&&record.person_id!==personId)return toast('Você só pode editar seus próprios apontamentos.');
  let projects=HRS.projects;try{if(!projects.length)projects=await hoursLoadProjects()}catch(e){return toast(e.message||'Falha ao carregar projetos.')}
  const active=projects.filter(p=>p.active||record&&record.project_id===p.id),d=record?record.work_date:(date||todayISO());
+ if(!manager){const p=S.people.find(x=>x.id===personId),day=new Date(d+'T12:00:00');if(!p||LOCK(day)||!WORK(status(p,day)))return toast('O registro está disponível apenas em dias de trabalho ou plantão da sua escala.')}
  document.getElementById('modal').className='modal hours-modal';
  document.getElementById('modal').innerHTML='<h2>'+(record?'Editar apontamento':'Registrar demanda')+'</h2><p class="lead">'+hoursDateLabel(d)+' · '+(manager?(record?hoursPersonName(record.person_id):'Escolha o colaborador'):'Seu registro de trabalho')+'</p>'+
  (manager&&!record?'<div class="hours-form"><label>Colaborador<select class="input" id="hePerson">'+S.people.filter(p=>p.active!==false).map(p=>'<option value="'+p.id+'">'+hEsc(p.name)+'</option>').join('')+'</select></label></div>':'')+
@@ -2480,6 +2481,7 @@ async function submitHoursEntry(e){
  if(start&&end&&end<=start)return toast('O horário final deve ser posterior ao inicial.');
  const person_id=hoursManager()?(document.getElementById('hePerson')?.value||HRS.profile.person_id):HRS.profile.person_id;
  if(!person_id)return toast('Selecione um colaborador.');
+ if(!hoursManager()){const p=S.people.find(x=>x.id===person_id),day=new Date(date+'T12:00:00');if(!p||LOCK(day)||!WORK(status(p,day)))return toast('A data não corresponde a um dia de trabalho ou plantão na sua escala.')}
  const payload={person_id,project_id,work_date:date,task,start_time:start,end_time:end};
  const q=id?HRS.client.from('time_entries').update(payload).eq('id',id):HRS.client.from('time_entries').insert(payload);
  const r=await q;if(r.error){toast(r.error.message||'Não foi possível salvar o apontamento.');return}
