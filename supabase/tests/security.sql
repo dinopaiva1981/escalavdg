@@ -157,7 +157,7 @@ begin
   begin
     insert into public.time_entries(person_id,project_id,work_date,task)
     values ('person-a','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-            (date_trunc('month',current_date)-interval '1 month')::date + 13,
+            date_trunc('month',current_date)::date + 13,
             'Tentativa do gestor com projeto inativo');
     raise exception 'Integrity failure: manager inserted with an inactive project';
   exception when check_violation then null;
