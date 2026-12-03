@@ -2479,7 +2479,7 @@ async function submitHoursEntry(e){
  if(!project_id||task.length<2)return toast('Selecione um projeto e descreva a demanda.');
  if((start&&!end)||(!start&&end))return toast('Preencha início e fim, ou deixe os dois em branco.');
  if(start&&end&&end<=start)return toast('O horário final deve ser posterior ao inicial.');
- const person_id=hoursManager()?(document.getElementById('hePerson')?.value||HRS.profile.person_id):HRS.profile.person_id;
+ const person_id=hoursManager()?(document.getElementById('hePerson')?.value||record?.person_id||HRS.profile.person_id):HRS.profile.person_id;
  if(!person_id)return toast('Selecione um colaborador.');
  if(!hoursManager()){const p=S.people.find(x=>x.id===person_id),day=new Date(date+'T12:00:00');if(!p||LOCK(day)||!WORK(status(p,day)))return toast('A data não corresponde a um dia de trabalho ou plantão na sua escala.')}
  const payload={person_id,project_id,work_date:date,task,start_time:start,end_time:end};
@@ -2536,6 +2536,7 @@ async function saveHoursAccess(e){
  const email=String(document.getElementById('haEmail').value||'').trim().toLowerCase(),person_id=document.getElementById('haPerson').value;
  if(!/^\S+@\S+\.\S+$/.test(email)||!person_id)return toast('Confira o e-mail e a pessoa.');
  if(HRS.profile.email&&email===HRS.profile.email)return toast('O próprio gestor não pode substituir seu acesso por um perfil de colaborador.');
+ if(HRS.profiles.some(p=>p.email===email&&p.role==='manager'))return toast('Esse e-mail já tem perfil de gestor. Não é possível substituí-lo por um vínculo de colaborador.');
  const r=await HRS.client.from('staff_profiles').upsert({email,person_id,role:'collaborator'},{onConflict:'email'});
  if(r.error)return toast(r.error.message||'Não foi possível vincular.');
  document.getElementById('haEmail').value='';const q=await HRS.client.from('staff_profiles').select('email,person_id,role').order('email');
