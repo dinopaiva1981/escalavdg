@@ -171,7 +171,7 @@ with check ((select private.is_hours_manager()));
 drop policy if exists "managers update profiles" on public.staff_profiles;
 create policy "managers update profiles"
 on public.staff_profiles for update to authenticated
-using (private.is_hours_manager())
+using ((select private.is_hours_manager()))
 with check ((select private.is_hours_manager()));
 
 drop policy if exists "managers delete profiles" on public.staff_profiles;
@@ -188,18 +188,18 @@ using ((select private.current_staff_role()) in ('manager','collaborator'));
 drop policy if exists "managers insert projects" on public.projects;
 create policy "managers insert projects"
 on public.projects for insert to authenticated
-with check ((select (select private.is_hours_manager())));
+with check ((select private.is_hours_manager()));
 
 drop policy if exists "managers update projects" on public.projects;
 create policy "managers update projects"
 on public.projects for update to authenticated
 using ((select private.is_hours_manager()))
-with check ((select (select private.is_hours_manager())));
+with check ((select private.is_hours_manager()));
 
 drop policy if exists "managers delete projects" on public.projects;
 create policy "managers delete projects"
 on public.projects for delete to authenticated
-using ((select (select private.is_hours_manager())));
+using ((select private.is_hours_manager()));
 
 
 -- Auditoria e validação de projeto no servidor.
@@ -351,23 +351,23 @@ drop policy if exists "team can read period closures" on public.period_closures;
 drop policy if exists "managers read period closures" on public.period_closures;
 create policy "managers read period closures"
 on public.period_closures for select to authenticated
-using ((select (select private.is_hours_manager())));
+using ((select private.is_hours_manager()));
 
 drop policy if exists "managers create period closures" on public.period_closures;
 create policy "managers create period closures"
 on public.period_closures for insert to authenticated
-with check ((select (select private.is_hours_manager())));
+with check ((select private.is_hours_manager()));
 
 drop policy if exists "managers update period closures" on public.period_closures;
 create policy "managers update period closures"
 on public.period_closures for update to authenticated
 using ((select private.is_hours_manager()))
-with check ((select (select private.is_hours_manager())));
+with check ((select private.is_hours_manager()));
 
 drop policy if exists "managers read closure audit" on public.period_closure_events;
 create policy "managers read closure audit"
 on public.period_closure_events for select to authenticated
-using ((select (select private.is_hours_manager())));
+using ((select private.is_hours_manager()));
 
 -- Serializa lançamentos e fechamento para impedir corrida entre uma gravação
 -- e o fechamento da mesma competência.
