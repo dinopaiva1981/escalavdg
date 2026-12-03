@@ -1024,6 +1024,8 @@ main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
 .hours-confirm-check{display:flex!important;grid-template-columns:auto 1fr;align-items:start;gap:9px!important;color:var(--tx)!important;font-size:12px!important}
 .hours-confirm-check input{margin-top:2px}
 @media(max-width:680px){.hours-closure-card{grid-template-columns:1fr}.hours-closure-actions{justify-content:flex-start}.hours-closure-title{align-items:flex-start;flex-direction:column}.hours-closure-summary,.hours-close-stats{gap:8px 12px}}
+
+body.ro .tab.hours-mgr-visible{display:flex!important}
 </style>
 </head>
 <body>
@@ -2723,8 +2725,8 @@ document.addEventListener('submit',e=>{
 });
 
 /* ============ navegação ============ */
-function renderAll(){renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas'){renderHoursPage();renderHoursProjects()}if(V.tab==='pessoas')renderHoursProjects();if(V.tab==='ferias')renderVac();if(V.tab==='exportar')renderExport()}
-function go(tab){if(tab==='pessoas'&&RO())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+function renderAll(){const pt=document.querySelector('[data-tab="pessoas"]');if(pt)pt.classList.toggle('hours-mgr-visible',hoursManager());renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas'){renderHoursPage();renderHoursProjects()}if(V.tab==='pessoas')renderHoursProjects();if(V.tab==='ferias')renderVac();if(V.tab==='exportar')renderExport()}
+function go(tab){if(tab==='pessoas'&&RO()&&!hoursManager())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function nav(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.day=null;V.wk=null;V.dir=n;V.enter=true;closePop();save(1);renderAll()}
 function goToday(){V.wk=null;const t=new Date(),ch=V.y!==t.getFullYear()||V.m!==t.getMonth();V.dir=(t.getFullYear()*12+t.getMonth())>=(V.y*12+V.m)?1:-1;V.y=t.getFullYear();V.m=t.getMonth();V.day=V.tab==='calendario'?t.getDate():V.day;V.enter=ch;if(V.tab!=='escala'&&V.tab!=='calendario'){V.tab='';go('escala')}else{save(1);renderAll()}
  if(V.tab==='escala')requestAnimationFrame(()=>{const th=document.querySelector('#grid thead th.today'),w=document.getElementById('tw');if(th&&w)w.scrollLeft=Math.max(0,th.offsetLeft-w.clientWidth/2)})}
@@ -2833,7 +2835,7 @@ document.getElementById('mbg').addEventListener('click',e=>{const b=e.target.clo
 function setRole(r,keep){setTimeout(()=>{if(document.getElementById('login').hidden)openOnb()},350);if(r!=='gestor'&&ME)V.sel=ME;else if(r==='gestor')V.sel=null;try{sessionStorage.setItem('esc-role',r);if(keep)localStorage.setItem('esc-role-keep',r);else localStorage.removeItem('esc-role-keep')}catch(e){}
  if(r==='gestor'){ROLE='gestor';loadGestor()}else{ROLE='colab';fromPub();const selected=meP();if(selected){V.sel=ME;V.grp=grpM(selected)}}applyRole();if(conflict)resolveConflict()}
 function pubLabel(){return TD&&TD.at?`${new Date(TD.at).toLocaleDateString('pt-BR')} ${new Date(TD.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}
-function applyRole(){document.body.classList.toggle('ro',RO());if(RO()&&V.tab==='pessoas'){V.tab='';go('escala')}document.getElementById('saved').hidden=RO();const c=document.getElementById('roleChip');
+function applyRole(){document.body.classList.toggle('ro',RO());if(RO()&&!hoursManager()&&V.tab==='pessoas'){V.tab='';go('escala')}document.getElementById('saved').hidden=RO();const c=document.getElementById('roleChip');
  c.innerHTML=RO()?`${IC('users',14)}<span>Colaborador${pubLabel()?' · atualizado '+pubLabel():''}</span><em>Entrar</em>`:`${IC('check',14)}<span>Gestor</span><em>Sair</em>`;
  c.title=RO()?'Trocar de perfil (gestor entra com senha)':'Sair do modo gestor';closePop();renderTips();renderAll();moveInd();if(RO())setTimeout(showPendingShiftNotice,80)}
 function logout(){try{sessionStorage.removeItem('esc-role');localStorage.removeItem('esc-role-keep');localStorage.removeItem(SKK)}catch(e){}GPW=null;PRIV=null;ROLE='colab';fromPub();applyRole();openAuth()}
