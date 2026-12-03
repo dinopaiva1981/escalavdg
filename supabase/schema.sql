@@ -322,9 +322,10 @@ grant select, insert, update on public.period_closures to authenticated;
 grant select on public.period_closure_events to authenticated;
 
 drop policy if exists "team can read period closures" on public.period_closures;
-create policy "team can read period closures"
+drop policy if exists "managers read period closures" on public.period_closures;
+create policy "managers read period closures"
 on public.period_closures for select to authenticated
-using (public.current_staff_role() in ('manager','collaborator'));
+using (public.is_hours_manager());
 
 drop policy if exists "managers create period closures" on public.period_closures;
 create policy "managers create period closures"
@@ -550,6 +551,25 @@ for each row execute function public.guard_closed_hours_period();
 
 -- Estatísticas da competência com respeito às políticas RLS:
 -- cada colaborador vê apenas os próprios totais; gestor vê a equipe.
+-- Colaboradores recebem apenas o estado da competência, sem acesso ao
+-- snapshot gerencial (totais da equipe, autoria e metadados do fechamento).
+create or replace function public.hours_period_is_closed(p_month date)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select coalesce((
+    select c.is_closed
+    from public.period_closures c
+    where c.period_month = date_trunc('month', p_month)::date
+  ), false)
+$;
+
+revoke all on function public.hours_period_is_closed(date) from public;
+grant execute on function public.hours_period_is_closed(date) to authenticated;
+
 create or replace function public.hours_period_stats(p_month date)
 returns table (
   entry_count bigint,
