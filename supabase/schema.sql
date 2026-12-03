@@ -175,6 +175,40 @@ create policy "managers delete projects"
 on public.projects for delete to authenticated
 using (public.is_hours_manager());
 
+
+-- Auditoria e validação de projeto no servidor.
+-- O autor original não pode ser alterado por chamadas diretas à API.
+-- Projeto inativo não recebe novos apontamentos nem pode ser escolhido numa edição.
+create or replace function public.protect_time_entry_metadata()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  if tg_op = 'UPDATE' and new.created_by is distinct from old.created_by then
+    raise exception 'O autor original do apontamento não pode ser alterado.'
+      using errcode = '42501';
+  end if;
+
+  if tg_op = 'INSERT' or new.project_id is distinct from old.project_id then
+    if not exists (
+      select 1 from public.projects p
+      where p.id = new.project_id and p.active = true
+    ) then
+      raise exception 'O projeto está inativo ou não existe.'
+        using errcode = '23514';
+    end if;
+  end if;
+
+  return new;
+end
+$;
+
+drop trigger if exists time_entries_protect_metadata on public.time_entries;
+create trigger time_entries_protect_metadata
+before insert or update on public.time_entries
+for each row execute function public.protect_time_entry_metadata();
+
 -- Gestores consultam a equipe; colaboradores consultam apenas seus apontamentos.
 drop policy if exists "read own entries or all as manager" on public.time_entries;
 create policy "read own entries or all as manager"
@@ -210,12 +244,7 @@ using (
 with check (
   public.is_hours_manager() or
   (public.current_staff_role() = 'collaborator'
-    and person_id = public.current_staff_person_id()
-    and created_by = auth.uid()
-    and exists (
-      select 1 from public.projects p
-      where p.id = project_id and p.active = true
-    ))
+    and person_id = public.current_staff_person_id())
 );
 
 drop policy if exists "delete own entries or manager entries" on public.time_entries;
