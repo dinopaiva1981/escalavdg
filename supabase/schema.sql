@@ -192,7 +192,11 @@ with check (
   public.is_hours_manager() or
   (public.current_staff_role() = 'collaborator'
     and person_id = public.current_staff_person_id()
-    and created_by = auth.uid())
+    and created_by = auth.uid()
+    and exists (
+      select 1 from public.projects p
+      where p.id = project_id and p.active = true
+    ))
 );
 
 drop policy if exists "update own entries or manager entries" on public.time_entries;
@@ -206,7 +210,12 @@ using (
 with check (
   public.is_hours_manager() or
   (public.current_staff_role() = 'collaborator'
-    and person_id = public.current_staff_person_id())
+    and person_id = public.current_staff_person_id()
+    and created_by = auth.uid()
+    and exists (
+      select 1 from public.projects p
+      where p.id = project_id and p.active = true
+    ))
 );
 
 drop policy if exists "delete own entries or manager entries" on public.time_entries;
