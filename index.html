@@ -2437,18 +2437,23 @@ async function hoursLoadEntries(){
 async function hoursLoadClosure(){
  if(!hoursSigned()){HRS.closure=null;HRS.closureEvents=[];HRS.periodStats=null;return null}
  const b=hoursMonthBounds(HRS.month);
- const [c,stats]=await Promise.all([
-  HRS.client.from('period_closures').select('period_month,is_closed,note,closed_by_email,closed_at,reopened_by_email,reopened_at,entry_count,reported_minutes,people_count,projects_count,updated_at').eq('period_month',b.from).maybeSingle(),
-  HRS.client.rpc('hours_period_stats',{p_month:b.from})
- ]);
- if(c.error)throw c.error;if(stats.error)throw stats.error;
- HRS.closure=c.data||null;
- HRS.periodStats=Array.isArray(stats.data)?(stats.data[0]||null):stats.data;
+ const stat=await HRS.client.rpc('hours_period_stats',{p_month:b.from});
+ if(stat.error)throw stat.error;
+ HRS.periodStats=Array.isArray(stat.data)?(stat.data[0]||null):stat.data;
  HRS.periodStats=HRS.periodStats||{entry_count:0,reported_minutes:0,people_count:0,projects_count:0};
  if(hoursManager()){
-  const a=await HRS.client.from('period_closure_events').select('id,period_month,event_type,actor_email,note,occurred_at').eq('period_month',b.from).order('occurred_at',{ascending:false}).limit(30);
-  if(a.error)throw a.error;HRS.closureEvents=a.data||[]
- }else HRS.closureEvents=[];
+  const [c,a]=await Promise.all([
+   HRS.client.from('period_closures').select('period_month,is_closed,note,closed_by_email,closed_at,reopened_by_email,reopened_at,entry_count,reported_minutes,people_count,projects_count,updated_at').eq('period_month',b.from).maybeSingle(),
+   HRS.client.from('period_closure_events').select('id,period_month,event_type,actor_email,note,occurred_at').eq('period_month',b.from).order('occurred_at',{ascending:false}).limit(30)
+  ]);
+  if(c.error)throw c.error;if(a.error)throw a.error;
+  HRS.closure=c.data||null;HRS.closureEvents=a.data||[]
+ }else{
+  const state=await HRS.client.rpc('hours_period_is_closed',{p_month:b.from});
+  if(state.error)throw state.error;
+  const closed=Array.isArray(state.data)?state.data[0]:state.data;
+  HRS.closure=closed?{is_closed:true}:null;HRS.closureEvents=[]
+ }
  return HRS.closure
 }
 async function refreshHours(showToast){
@@ -2467,24 +2472,25 @@ async function hoursIsDateClosed(date){
  if(!hoursSigned())return false;
  const month=String(date||'').slice(0,7),first=month+'-01';
  if(month===HRS.month)return hoursIsClosed();
- const r=await HRS.client.from('period_closures').select('is_closed').eq('period_month',first).maybeSingle();
+ const r=await HRS.client.rpc('hours_period_is_closed',{p_month:first});
  if(r.error)throw r.error;
- return !!(r.data&&r.data.is_closed)
+ const closed=Array.isArray(r.data)?r.data[0]:r.data;
+ return !!closed
 }
 function hoursFormatStamp(v){if(!v)return '—';const d=new Date(v);return d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}
 function hoursMonthLabel(){const [y,m]=HRS.month.split('-');return m+'/'+y}
 function hoursRenderClosure(){
  const el=document.getElementById('hoursClosurePanel');if(!el)return;
  const c=HRS.closure,closed=hoursIsClosed(),manager=hoursManager();
- const stats=closed?{
+ const stats=closed&&manager?{
   entry_count:c.entry_count||0,reported_minutes:c.reported_minutes||0,people_count:c.people_count||0,projects_count:c.projects_count||0
  }:(HRS.periodStats||{entry_count:0,reported_minutes:0,people_count:0,projects_count:0});
  const state=closed?'<span class="hours-state closed">Competência fechada</span>':'<span class="hours-state open">Competência aberta</span>';
  const action=manager?(closed?'<button type="button" class="btn btn-ghost" data-hours-period-reopen>Reabrir competência</button>':'<button type="button" class="btn btn-primary" data-hours-period-close>Fechar competência</button>'):'';
  const metadata=closed
-  ?'<p>Fechada em <b>'+hEsc(hoursFormatStamp(c.closed_at))+'</b> por <b>'+hEsc(c.closed_by_email||'gestor')+'</b>.</p>'
+  ?(manager?'<p>Fechada em <b>'+hEsc(hoursFormatStamp(c.closed_at))+'</b> por <b>'+hEsc(c.closed_by_email||'gestor')+'</b>.</p>':'<p>Esta competência foi encerrada pela gestão. Os apontamentos do mês estão bloqueados.</p>')
   :'<p>Os apontamentos continuam liberados para inclusão e correção até o fechamento.</p>';
- const note=closed&&c.note?'<p class="hours-closure-note"><b>Observação:</b> '+hEsc(c.note)+'</p>':'';
+ const note=closed&&manager&&c.note?'<p class="hours-closure-note"><b>Observação:</b> '+hEsc(c.note)+'</p>':'';
  const audit=manager&&HRS.closureEvents.length?'<details class="hours-audit"><summary>Histórico de fechamento ('+HRS.closureEvents.length+')</summary><div class="hours-audit-list">'+HRS.closureEvents.map(e=>'<div class="hours-audit-item"><b>'+(e.event_type==='closed'?'Competência fechada':'Competência reaberta')+'</b><span>'+hEsc(hoursFormatStamp(e.occurred_at))+' · '+hEsc(e.actor_email)+'</span>'+(e.note?'<small>'+hEsc(e.note)+'</small>':'')+'</div>').join('')+'</div></details>':'';
  el.innerHTML='<div class="hours-closure-card '+(closed?'is-closed':'is-open')+'"><div class="hours-closure-main"><div class="hours-closure-title"><div><small>FECHAMENTO MENSAL · '+hEsc(hoursMonthLabel())+'</small><h2>Conferência da competência</h2></div>'+state+'</div><div class="hours-closure-summary"><span><b>'+stats.entry_count+'</b> apontamentos</span><span><b>'+hoursDurationText(stats.reported_minutes)+'</b> tempo informado</span><span><b>'+stats.people_count+'</b> pessoas</span><span><b>'+stats.projects_count+'</b> projetos</span></div>'+metadata+note+'</div><div class="hours-closure-actions">'+action+'</div>'+audit+'</div>';
  const newBtn=document.querySelector('[data-hours-new]');if(newBtn){newBtn.disabled=closed;newBtn.textContent=closed?'Competência fechada':'+ Novo apontamento'}
