@@ -5,15 +5,78 @@ Plataforma da escala de plantões, folgas e férias do departamento de Videograf
 **Acesso:** abra o link do GitHub Pages deste repositório.
 
 - **Colaborador:** clique em *Colaborador* para ver a escala, o calendário e as férias e baixar os PDFs.
-- **Gestor:** entre com a senha para editar e publicar.
+- **Gestor da escala:** entre com a senha para editar e publicar.
+- **Horas e demandas:** cada colaborador entra com uma conta individual (e-mail e senha). Gestores de horas administram projetos, vínculos e relatórios.
 
-## Como o gestor publica
+## Publicação da escala
 
-1. Entre como **Gestor**.
+1. Entre como **Gestor da escala**.
 2. Na primeira vez em cada computador, vá em **Exportar → Configurar GitHub** e informe o repositório e o token.
 3. Edite o que precisar. Cada alteração fica salva como **rascunho** automaticamente: no navegador e, com o GitHub configurado, também na branch `rascunho` deste repositório (criptografado com a senha do gestor).
-4. O rascunho se acumula até a próxima publicação: pode fechar a página, trocar de computador ou atualizar o `index.html`, que nada se perde e nada é perguntado. Se duas edições mexerem no mesmo campo, vale a mais recente.
-5. Clique em **Exportar → Publicar agora**. O `index.html` deste repositório é atualizado, e em cerca de 1 minuto todos veem a nova versão pelo link.
+4. O rascunho se acumula até a próxima publicação. Se duas edições mexerem no mesmo campo, vale a mais recente.
+5. Clique em **Exportar → Publicar agora**. O `index.html` é atualizado no GitHub Pages.
+
+## Ativar a gestão de horas e demandas
+
+O registro de horas usa Supabase para autenticação individual e armazenamento compartilhado. **Sem essa configuração, a escala antiga continua funcionando e nenhum apontamento é salvo localmente como se estivesse sincronizado.**
+
+### 1. Criar o projeto e as tabelas
+
+1. Crie um projeto no Supabase.
+2. Abra o **SQL Editor** do Supabase e execute o arquivo [`supabase/schema.sql`](supabase/schema.sql) deste repositório.
+3. Em **Authentication → Providers**, mantenha habilitado o provedor de e-mail. Defina a confirmação de e-mail conforme a política da empresa.
+
+### 2. Configurar a URL e a chave pública
+
+1. Entre na plataforma com a conta **Gestor da escala**.
+2. Vá a **Exportar → Gestão de horas e demandas → Conectar banco de horas**.
+3. Informe a **Project URL** e a chave **anon/publishable** do projeto Supabase.
+4. Salve e publique a escala em **Exportar → Publicar agora**.
+
+A chave anon/publishable é própria para uso no navegador. **Nunca informe a chave `service_role`**. A proteção dos dados fica nas políticas RLS criadas pelo SQL.
+
+### 3. Criar o primeiro gestor de horas
+
+A primeira conta gestora precisa ser provisionada uma única vez pelo SQL Editor, pois não existe um cadastro público que permita alguém se tornar gestor.
+
+1. Abra **Horas** na plataforma e crie a conta de e-mail que será a gestora. Confirme o e-mail, se a confirmação estiver habilitada.
+2. No Supabase, abra **Authentication → Users** e confirme o e-mail da conta.
+3. No SQL Editor, execute o comando abaixo, substituindo o e-mail:
+
+```sql
+insert into public.staff_profiles (email, person_id, role)
+values ('gestor@empresa.com', null, 'manager')
+on conflict (email) do update
+set person_id = null, role = 'manager';
+```
+
+4. Volte à plataforma e entre em **Horas** com esse e-mail e senha.
+
+A conta gestora de horas é independente do perfil **Gestor da escala**. Assim, é possível dar acesso aos relatórios sem conceder permissão para alterar folgas, plantões ou férias.
+
+### 4. Vincular os colaboradores
+
+Depois que o primeiro gestor de horas estiver autenticado:
+
+1. Em **Horas → Acessos da equipe**, informe o e-mail corporativo da pessoa e selecione o colaborador correspondente em **Pessoas**.
+2. A pessoa abre **Horas**, cria a conta individual com esse mesmo e-mail e confirma o endereço, se solicitado.
+3. Depois de entrar, a conta fica vinculada ao ID estável da pessoa na escala.
+
+O colaborador só pode consultar, criar, editar e excluir os próprios apontamentos. O gestor de horas pode consultar os registros da equipe e administrar projetos e vínculos.
+
+## Regras do apontamento
+
+- O colaborador clica em um dia de trabalho ou plantão da própria linha da escala e escolhe **Registrar demanda deste dia**.
+- Pode adicionar mais de um projeto/demanda na mesma data.
+- Projeto é escolhido no catálogo gerido em **Pessoas** ou **Horas e demandas**.
+- A descrição da atividade é obrigatória; início e fim são opcionais, mas devem ser informados juntos.
+- Intervalos sobrepostos para a mesma pessoa no mesmo dia são bloqueados também pelo banco.
+- Projetos desativados deixam de aparecer em novos registros; o histórico permanece.
+- O tempo total considera apenas registros que têm início e fim informados. Apontamentos sem horário continuam nos relatórios.
+
+## Exportações
+
+Em **Exportar** e em **Horas e demandas** estão disponíveis a planilha geral de apontamentos (.xlsx) e o PDF com a identidade visual da escala. O conteúdo respeita o período e os filtros selecionados.
 
 ## Token do GitHub (fine-grained)
 
@@ -24,6 +87,6 @@ Em *Settings → Developer settings → Personal access tokens → Fine-grained 
 
 O token fica salvo apenas no navegador do gestor e nunca é publicado. A branch `rascunho` é criada automaticamente na primeira edição; não mude o GitHub Pages para ela.
 
-## Ativar o GitHub Pages (uma vez)
+## Ativar o GitHub Pages
 
 Em *Settings → Pages*, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`.
