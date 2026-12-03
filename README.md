@@ -20,12 +20,12 @@ Plataforma da escala de plantões, folgas e férias do departamento de Videograf
 
 O registro de horas usa Supabase para autenticação individual e armazenamento compartilhado. **Importante: esta branch contém a integração e o esquema SQL, mas não cria nem conecta automaticamente um projeto Supabase. Até que um projeto seja criado e conectado, a gestão de horas permanece inativa e a escala antiga continua funcionando. Nenhum apontamento é salvo localmente como se estivesse sincronizado.**
 
-A integração já está preparada no código, mas não existe uma conexão Supabase autorizada nesta sessão e nenhum projeto foi criado. A criação do projeto e a execução do esquema exigem acesso autorizado à conta Supabase do proprietário.
+O projeto **Escala Videografismo** já foi provisionado na organização **Greencave Creative Hub**, região **São Paulo (sa-east-1)**. O schema e as políticas de segurança foram aplicados por migrações no banco. A aplicação usa apenas a chave publicável no navegador; a chave secreta/service_role não é utilizada no cliente.
 
 ### 1. Criar o projeto e as tabelas
 
-1. Crie um projeto no Supabase.
-2. Abra o **SQL Editor** do Supabase e execute o arquivo [`supabase/schema.sql`](supabase/schema.sql) deste repositório.
+1. O projeto Supabase já está provisionado e o schema versionado em [`supabase/schema.sql`](supabase/schema.sql) já foi aplicado.
+2. Para recriar o ambiente em outro projeto, aplique esse arquivo pelo SQL Editor ou por migração, conferindo antes as configurações de Auth e Realtime.
 3. Em **Authentication → Providers**, mantenha habilitado o provedor de e-mail. Defina a confirmação de e-mail conforme a política da empresa.
 
 ### 2. Configurar a URL e a chave pública
