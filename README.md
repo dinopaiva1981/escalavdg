@@ -18,48 +18,46 @@ Plataforma da escala de plantões, folgas e férias do departamento de Videograf
 
 ## Ativar a gestão de horas e demandas
 
-O registro de horas usa Supabase para autenticação individual, armazenamento compartilhado e sincronização em tempo real. A implementação foi preparada numa branch separada; a escala em produção continua na `main` até a aprovação e publicação do PR.
+A gestão de horas usa Supabase para autenticação individual, armazenamento compartilhado e sincronização em tempo real. A implementação está na branch `feat/gestao-horas-demandas`; a versão publicada em `main` permanece intacta até a aprovação e publicação do PR.
 
-O projeto **Escala Videografismo** foi criado na organização **Greencave Creative Hub**, região **São Paulo (sa-east-1)**. O schema está aplicado e versionado em [`supabase/schema.sql`](supabase/schema.sql). A aplicação já contém a Project URL e somente a chave publicável. A chave `service_role` nunca é enviada ao navegador.
+O projeto **Escala Videografismo** está na organização **Greencave Creative Hub**, região **São Paulo (sa-east-1)**. O schema está aplicado e versionado em [`supabase/schema.sql`](supabase/schema.sql). A aplicação usa a Project URL e somente a chave publicável. A chave `service_role` fica exclusivamente no ambiente seguro das Edge Functions.
 
-### 1. Requisitos de Auth antes do uso pela equipe
+### Autenticação sem e-mail ou telefone
 
-1. Em **Authentication → Providers**, mantenha o provedor de e-mail habilitado e a confirmação de e-mail ativa.
-2. Em **Authentication → Emails → SMTP Settings**, configure um SMTP próprio da empresa. O SMTP padrão da Supabase é destinado a desenvolvimento e tem restrições para produção.
-3. Em **Authentication → URL Configuration**, configure o **Site URL** e a **Redirect URL** para o endereço publicado da plataforma no GitHub Pages.
+O acesso da equipe é feito por **código individual + senha**. Não é necessário cadastrar e-mail, telefone ou depender de SMTP. Internamente, o Supabase Auth utiliza um endereço técnico gerado a partir do código; esse endereço não é exibido nem solicitado ao usuário.
 
-Sem SMTP próprio e URL de retorno correta, as mensagens de confirmação podem não chegar à equipe ou retornar ao endereço errado. Não coloque senhas SMTP, tokens ou chaves secretas no repositório ou no chat.
+As contas não possuem cadastro público. O Admin Master cria os acessos e entrega as credenciais diretamente a cada pessoa.
 
-### 2. Publicar a integração
+### Primeiro acesso do Admin Master
 
-A Project URL e a chave publicável já estão como configuração padrão no código desta branch. Depois da aprovação do PR e do merge para `main`, o GitHub Pages publicará a versão integrada. Não é necessário cadastrar essas duas informações manualmente na interface.
+1. Abra a plataforma publicada somente depois que a branch integrada for aprovada e publicada.
+2. Na tela de entrada, selecione **Primeiro acesso · configurar Admin Master**.
+3. Informe o código de configuração de uso único fornecido separadamente.
+4. Defina seu nome, código individual e senha pessoal com pelo menos 12 caracteres.
+5. Após a ativação, entre usando seu código individual e sua senha.
+
+O código de configuração é armazenado no banco somente como hash, tem prazo de validade e só pode ser utilizado uma vez. Ele não deve ser salvo no repositório, no HTML ou em documentação pública.
+
+O Admin Master tem controle integral e não pode ser bloqueado ou ter suas permissões alteradas pelo próprio painel de gestores.
+
+### Administração de contas e permissões
+
+Na área **Admin**, o Admin Master pode criar contas, vincular colaboradores às pessoas cadastradas, conceder permissões e administrar os acessos.
+
+- **Gestor de escala:** pode administrar a escala.
+- **Gestor de horas e demandas:** pode administrar projetos, vínculos, relatórios e fechamentos.
+- **Gestor completo:** recebe as duas permissões.
+- **Colaborador:** consulta a própria escala e registra os próprios apontamentos.
+
+Ao criar uma conta, o sistema gera um código de acesso e uma senha temporária. A senha deve ser trocada no primeiro acesso. O Admin Master também pode alterar permissões, bloquear ou reativar contas e redefinir senhas.
+
+### Publicação da integração
+
+A Project URL e a chave publicável já estão configuradas como padrão no código desta branch. Depois da aprovação do PR e do merge para `main`, o GitHub Pages publicará a versão integrada.
 
 A chave publicável é apropriada para uso no navegador porque todas as tabelas expostas têm RLS e as regras de acesso são aplicadas no banco. **Nunca use a chave `service_role` no HTML.**
 
 As tabelas `time_entries`, `projects` e `period_closure_status` estão na publicação `supabase_realtime`. Alterações de dados são sincronizadas sem nova publicação do GitHub. Publicar continua necessário apenas quando o código da plataforma muda.
-
-### 3. Provisionar o primeiro gestor de horas
-
-Não existe cadastro público de gestores. O primeiro perfil precisa ser criado pelo SQL Editor depois de definir o e-mail corporativo que será o responsável:
-
-```sql
-insert into public.staff_profiles (email, person_id, role)
-values ('gestor@empresa.com', null, 'manager')
-on conflict (email) do update
-set person_id = null, role = 'manager';
-```
-
-Depois disso, essa pessoa cria a conta em **Horas**, confirma o e-mail e entra com a senha escolhida. A conta gestora de horas é independente do perfil **Gestor da escala**.
-
-### 4. Vincular os colaboradores
-
-Depois que o primeiro gestor estiver autenticado:
-
-1. Em **Horas → Acessos da equipe**, informe o e-mail corporativo da pessoa e selecione o colaborador correspondente em **Pessoas**.
-2. A pessoa abre **Horas**, cria a conta com esse mesmo e-mail e confirma o endereço.
-3. Depois de entrar, a conta fica vinculada ao ID estável da pessoa na escala.
-
-O colaborador consulta e altera apenas os próprios apontamentos. O gestor de horas administra projetos, vínculos, relatórios e fechamentos.
 
 ## Regras do apontamento
 
