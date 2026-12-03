@@ -284,6 +284,14 @@ create table if not exists public.period_closures (
   updated_at timestamptz not null default now()
 );
 
+-- Snapshot do conteúdo no instante do fechamento. ADD COLUMN permite atualizar
+-- instalações que já tenham criado a tabela antes desta versão.
+alter table public.period_closures
+  add column if not exists entry_count integer not null default 0,
+  add column if not exists reported_minutes integer not null default 0,
+  add column if not exists people_count integer not null default 0,
+  add column if not exists projects_count integer not null default 0;
+
 create table if not exists public.period_closure_events (
   id uuid primary key default gen_random_uuid(),
   period_month date not null
@@ -392,10 +400,26 @@ begin
     new.reopened_at := null;
   end if;
 
+  if new.is_closed and (tg_op = 'INSERT' or old.is_closed = false) then
+    select
+      count(*)::integer,
+      coalesce(sum(
+        case when e.start_time is not null and e.end_time is not null
+          then extract(epoch from (e.end_time - e.start_time)) / 60
+          else 0 end
+      ),0)::integer,
+      count(distinct e.person_id)::integer,
+      count(distinct e.project_id)::integer
+    into new.entry_count, new.reported_minutes, new.people_count, new.projects_count
+    from public.time_entries e
+    where e.work_date >= new.period_month
+      and e.work_date < (new.period_month + interval '1 month')::date;
+  end if;
+
   new.updated_at := now();
   return new;
 end
-$$;
+$;
 
 drop trigger if exists period_closures_prepare on public.period_closures;
 create trigger period_closures_prepare
