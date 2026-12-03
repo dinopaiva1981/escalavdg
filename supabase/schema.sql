@@ -2,8 +2,24 @@
 -- Execute no SQL Editor do Supabase antes de configurar o app.
 -- Nunca coloque a chave service_role no navegador.
 
-create extension if not exists pgcrypto;
-create extension if not exists btree_gist;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+create extension if not exists btree_gist with schema extensions;
+
+-- Supabase projects may already have btree_gist installed in public.
+do $move$
+begin
+  if exists (
+    select 1
+    from pg_extension e
+    join pg_namespace n on n.oid = e.extnamespace
+    where e.extname = 'btree_gist'
+      and n.nspname <> 'extensions'
+  ) then
+    alter extension btree_gist set schema extensions;
+  end if;
+end
+$move$;
 
 -- Internal authorization and trigger functions stay outside exposed API schemas.
 create schema if not exists private;
@@ -88,6 +104,8 @@ create index if not exists time_entries_date_person_idx
   on public.time_entries (work_date desc, person_id);
 create index if not exists time_entries_project_idx
   on public.time_entries (project_id);
+create index if not exists time_entries_created_by_idx
+  on public.time_entries (created_by);
 
 -- Restrição GiST: evita sobreposição inclusive em gravações concorrentes.
 do $$
@@ -100,8 +118,8 @@ begin
     alter table public.time_entries
       add constraint time_entries_no_overlap
       exclude using gist (
-        person_id with =,
-        work_date with =,
+        person_id extensions.gist_text_ops with =,
+        work_date extensions.gist_date_ops with =,
         tsrange(
           (work_date + start_time)::timestamp,
           (work_date + end_time)::timestamp,
@@ -143,45 +161,45 @@ grant select, insert, update, delete on public.time_entries to authenticated;
 drop policy if exists "staff can read own profile; managers read all" on public.staff_profiles;
 create policy "staff can read own profile; managers read all"
 on public.staff_profiles for select to authenticated
-using (email = lower(coalesce(auth.jwt()->>'email','')) or private.is_hours_manager());
+using (email = lower(coalesce((select auth.jwt()->>'email'),'')) or (select private.is_hours_manager()));
 
 drop policy if exists "managers insert profiles" on public.staff_profiles;
 create policy "managers insert profiles"
 on public.staff_profiles for insert to authenticated
-with check (private.is_hours_manager());
+with check ((select private.is_hours_manager()));
 
 drop policy if exists "managers update profiles" on public.staff_profiles;
 create policy "managers update profiles"
 on public.staff_profiles for update to authenticated
 using (private.is_hours_manager())
-with check (private.is_hours_manager());
+with check ((select private.is_hours_manager()));
 
 drop policy if exists "managers delete profiles" on public.staff_profiles;
 create policy "managers delete profiles"
 on public.staff_profiles for delete to authenticated
-using (private.is_hours_manager());
+using ((select private.is_hours_manager()));
 
 -- O catálogo é visível a membros vinculados. Somente gestores o mantêm.
 drop policy if exists "team can read projects" on public.projects;
 create policy "team can read projects"
 on public.projects for select to authenticated
-using (private.current_staff_role() in ('manager','collaborator'));
+using ((select private.current_staff_role()) in ('manager','collaborator'));
 
 drop policy if exists "managers insert projects" on public.projects;
 create policy "managers insert projects"
 on public.projects for insert to authenticated
-with check (private.is_hours_manager());
+with check ((select (select private.is_hours_manager())));
 
 drop policy if exists "managers update projects" on public.projects;
 create policy "managers update projects"
 on public.projects for update to authenticated
-using (private.is_hours_manager())
-with check (private.is_hours_manager());
+using ((select private.is_hours_manager()))
+with check ((select (select private.is_hours_manager())));
 
 drop policy if exists "managers delete projects" on public.projects;
 create policy "managers delete projects"
 on public.projects for delete to authenticated
-using (private.is_hours_manager());
+using ((select (select private.is_hours_manager())));
 
 
 -- Auditoria e validação de projeto no servidor.
@@ -232,19 +250,19 @@ drop policy if exists "read own entries or all as manager" on public.time_entrie
 create policy "read own entries or all as manager"
 on public.time_entries for select to authenticated
 using (
-  private.is_hours_manager() or
-  (private.current_staff_role() = 'collaborator'
-    and person_id = private.current_staff_person_id())
+  (select private.is_hours_manager()) or
+  ((select private.current_staff_role()) = 'collaborator'
+    and person_id = (select private.current_staff_person_id()))
 );
 
 drop policy if exists "insert own entries or manager entries" on public.time_entries;
 create policy "insert own entries or manager entries"
 on public.time_entries for insert to authenticated
 with check (
-  private.is_hours_manager() or
-  (private.current_staff_role() = 'collaborator'
-    and person_id = private.current_staff_person_id()
-    and created_by = auth.uid()
+  (select private.is_hours_manager()) or
+  ((select private.current_staff_role()) = 'collaborator'
+    and person_id = (select private.current_staff_person_id())
+    and created_by = (select auth.uid())
     and exists (
       select 1 from public.projects p
       where p.id = project_id and p.active = true
@@ -255,23 +273,23 @@ drop policy if exists "update own entries or manager entries" on public.time_ent
 create policy "update own entries or manager entries"
 on public.time_entries for update to authenticated
 using (
-  private.is_hours_manager() or
-  (private.current_staff_role() = 'collaborator'
-    and person_id = private.current_staff_person_id())
+  (select private.is_hours_manager()) or
+  ((select private.current_staff_role()) = 'collaborator'
+    and person_id = (select private.current_staff_person_id()))
 )
 with check (
-  private.is_hours_manager() or
-  (private.current_staff_role() = 'collaborator'
-    and person_id = private.current_staff_person_id())
+  (select private.is_hours_manager()) or
+  ((select private.current_staff_role()) = 'collaborator'
+    and person_id = (select private.current_staff_person_id()))
 );
 
 drop policy if exists "delete own entries or manager entries" on public.time_entries;
 create policy "delete own entries or manager entries"
 on public.time_entries for delete to authenticated
 using (
-  private.is_hours_manager() or
-  (private.current_staff_role() = 'collaborator'
-    and person_id = private.current_staff_person_id())
+  (select private.is_hours_manager()) or
+  ((select private.current_staff_role()) = 'collaborator'
+    and person_id = (select private.current_staff_person_id()))
 );
 
 -- Primeiro acesso: a pessoa cria a conta Auth pelo próprio app.
@@ -333,23 +351,23 @@ drop policy if exists "team can read period closures" on public.period_closures;
 drop policy if exists "managers read period closures" on public.period_closures;
 create policy "managers read period closures"
 on public.period_closures for select to authenticated
-using (private.is_hours_manager());
+using ((select (select private.is_hours_manager())));
 
 drop policy if exists "managers create period closures" on public.period_closures;
 create policy "managers create period closures"
 on public.period_closures for insert to authenticated
-with check (private.is_hours_manager());
+with check ((select (select private.is_hours_manager())));
 
 drop policy if exists "managers update period closures" on public.period_closures;
 create policy "managers update period closures"
 on public.period_closures for update to authenticated
-using (private.is_hours_manager())
-with check (private.is_hours_manager());
+using ((select private.is_hours_manager()))
+with check ((select (select private.is_hours_manager())));
 
 drop policy if exists "managers read closure audit" on public.period_closure_events;
 create policy "managers read closure audit"
 on public.period_closure_events for select to authenticated
-using (private.is_hours_manager());
+using ((select (select private.is_hours_manager())));
 
 -- Serializa lançamentos e fechamento para impedir corrida entre uma gravação
 -- e o fechamento da mesma competência.
@@ -611,7 +629,7 @@ grant select on public.period_closure_status to authenticated;
 drop policy if exists "team read period closure status" on public.period_closure_status;
 create policy "team read period closure status"
 on public.period_closure_status for select to authenticated
-using (private.current_staff_role() in ('manager','collaborator'));
+using ((select private.current_staff_role()) in ('manager','collaborator'));
 
 create or replace function public.hours_period_is_closed(p_month date)
 returns boolean
