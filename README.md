@@ -85,6 +85,7 @@ O colaborador só pode consultar, criar, editar e excluir os próprios apontamen
 - A reabertura é exclusiva do gestor de horas e exige justificativa com pelo menos 8 caracteres.
 - Cada fechamento e reabertura gera um evento de auditoria com e-mail do gestor, data, hora e justificativa/observação.
 - Ao reabrir, o snapshot do último fechamento é preservado. Um novo fechamento cria um snapshot atualizado.
+- Colaboradores visualizam o estado da competência e apenas seus próprios totais. Snapshot consolidado da equipe e histórico de auditoria são exclusivos do gestor de horas.
 
 O SQL serializa gravações e fechamento por competência para impedir que uma gravação concorrente passe enquanto o gestor fecha o mês. As políticas RLS e os gatilhos do banco aplicam as regras mesmo quando uma chamada não vem da interface.
 
