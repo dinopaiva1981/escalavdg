@@ -724,3 +724,593 @@ revoke all on function private.prepare_period_closure() from public;
 revoke all on function private.audit_period_closure() from public;
 revoke all on function private.guard_closed_hours_period() from public;
 revoke all on function private.sync_period_closure_status() from public;
+
+-- ============================================================
+-- Access model v2: UUID identities, Admin Master and delegated permissions
+-- ============================================================
+
+-- The older e-mail based profile table is intentionally converted in place.
+-- There were no production profiles at the time of this migration.
+drop policy if exists "staff can read own profile; managers read all" on public.staff_profiles;
+drop policy if exists "managers insert profiles" on public.staff_profiles;
+drop policy if exists "managers update profiles" on public.staff_profiles;
+drop policy if exists "managers delete profiles" on public.staff_profiles;
+drop policy if exists "team can read projects" on public.projects;
+drop policy if exists "managers insert projects" on public.projects;
+drop policy if exists "managers update projects" on public.projects;
+drop policy if exists "managers delete projects" on public.projects;
+drop policy if exists "read own entries or all as manager" on public.time_entries;
+drop policy if exists "insert own entries or manager entries" on public.time_entries;
+drop policy if exists "update own entries or manager entries" on public.time_entries;
+drop policy if exists "delete own entries or manager entries" on public.time_entries;
+drop policy if exists "managers read period closures" on public.period_closures;
+drop policy if exists "managers create period closures" on public.period_closures;
+drop policy if exists "managers update period closures" on public.period_closures;
+drop policy if exists "managers read closure audit" on public.period_closure_events;
+drop policy if exists "team read period closure status" on public.period_closure_status;
+
+drop function if exists private.current_staff_email();
+drop function if exists private.current_staff_role();
+drop function if exists private.current_staff_person_id();
+drop function if exists private.is_hours_manager();
+drop function if exists private.is_active_staff();
+drop function if exists private.can_manage_schedule();
+drop function if exists private.can_manage_hours();
+drop function if exists private.is_admin_master();
+
+alter table public.staff_profiles drop constraint if exists staff_profiles_pkey;
+alter table public.staff_profiles drop constraint if exists staff_profiles_role_check;
+alter table public.staff_profiles drop column if exists email;
+alter table public.staff_profiles
+  add column if not exists auth_user_id uuid,
+  add column if not exists display_name text,
+  add column if not exists can_manage_schedule boolean not null default false,
+  add column if not exists can_manage_hours boolean not null default false,
+  add column if not exists must_change_password boolean not null default false,
+  add column if not exists is_active boolean not null default true,
+  add column if not exists updated_at timestamptz not null default now();
+
+alter table public.staff_profiles
+  alter column auth_user_id set not null,
+  alter column display_name set not null,
+  alter column role set default 'collaborator',
+  add constraint staff_profiles_pkey primary key (auth_user_id),
+  add constraint staff_profiles_auth_user_fk foreign key (auth_user_id)
+    references auth.users(id) on delete cascade,
+  add constraint staff_profiles_role_check
+    check (role in ('admin_master','manager','collaborator')),
+  add constraint staff_profiles_capability_check
+    check (
+      (role = 'admin_master' and can_manage_schedule and can_manage_hours and person_id is null)
+      or (role = 'manager' and (can_manage_schedule or can_manage_hours))
+      or (role = 'collaborator' and not can_manage_schedule and not can_manage_hours)
+    );
+
+drop index if exists public.staff_profiles_person_unique;
+create unique index staff_profiles_person_unique
+  on public.staff_profiles(person_id) where person_id is not null;
+create unique index if not exists staff_profiles_single_master
+  on public.staff_profiles(role) where role = 'admin_master';
+
+alter table public.staff_profiles enable row level security;
+revoke all on public.staff_profiles from public, anon, authenticated;
+grant select on public.staff_profiles to authenticated;
+drop policy if exists "staff read own profile" on public.staff_profiles;
+create policy "staff read own profile"
+on public.staff_profiles for select to authenticated
+using ((select auth.uid()) = auth_user_id and is_active = true);
+
+-- All account provisioning, role assignment, revocation and password resets
+-- are handled only by the protected staff-admin Edge Function.
+
+create or replace function private.is_active_staff()
+returns boolean language sql stable security definer
+set search_path = ''
+as $fn$
+  select exists (
+    select 1 from public.staff_profiles p
+    where p.auth_user_id = (select auth.uid())
+      and p.is_active = true
+      and p.must_change_password = false
+  )
+$fn$;
+
+create or replace function private.current_staff_role()
+returns text language sql stable security definer
+set search_path = ''
+as $fn$
+  select p.role
+  from public.staff_profiles p
+  where p.auth_user_id = (select auth.uid())
+    and p.is_active = true
+    and p.must_change_password = false
+  limit 1
+$fn$;
+
+create or replace function private.current_staff_person_id()
+returns text language sql stable security definer
+set search_path = ''
+as $fn$
+  select p.person_id
+  from public.staff_profiles p
+  where p.auth_user_id = (select auth.uid())
+    and p.is_active = true
+    and p.must_change_password = false
+  limit 1
+$fn$;
+
+create or replace function private.can_manage_schedule()
+returns boolean language sql stable security definer
+set search_path = ''
+as $fn$
+  select coalesce((
+    select p.is_active and not p.must_change_password
+      and (p.role = 'admin_master' or p.can_manage_schedule)
+    from public.staff_profiles p
+    where p.auth_user_id = (select auth.uid())
+  ), false)
+$fn$;
+
+create or replace function private.can_manage_hours()
+returns boolean language sql stable security definer
+set search_path = ''
+as $fn$
+  select coalesce((
+    select p.is_active and not p.must_change_password
+      and (p.role = 'admin_master' or p.can_manage_hours)
+    from public.staff_profiles p
+    where p.auth_user_id = (select auth.uid())
+  ), false)
+$fn$;
+
+create or replace function private.is_admin_master()
+returns boolean language sql stable security definer
+set search_path = ''
+as $fn$
+  select exists (
+    select 1 from public.staff_profiles p
+    where p.auth_user_id = (select auth.uid())
+      and p.role = 'admin_master'
+      and p.is_active = true
+      and p.must_change_password = false
+  )
+$fn$;
+
+create or replace function private.is_hours_manager()
+returns boolean language sql stable security definer
+set search_path = ''
+as $fn$
+  select private.can_manage_hours()
+$fn$;
+
+revoke all on function private.is_active_staff() from public, anon;
+revoke all on function private.current_staff_role() from public, anon;
+revoke all on function private.current_staff_person_id() from public, anon;
+revoke all on function private.can_manage_schedule() from public, anon;
+revoke all on function private.can_manage_hours() from public, anon;
+revoke all on function private.is_admin_master() from public, anon;
+revoke all on function private.is_hours_manager() from public, anon;
+grant usage on schema private to authenticated;
+grant execute on function private.is_active_staff() to authenticated;
+grant execute on function private.current_staff_role() to authenticated;
+grant execute on function private.current_staff_person_id() to authenticated;
+grant execute on function private.can_manage_schedule() to authenticated;
+grant execute on function private.can_manage_hours() to authenticated;
+grant execute on function private.is_admin_master() to authenticated;
+grant execute on function private.is_hours_manager() to authenticated;
+
+-- Usernames are represented internally by opaque, non-mailbox Auth aliases.
+-- Only the service-side Edge Functions can read these mappings.
+create table if not exists public.staff_login_aliases (
+  code_hash text primary key check (code_hash ~ '^[0-9a-f]{64}$'),
+  auth_user_id uuid not null unique references auth.users(id) on delete cascade,
+  synthetic_email text not null unique,
+  created_at timestamptz not null default now()
+);
+alter table public.staff_login_aliases enable row level security;
+revoke all on public.staff_login_aliases from public, anon, authenticated;
+grant all on public.staff_login_aliases to service_role;
+
+-- Initial Admin Master bootstrap is provisioned separately with a one-time
+-- high-entropy token. Never store that raw token in source control.
+create table if not exists public.admin_bootstrap (
+  id uuid primary key default gen_random_uuid(),
+  token_hash text not null unique check (token_hash ~ '^[0-9a-f]{64}$'),
+  expires_at timestamptz not null,
+  claimed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.admin_bootstrap enable row level security;
+revoke all on public.admin_bootstrap from public, anon, authenticated;
+grant all on public.admin_bootstrap to service_role;
+
+create or replace function public.resolve_staff_login(p_login_code text)
+returns text
+language sql stable security definer
+set search_path = ''
+as $fn$
+  select a.synthetic_email
+  from public.staff_login_aliases a
+  join public.staff_profiles p on p.auth_user_id = a.auth_user_id
+  where a.code_hash = encode(
+    extensions.digest(convert_to(lower(trim(coalesce(p_login_code,''))), 'UTF8'), 'sha256'),
+    'hex'
+  )
+    and p.is_active = true
+  limit 1
+$fn$;
+revoke all on function public.resolve_staff_login(text) from public, anon, authenticated;
+grant execute on function public.resolve_staff_login(text) to service_role;
+
+create or replace function public.claim_admin_bootstrap(p_token_hash text)
+returns boolean
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare affected integer := 0;
+begin
+  update public.admin_bootstrap
+    set claimed_at = now()
+  where token_hash = p_token_hash
+    and claimed_at is null
+    and expires_at > now()
+    and not exists (
+      select 1 from public.staff_profiles p
+      where p.role = 'admin_master'
+    );
+  get diagnostics affected = row_count;
+  return affected = 1;
+end
+$fn$;
+revoke all on function public.claim_admin_bootstrap(text) from public, anon, authenticated;
+grant execute on function public.claim_admin_bootstrap(text) to service_role;
+
+-- Granular project and time-entry policies.
+create policy "active staff can read projects"
+on public.projects for select to authenticated
+using ((select private.is_active_staff()));
+
+create policy "hours managers create projects"
+on public.projects for insert to authenticated
+with check ((select private.can_manage_hours()));
+
+create policy "hours managers update projects"
+on public.projects for update to authenticated
+using ((select private.can_manage_hours()))
+with check ((select private.can_manage_hours()));
+
+create policy "hours managers delete projects"
+on public.projects for delete to authenticated
+using ((select private.can_manage_hours()));
+
+create policy "read own entries or all with hours permission"
+on public.time_entries for select to authenticated
+using (
+  (select private.can_manage_hours()) or
+  ((select private.is_active_staff())
+    and person_id = (select private.current_staff_person_id()))
+);
+
+create policy "insert own entries or manager entries"
+on public.time_entries for insert to authenticated
+with check (
+  (select private.can_manage_hours()) or
+  ((select private.is_active_staff())
+    and person_id = (select private.current_staff_person_id())
+    and created_by = (select auth.uid())
+    and exists (
+      select 1 from public.projects p
+      where p.id = project_id and p.active = true
+    ))
+);
+
+create policy "update own entries or manager entries"
+on public.time_entries for update to authenticated
+using (
+  (select private.can_manage_hours()) or
+  ((select private.is_active_staff())
+    and person_id = (select private.current_staff_person_id()))
+)
+with check (
+  (select private.can_manage_hours()) or
+  ((select private.is_active_staff())
+    and person_id = (select private.current_staff_person_id()))
+);
+
+create policy "delete own entries or manager entries"
+on public.time_entries for delete to authenticated
+using (
+  (select private.can_manage_hours()) or
+  ((select private.is_active_staff())
+    and person_id = (select private.current_staff_person_id()))
+);
+
+create policy "hours managers read period closures"
+on public.period_closures for select to authenticated
+using ((select private.can_manage_hours()));
+
+create policy "hours managers create period closures"
+on public.period_closures for insert to authenticated
+with check ((select private.can_manage_hours()));
+
+create policy "hours managers update period closures"
+on public.period_closures for update to authenticated
+using ((select private.can_manage_hours()))
+with check ((select private.can_manage_hours()));
+
+create policy "hours managers read closure audit"
+on public.period_closure_events for select to authenticated
+using ((select private.can_manage_hours()));
+
+drop policy if exists "team read period closure status" on public.period_closure_status;
+create policy "active staff read period closure status"
+on public.period_closure_status for select to authenticated
+using ((select private.is_active_staff()));
+
+-- Preserve an immutable author on every time record, including manager-created
+-- entries. A manager can enter work on behalf of someone else, but the actor
+-- remains the authenticated manager.
+create or replace function public.protect_time_entry_metadata()
+returns trigger language plpgsql
+set search_path = public
+as $fn$
+begin
+  if tg_op = 'UPDATE' then
+    if new.created_by is distinct from old.created_by then
+      raise exception 'O autor original do apontamento não pode ser alterado.'
+        using errcode = '42501';
+    end if;
+    if new.project_id is distinct from old.project_id then
+      if not exists (
+        select 1 from public.projects p
+        where p.id = new.project_id and p.active = true
+      ) then
+        raise exception 'O projeto está inativo ou não existe.'
+          using errcode = '23514';
+      end if;
+    end if;
+  elsif tg_op = 'INSERT' then
+    if new.created_by is distinct from auth.uid() then
+      raise exception 'O autor do apontamento deve ser o usuário autenticado.'
+        using errcode = '42501';
+    end if;
+    if not exists (
+      select 1 from public.projects p
+      where p.id = new.project_id and p.active = true
+    ) then
+      raise exception 'O projeto está inativo ou não existe.'
+        using errcode = '23514';
+    end if;
+  end if;
+  return new;
+end
+$fn$;
+
+-- Convert closure audit data to UUID + the actor's display name.
+alter table public.period_closures
+  add column if not exists closed_by_user_id uuid,
+  add column if not exists closed_by_name text,
+  add column if not exists reopened_by_user_id uuid,
+  add column if not exists reopened_by_name text;
+
+alter table public.period_closure_events
+  add column if not exists actor_user_id uuid,
+  add column if not exists actor_name text;
+
+create or replace function private.prepare_period_closure()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare
+  actor uuid := auth.uid();
+  actor_name text := coalesce((
+    select p.display_name from public.staff_profiles p
+    where p.auth_user_id = auth.uid() and p.is_active = true and p.must_change_password = false
+  ), 'Usuário');
+  should_snapshot boolean := false;
+begin
+  if not private.can_manage_hours() then
+    raise exception 'Somente o gestor de horas pode fechar ou reabrir uma competência.'
+      using errcode = '42501';
+  end if;
+  perform private.lock_hours_month(new.period_month);
+  if new.is_closed
+     and date_trunc('month', new.period_month)::date >=
+         date_trunc('month', (now() at time zone 'America/Sao_Paulo')::date)::date then
+    raise exception 'Só é possível fechar competências já encerradas.'
+      using errcode = '23514';
+  end if;
+
+  if tg_op = 'UPDATE' then
+    if old.period_month is distinct from new.period_month then
+      raise exception 'A competência de um fechamento não pode ser alterada.'
+        using errcode = '23514';
+    end if;
+    if old.is_closed and not new.is_closed then
+      if char_length(trim(coalesce(new.note,''))) < 8 then
+        raise exception 'Informe uma justificativa de pelo menos 8 caracteres para reabrir a competência.'
+          using errcode = '23514';
+      end if;
+      new.reopened_by_user_id := actor;
+      new.reopened_by_name := actor_name;
+      new.reopened_at := now();
+      new.closed_by_user_id := old.closed_by_user_id;
+      new.closed_by_name := old.closed_by_name;
+      new.closed_at := old.closed_at;
+      new.entry_count := old.entry_count;
+      new.reported_minutes := old.reported_minutes;
+      new.people_count := old.people_count;
+      new.projects_count := old.projects_count;
+    elsif not old.is_closed and new.is_closed then
+      new.closed_by_user_id := actor;
+      new.closed_by_name := actor_name;
+      new.closed_at := now();
+      new.reopened_by_user_id := null;
+      new.reopened_by_name := null;
+      new.reopened_at := null;
+      should_snapshot := true;
+    else
+      new.closed_by_user_id := old.closed_by_user_id;
+      new.closed_by_name := old.closed_by_name;
+      new.closed_at := old.closed_at;
+      new.reopened_by_user_id := old.reopened_by_user_id;
+      new.reopened_by_name := old.reopened_by_name;
+      new.reopened_at := old.reopened_at;
+      new.note := old.note;
+      new.entry_count := old.entry_count;
+      new.reported_minutes := old.reported_minutes;
+      new.people_count := old.people_count;
+      new.projects_count := old.projects_count;
+    end if;
+  elsif new.is_closed then
+    new.closed_by_user_id := actor;
+    new.closed_by_name := actor_name;
+    new.closed_at := now();
+    new.reopened_by_user_id := null;
+    new.reopened_by_name := null;
+    new.reopened_at := null;
+    should_snapshot := true;
+  end if;
+
+  if should_snapshot then
+    select
+      count(*)::integer,
+      coalesce(sum(case when e.start_time is not null and e.end_time is not null
+        then extract(epoch from (e.end_time - e.start_time)) / 60 else 0 end),0)::integer,
+      count(distinct e.person_id)::integer,
+      count(distinct e.project_id)::integer
+    into new.entry_count, new.reported_minutes, new.people_count, new.projects_count
+    from public.time_entries e
+    where e.work_date >= new.period_month
+      and e.work_date < (new.period_month + interval '1 month')::date;
+  end if;
+  new.updated_at := now();
+  return new;
+end
+$fn$;
+
+create or replace function private.audit_period_closure()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare
+  actor uuid := auth.uid();
+  actor_name text := coalesce((
+    select p.display_name from public.staff_profiles p
+    where p.auth_user_id = auth.uid() and p.is_active = true and p.must_change_password = false
+  ), 'Usuário');
+  action text;
+begin
+  if tg_op = 'INSERT' then
+    if new.is_closed then action := 'closed'; else return new; end if;
+  elsif tg_op = 'UPDATE' then
+    if old.is_closed is distinct from new.is_closed then
+      action := case when new.is_closed then 'closed' else 'reopened' end;
+    else return new;
+    end if;
+  else return new;
+  end if;
+  insert into public.period_closure_events(period_month,event_type,actor_user_id,actor_name,note)
+  values (new.period_month,action,actor,actor_name,coalesce(new.note,''));
+  return new;
+end
+$fn$;
+
+drop trigger if exists period_closures_prepare on public.period_closures;
+create trigger period_closures_prepare
+before insert or update on public.period_closures
+for each row execute function private.prepare_period_closure();
+
+drop trigger if exists period_closures_audit on public.period_closures;
+create trigger period_closures_audit
+after insert or update on public.period_closures
+for each row execute function private.audit_period_closure();
+
+alter table public.period_closures
+  drop column if exists closed_by_email,
+  drop column if exists reopened_by_email;
+alter table public.period_closure_events
+  drop column if exists actor_email,
+  alter column actor_user_id set not null,
+  alter column actor_name set not null;
+
+alter table public.period_closures
+  add constraint period_closures_closed_by_fk foreign key (closed_by_user_id) references auth.users(id) on delete set null,
+  add constraint period_closures_reopened_by_fk foreign key (reopened_by_user_id) references auth.users(id) on delete set null;
+alter table public.period_closure_events
+  add constraint period_closure_events_actor_fk foreign key (actor_user_id) references auth.users(id) on delete restrict;
+
+-- Shared schedule JSON is readable by authenticated staff, but only
+-- schedule managers can publish a new version. The trigger checks actor and
+-- version even when requests bypass the user interface.
+create table if not exists public.scale_state (
+  id text primary key check (id = 'main'),
+  state jsonb not null,
+  version bigint not null default 1 check (version > 0),
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id)
+);
+alter table public.scale_state enable row level security;
+revoke all on public.scale_state from public, anon, authenticated;
+grant select, update on public.scale_state to authenticated;
+grant all on public.scale_state to service_role;
+
+create policy "active staff read shared scale"
+on public.scale_state for select to authenticated
+using ((select private.is_active_staff()));
+create policy "schedule managers update shared scale"
+on public.scale_state for update to authenticated
+using ((select private.can_manage_schedule()))
+with check ((select private.can_manage_schedule()));
+
+create or replace function private.protect_scale_state_update()
+returns trigger language plpgsql
+set search_path = ''
+as $fn$
+begin
+  if new.id is distinct from old.id then
+    raise exception 'A chave do estado da escala não pode ser alterada.' using errcode = '42501';
+  end if;
+  if new.updated_by is distinct from auth.uid() then
+    raise exception 'O autor da alteração deve ser o usuário autenticado.' using errcode = '42501';
+  end if;
+  if new.version <> old.version + 1 then
+    raise exception 'Versão inválida do estado da escala.' using errcode = '40001';
+  end if;
+  return new;
+end
+$fn$;
+revoke all on function private.protect_scale_state_update() from public;
+drop trigger if exists scale_state_protect_update on public.scale_state;
+create trigger scale_state_protect_update
+before update on public.scale_state
+for each row execute function private.protect_scale_state_update();
+
+insert into public.scale_state(id,state,version,updated_at,updated_by)
+values ('main', jsonb_build_object(
+  'people','[]'::jsonb,'ov','{}'::jsonb,'cfg','{}'::jsonb,
+  'comp',jsonb_build_object('v',1,'links','{}'::jsonb),'seedV',3,'kt','{}'::jsonb
+),1,now(),null)
+on conflict (id) do nothing;
+
+-- Add shared scale data to Realtime when the managed publication is available.
+do $publication$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'scale_state'
+     ) then
+    alter publication supabase_realtime add table public.scale_state;
+  end if;
+end
+$publication$;
+
+revoke all on function public.resolve_staff_login(text) from public, anon, authenticated;
+revoke all on function public.claim_admin_bootstrap(text) from public, anon, authenticated;
+revoke all on function public.protect_time_entry_metadata() from public;
+revoke all on function private.prepare_period_closure() from public;
+revoke all on function private.audit_period_closure() from public;
+revoke all on function private.protect_scale_state_update() from public;
