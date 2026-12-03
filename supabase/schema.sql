@@ -366,6 +366,13 @@ begin
 
   perform public.lock_hours_month(new.period_month);
 
+  if new.is_closed
+     and date_trunc('month', new.period_month)::date >=
+         date_trunc('month', (now() at time zone 'America/Sao_Paulo')::date)::date then
+    raise exception 'Só é possível fechar competências já encerradas.'
+      using errcode = '23514';
+  end if;
+
   if tg_op = 'UPDATE' then
     if old.period_month is distinct from new.period_month then
       raise exception 'A competência de um fechamento não pode ser alterada.'
@@ -386,11 +393,17 @@ begin
       new.reopened_at := null;
       should_snapshot := true;
     else
-      -- Não permite reescrever o autor ou a data dos eventos anteriores.
+      -- Uma edição sem mudança de estado não pode reescrever a auditoria,
+      -- o motivo, nem os números congelados no último fechamento.
       new.closed_by_email := old.closed_by_email;
       new.closed_at := old.closed_at;
       new.reopened_by_email := old.reopened_by_email;
       new.reopened_at := old.reopened_at;
+      new.note := old.note;
+      new.entry_count := old.entry_count;
+      new.reported_minutes := old.reported_minutes;
+      new.people_count := old.people_count;
+      new.projects_count := old.projects_count;
     end if;
   else
     if new.is_closed then
