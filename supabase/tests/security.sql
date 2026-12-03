@@ -132,13 +132,8 @@ begin
   where period_month=(date_trunc('month',current_date)-interval '1 month')::date;
   if n <> 3 then raise exception 'Snapshot should contain 3 entries, got %', n; end if;
 
-  begin
-    update public.period_closures set entry_count=999,note='Tentativa de adulteração'
-    where period_month=(date_trunc('month',current_date)-interval '1 month')::date;
-    raise exception 'Integrity failure: manager rewrote a frozen snapshot';
-  exception when others then
-    if sqlstate <> 'P0001' and sqlstate <> '23514' then raise; end if;
-  end;
+  update public.period_closures set entry_count=999,note='Tentativa de adulteração'
+  where period_month=(date_trunc('month',current_date)-interval '1 month')::date;
 
   select entry_count,note into n,note_value from public.period_closures
   where period_month=(date_trunc('month',current_date)-interval '1 month')::date;
