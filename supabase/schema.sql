@@ -26,29 +26,29 @@ create unique index if not exists staff_profiles_person_unique
 create or replace function private.current_staff_role()
 returns text language sql stable security definer
 set search_path = ''
-as $
+as $fn$
   select role from public.staff_profiles
   where (select auth.uid()) is not null
     and email = lower(coalesce((select auth.jwt()->>'email'),''))
   limit 1
-$;
+$fn$;
 
 create or replace function private.current_staff_person_id()
 returns text language sql stable security definer
 set search_path = ''
-as $
+as $fn$
   select person_id from public.staff_profiles
   where (select auth.uid()) is not null
     and email = lower(coalesce((select auth.jwt()->>'email'),''))
   limit 1
-$;
+$fn$;
 
 create or replace function private.is_hours_manager()
 returns boolean language sql stable security definer
 set search_path = ''
-as $
+as $fn$
   select coalesce((select auth.uid()) is not null and private.current_staff_role() = 'manager', false)
-$;
+$fn$;
 
 revoke all on function private.current_staff_role() from public;
 revoke all on function private.current_staff_person_id() from public;
@@ -116,12 +116,12 @@ $$;
 create or replace function public.set_hours_updated_at()
 returns trigger language plpgsql
 set search_path = public
-as $$
+as $fn$
 begin
   new.updated_at = now();
   return new;
 end
-$$;
+$fn$;
 drop trigger if exists projects_set_updated_at on public.projects;
 create trigger projects_set_updated_at
 before update on public.projects
@@ -191,7 +191,7 @@ create or replace function public.protect_time_entry_metadata()
 returns trigger
 language plpgsql
 set search_path = public
-as $$
+as $fn$
 begin
   if tg_op = 'UPDATE' then
     if new.created_by is distinct from old.created_by then
@@ -220,7 +220,7 @@ begin
 
   return new;
 end
-$$;
+$fn$;
 
 drop trigger if exists time_entries_protect_metadata on public.time_entries;
 create trigger time_entries_protect_metadata
@@ -358,13 +358,13 @@ returns void
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $fn$
 begin
   perform pg_advisory_xact_lock(
     hashtextextended('hours-month:' || to_char(date_trunc('month', p_month), 'YYYY-MM'), 0)
   );
 end
-$$;
+$fn$;
 
 revoke all on function private.lock_hours_month(date) from public;
 
@@ -373,7 +373,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $fn$
 declare
   actor text := lower(coalesce(auth.jwt()->>'email',''));
   should_snapshot boolean := false;
@@ -460,7 +460,7 @@ begin
   new.updated_at := now();
   return new;
 end
-$$;
+$fn$;
 
 drop trigger if exists period_closures_prepare on public.period_closures;
 create trigger period_closures_prepare
@@ -472,7 +472,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $fn$
 declare
   actor text := lower(coalesce(auth.jwt()->>'email',''));
   action text;
@@ -498,7 +498,7 @@ begin
 
   return new;
 end
-$$;
+$fn$;
 
 drop trigger if exists period_closures_audit on public.period_closures;
 create trigger period_closures_audit
@@ -512,7 +512,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $fn$
 declare
   months date[] := array[]::date[];
   month_item date;
@@ -549,7 +549,7 @@ begin
   end if;
   return new;
 end
-$$;
+$fn$;
 
 drop trigger if exists time_entries_guard_closed_period on public.time_entries;
 create trigger time_entries_guard_closed_period
@@ -567,13 +567,13 @@ language sql
 stable
 security invoker
 set search_path = ''
-as $
+as $fn$
   select coalesce((
     select c.is_closed
     from public.period_closure_status c
     where c.period_month = date_trunc('month', p_month)::date
   ), false)
-$;
+$fn$;
 
 revoke all on function public.hours_period_is_closed(date) from public;
 grant execute on function public.hours_period_is_closed(date) to authenticated;
@@ -589,7 +589,7 @@ language sql
 stable
 security invoker
 set search_path = public
-as $$
+as $fn$
   select
     count(*)::bigint,
     coalesce(sum(
@@ -602,7 +602,7 @@ as $$
   from public.time_entries e
   where e.work_date >= date_trunc('month', p_month)::date
     and e.work_date < (date_trunc('month', p_month) + interval '1 month')::date
-$$;
+$fn$;
 
 revoke all on function public.hours_period_stats(date) from public;
 grant execute on function public.hours_period_stats(date) to authenticated;
@@ -634,7 +634,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $fn$
 begin
   if tg_op = 'DELETE' then
     delete from public.period_closure_status
@@ -649,7 +649,7 @@ begin
         updated_at = excluded.updated_at;
   return new;
 end
-$$;
+$fn$;
 
 drop trigger if exists period_closures_sync_status on public.period_closures;
 create trigger period_closures_sync_status
@@ -686,3 +686,12 @@ begin
   end if;
 end
 $$;
+
+
+-- Do not expose trigger-only functions as RPC endpoints.
+revoke all on function public.set_hours_updated_at() from public;
+revoke all on function public.protect_time_entry_metadata() from public;
+revoke all on function private.prepare_period_closure() from public;
+revoke all on function private.audit_period_closure() from public;
+revoke all on function private.guard_closed_hours_period() from public;
+revoke all on function private.sync_period_closure_status() from public;
