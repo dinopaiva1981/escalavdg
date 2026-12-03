@@ -46,7 +46,26 @@ jobs:
           ]) {
             if (!source.includes(required)) throw new Error('Missing application feature: ' + required);
           }
-          console.log('Application script syntax and required entry points passed.');
+          const authFn = fs.readFileSync('supabase/functions/staff-auth/index.ts', 'utf8');
+          const adminFn = fs.readFileSync('supabase/functions/staff-admin/index.ts', 'utf8');
+          const securityChecks = [
+            [authFn, 'resolve_staff_login', 'Login must resolve opaque access codes server-side'],
+            [authFn, 'claim_admin_bootstrap', 'Bootstrap must claim its one-time token'],
+            [authFn, 'release_admin_bootstrap', 'Failed bootstrap must release its token safely'],
+            [authFn, 'auth.getUser(token)', 'Password-change acknowledgement must verify the session'],
+            [adminFn, 'async function authenticatedMaster', 'Admin actions must authenticate the caller'],
+            [adminFn, 'profile.data?.role !== "admin_master"', 'Admin actions must require the Master role'],
+            [adminFn, 'profile.data?.is_active !== true', 'Blocked accounts must not administer users'],
+            [adminFn, 'profile.data?.must_change_password !== false', 'Temporary-password accounts must not administer users'],
+            [adminFn, 'target.data.role === "admin_master"', 'The Master account must be protected from ordinary account actions']
+          ];
+          for (const [source, needle, message] of securityChecks) {
+            if (!source.includes(needle)) throw new Error(message);
+          }
+          if (html.includes('SUPABASE_SERVICE_ROLE_KEY') || html.includes('service_role')) {
+            throw new Error('A privileged Supabase key must never appear in the browser application');
+          }
+          console.log('Application syntax, entry points and Admin Master security guards passed.');
           NODE
 
   database-security:
