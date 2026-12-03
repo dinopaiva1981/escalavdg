@@ -561,22 +561,6 @@ for each row execute function private.guard_closed_hours_period();
 -- cada colaborador vê apenas os próprios totais; gestor vê a equipe.
 -- Colaboradores recebem apenas o estado da competência, sem acesso ao
 -- snapshot gerencial (totais da equipe, autoria e metadados do fechamento).
-create or replace function public.hours_period_is_closed(p_month date)
-returns boolean
-language sql
-stable
-security invoker
-set search_path = ''
-as $fn$
-  select coalesce((
-    select c.is_closed
-    from public.period_closure_status c
-    where c.period_month = date_trunc('month', p_month)::date
-  ), false)
-$fn$;
-
-revoke all on function public.hours_period_is_closed(date) from public;
-grant execute on function public.hours_period_is_closed(date) to authenticated;
 
 create or replace function public.hours_period_stats(p_month date)
 returns table (
@@ -628,6 +612,23 @@ drop policy if exists "team read period closure status" on public.period_closure
 create policy "team read period closure status"
 on public.period_closure_status for select to authenticated
 using (private.current_staff_role() in ('manager','collaborator'));
+
+create or replace function public.hours_period_is_closed(p_month date)
+returns boolean
+language sql
+stable
+security invoker
+set search_path = ''
+as $fn$
+  select coalesce((
+    select c.is_closed
+    from public.period_closure_status c
+    where c.period_month = date_trunc('month', p_month)::date
+  ), false)
+$fn$;
+
+revoke all on function public.hours_period_is_closed(date) from public;
+grant execute on function public.hours_period_is_closed(date) to authenticated;
 
 create or replace function private.sync_period_closure_status()
 returns trigger
