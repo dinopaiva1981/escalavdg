@@ -505,3 +505,35 @@ drop trigger if exists time_entries_guard_closed_period on public.time_entries;
 create trigger time_entries_guard_closed_period
 before insert or update or delete on public.time_entries
 for each row execute function public.guard_closed_hours_period();
+
+
+-- Estatísticas da competência com respeito às políticas RLS:
+-- cada colaborador vê apenas os próprios totais; gestor vê a equipe.
+create or replace function public.hours_period_stats(p_month date)
+returns table (
+  entry_count bigint,
+  reported_minutes bigint,
+  people_count bigint,
+  projects_count bigint
+)
+language sql
+stable
+security invoker
+set search_path = public
+as $$
+  select
+    count(*)::bigint,
+    coalesce(sum(
+      case when e.start_time is not null and e.end_time is not null
+        then extract(epoch from (e.end_time - e.start_time)) / 60
+        else 0 end
+    ), 0)::bigint,
+    count(distinct e.person_id)::bigint,
+    count(distinct e.project_id)::bigint
+  from public.time_entries e
+  where e.work_date >= date_trunc('month', p_month)::date
+    and e.work_date < (date_trunc('month', p_month) + interval '1 month')::date
+$$;
+
+revoke all on function public.hours_period_stats(date) from public;
+grant execute on function public.hours_period_stats(date) to authenticated;
