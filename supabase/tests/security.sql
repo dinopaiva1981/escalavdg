@@ -125,7 +125,7 @@ $$;
 insert into public.period_closures(period_month,is_closed,note)
 values ((date_trunc('month',current_date)-interval '1 month')::date,true,'Fechamento de teste');
 
-do $
+do $$
 declare n integer; note_value text;
 begin
   select entry_count,note into n,note_value from public.period_closures
@@ -159,7 +159,7 @@ begin
   exception when check_violation then null;
   end;
 end
-$;
+$$;
 commit;
 
 -- Collaborators can see only the closed/open state and their own totals.
