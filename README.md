@@ -18,34 +18,29 @@ Plataforma da escala de plantões, folgas e férias do departamento de Videograf
 
 ## Ativar a gestão de horas e demandas
 
-O registro de horas usa Supabase para autenticação individual e armazenamento compartilhado. **Importante: esta branch contém a integração e o esquema SQL, mas não cria nem conecta automaticamente um projeto Supabase. Até que um projeto seja criado e conectado, a gestão de horas permanece inativa e a escala antiga continua funcionando. Nenhum apontamento é salvo localmente como se estivesse sincronizado.**
+O registro de horas usa Supabase para autenticação individual, armazenamento compartilhado e sincronização em tempo real. A implementação foi preparada numa branch separada; a escala em produção continua na `main` até a aprovação e publicação do PR.
 
-O projeto **Escala Videografismo** já foi provisionado na organização **Greencave Creative Hub**, região **São Paulo (sa-east-1)**. O schema e as políticas de segurança foram aplicados por migrações no banco. A aplicação usa apenas a chave publicável no navegador; a chave secreta/service_role não é utilizada no cliente.
+O projeto **Escala Videografismo** foi criado na organização **Greencave Creative Hub**, região **São Paulo (sa-east-1)**. O schema está aplicado e versionado em [`supabase/schema.sql`](supabase/schema.sql). A aplicação já contém a Project URL e somente a chave publicável. A chave `service_role` nunca é enviada ao navegador.
 
-### 1. Criar o projeto e as tabelas
+### 1. Requisitos de Auth antes do uso pela equipe
 
-1. O projeto Supabase já está provisionado e o schema versionado em [`supabase/schema.sql`](supabase/schema.sql) já foi aplicado.
-2. Para recriar o ambiente em outro projeto, aplique esse arquivo pelo SQL Editor ou por migração, conferindo antes as configurações de Auth e Realtime.
-3. Em **Authentication → Providers**, mantenha habilitado o provedor de e-mail. Defina a confirmação de e-mail conforme a política da empresa.
+1. Em **Authentication → Providers**, mantenha o provedor de e-mail habilitado e a confirmação de e-mail ativa.
+2. Em **Authentication → Emails → SMTP Settings**, configure um SMTP próprio da empresa. O SMTP padrão da Supabase é destinado a desenvolvimento e tem restrições para produção.
+3. Em **Authentication → URL Configuration**, configure o **Site URL** e a **Redirect URL** para o endereço publicado da plataforma no GitHub Pages.
 
-### 2. Configurar a URL e a chave pública
+Sem SMTP próprio e URL de retorno correta, as mensagens de confirmação podem não chegar à equipe ou retornar ao endereço errado. Não coloque senhas SMTP, tokens ou chaves secretas no repositório ou no chat.
 
-1. Entre na plataforma com a conta **Gestor da escala**.
-2. Vá a **Exportar → Gestão de horas e demandas → Conectar banco de horas**.
-3. Informe a **Project URL** e a chave **anon/publishable** do projeto Supabase.
-4. Salve e publique a escala em **Exportar → Publicar agora**.
+### 2. Publicar a integração
 
-A chave anon/publishable é própria para uso no navegador. **Nunca informe a chave `service_role`**. A proteção dos dados fica nas políticas RLS criadas pelo SQL.
+A Project URL e a chave publicável já estão como configuração padrão no código desta branch. Depois da aprovação do PR e do merge para `main`, o GitHub Pages publicará a versão integrada. Não é necessário cadastrar essas duas informações manualmente na interface.
 
-Após a execução do esquema, as tabelas necessárias ficam habilitadas na publicação `supabase_realtime`. Apontamentos, projetos e status de fechamento são atualizados nas sessões conectadas sem precisar publicar o GitHub novamente.
+A chave publicável é apropriada para uso no navegador porque todas as tabelas expostas têm RLS e as regras de acesso são aplicadas no banco. **Nunca use a chave `service_role` no HTML.**
 
-### 3. Criar o primeiro gestor de horas
+As tabelas `time_entries`, `projects` e `period_closure_status` estão na publicação `supabase_realtime`. Alterações de dados são sincronizadas sem nova publicação do GitHub. Publicar continua necessário apenas quando o código da plataforma muda.
 
-A primeira conta gestora precisa ser provisionada uma única vez pelo SQL Editor, pois não existe um cadastro público que permita alguém se tornar gestor.
+### 3. Provisionar o primeiro gestor de horas
 
-1. Abra **Horas** na plataforma e crie a conta de e-mail que será a gestora. Confirme o e-mail, se a confirmação estiver habilitada.
-2. No Supabase, abra **Authentication → Users** e confirme o e-mail da conta.
-3. No SQL Editor, execute o comando abaixo, substituindo o e-mail:
+Não existe cadastro público de gestores. O primeiro perfil precisa ser criado pelo SQL Editor depois de definir o e-mail corporativo que será o responsável:
 
 ```sql
 insert into public.staff_profiles (email, person_id, role)
@@ -54,19 +49,17 @@ on conflict (email) do update
 set person_id = null, role = 'manager';
 ```
 
-4. Volte à plataforma e entre em **Horas** com esse e-mail e senha.
-
-A conta gestora de horas é independente do perfil **Gestor da escala**. Assim, é possível dar acesso aos relatórios sem conceder permissão para alterar folgas, plantões ou férias.
+Depois disso, essa pessoa cria a conta em **Horas**, confirma o e-mail e entra com a senha escolhida. A conta gestora de horas é independente do perfil **Gestor da escala**.
 
 ### 4. Vincular os colaboradores
 
-Depois que o primeiro gestor de horas estiver autenticado:
+Depois que o primeiro gestor estiver autenticado:
 
 1. Em **Horas → Acessos da equipe**, informe o e-mail corporativo da pessoa e selecione o colaborador correspondente em **Pessoas**.
-2. A pessoa abre **Horas**, cria a conta individual com esse mesmo e-mail e confirma o endereço, se solicitado.
+2. A pessoa abre **Horas**, cria a conta com esse mesmo e-mail e confirma o endereço.
 3. Depois de entrar, a conta fica vinculada ao ID estável da pessoa na escala.
 
-O colaborador só pode consultar, criar, editar e excluir os próprios apontamentos. O gestor de horas pode consultar os registros da equipe e administrar projetos e vínculos.
+O colaborador consulta e altera apenas os próprios apontamentos. O gestor de horas administra projetos, vínculos, relatórios e fechamentos.
 
 ## Regras do apontamento
 
