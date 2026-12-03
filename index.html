@@ -1001,6 +1001,29 @@ main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
  .hours-entry-row{align-items:flex-start;flex-wrap:wrap}
  .hours-entry-row .hours-actions{width:100%;justify-content:flex-end}
 }
+
+.hours-closure-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:17px 18px;margin:0 0 16px;border:1px solid var(--ln);border-radius:16px;background:var(--s1)}
+.hours-closure-main{min-width:0}
+.hours-closure-title{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.hours-closure-title small{font-size:10px;letter-spacing:.1em;font-weight:800;color:var(--mu)}
+.hours-closure-title h2{font-size:16px;margin:3px 0 0}
+.hours-state{display:inline-flex;align-items:center;padding:6px 10px;border-radius:9px;font-size:11px;font-weight:800;white-space:nowrap}
+.hours-state.open{background:var(--s2);color:var(--mu);border:1px solid var(--ln)}
+.hours-state.closed{background:var(--P-bg);color:var(--P-tx);border:1px solid color-mix(in srgb,var(--P-tx) 25%,var(--ln))}
+.hours-closure-summary,.hours-close-stats{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 6px;color:var(--mu);font-size:12px}
+.hours-closure-summary b,.hours-close-stats b{color:var(--tx);font-variant-numeric:tabular-nums}
+.hours-closure-main>p{font-size:12px;color:var(--mu);margin:5px 0 0}
+.hours-closure-note{overflow-wrap:anywhere}
+.hours-closure-actions{display:flex;align-items:center;justify-content:flex-end}
+.hours-audit{grid-column:1/-1;border-top:1px solid var(--ln);padding-top:11px}
+.hours-audit summary{cursor:pointer;font-size:12px;font-weight:750;color:var(--mu)}
+.hours-audit-list{display:grid;gap:8px;padding-top:10px}
+.hours-audit-item{display:grid;gap:2px;font-size:11px}
+.hours-audit-item span,.hours-audit-item small{color:var(--mu)}
+.hours-close-stats{padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--s2)}
+.hours-confirm-check{display:flex!important;grid-template-columns:auto 1fr;align-items:start;gap:9px!important;color:var(--tx)!important;font-size:12px!important}
+.hours-confirm-check input{margin-top:2px}
+@media(max-width:680px){.hours-closure-card{grid-template-columns:1fr}.hours-closure-actions{justify-content:flex-start}.hours-closure-title{align-items:flex-start;flex-direction:column}.hours-closure-summary,.hours-close-stats{gap:8px 12px}}
 </style>
 </head>
 <body>
@@ -1132,6 +1155,7 @@ main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
   <div id="hoursWorkspace" hidden>
     <div class="card vcard hours-project-manager" id="hoursProjectManagerHours" hidden></div>
     <div class="kpis" id="hoursKpis"></div>
+    <div id="hoursClosurePanel"></div>
     <div class="card vcard hours-filterbar">
       <label>Mês<input class="input" type="month" id="hoursMonth"></label>
       <label>Projeto<select class="input" id="hoursProjectFilter"><option value="">Todos os projetos</option></select></label>
@@ -2330,7 +2354,7 @@ let rsArm=0;
 
 
 /* ============ HORAS E DEMANDAS · autenticação e persistência ============ */
-const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles:[],month:todayISO().slice(0,7),projectFilter:'',personFilter:'',loading:false,initialized:false,error:'',refreshing:false,pendingDate:null};
+const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles:[],month:todayISO().slice(0,7),projectFilter:'',personFilter:'',loading:false,initialized:false,error:'',refreshing:false,pendingDate:null,closure:null,closureEvents:[],periodStats:null};
 const hEsc=v=>esc(String(v??''));
 const hoursCfg=()=>S.cfg&&S.cfg.hoursDb?S.cfg.hoursDb:{};
 const hoursManager=()=>!!(HRS.profile&&HRS.profile.role==='manager');
@@ -2408,16 +2432,77 @@ async function hoursLoadEntries(){
  if(hoursManager()&&HRS.personFilter)q=q.eq('person_id',HRS.personFilter);
  const r=await q;if(r.error)throw r.error;HRS.entries=r.data||[];return HRS.entries
 }
+async function hoursLoadClosure(){
+ if(!hoursSigned()){HRS.closure=null;HRS.closureEvents=[];HRS.periodStats=null;return null}
+ const b=hoursMonthBounds(HRS.month);
+ const [c,stats]=await Promise.all([
+  HRS.client.from('period_closures').select('period_month,is_closed,note,closed_by_email,closed_at,reopened_by_email,reopened_at,entry_count,reported_minutes,people_count,projects_count,updated_at').eq('period_month',b.from).maybeSingle(),
+  HRS.client.rpc('hours_period_stats',{p_month:b.from})
+ ]);
+ if(c.error)throw c.error;if(stats.error)throw stats.error;
+ HRS.closure=c.data||null;
+ HRS.periodStats=Array.isArray(stats.data)?(stats.data[0]||null):stats.data;
+ HRS.periodStats=HRS.periodStats||{entry_count:0,reported_minutes:0,people_count:0,projects_count:0};
+ if(hoursManager()){
+  const a=await HRS.client.from('period_closure_events').select('id,period_month,event_type,actor_email,note,occurred_at').eq('period_month',b.from).order('occurred_at',{ascending:false}).limit(30);
+  if(a.error)throw a.error;HRS.closureEvents=a.data||[]
+ }else HRS.closureEvents=[];
+ return HRS.closure
+}
 async function refreshHours(showToast){
  if(!hoursSigned()&&HRS.client){try{const ss=await HRS.client.auth.getSession();if(ss.data&&ss.data.session)await hoursLoadProfile(ss.data.session)}catch(e){}}
  if(!hoursSigned()){renderHoursPage();return}
  if(HRS.refreshing)return;HRS.refreshing=true;HRS.loading=true;
  try{
-  await Promise.all([hoursLoadProjects(),hoursLoadEntries()]);
+  await Promise.all([hoursLoadProjects(),hoursLoadEntries(),hoursLoadClosure()]);
   if(hoursManager()){const a=await HRS.client.from('staff_profiles').select('email,person_id,role').order('email');if(a.error)throw a.error;HRS.profiles=a.data||[]}
   renderHoursPage(true);renderHoursProjects();if(showToast)toast('Apontamentos atualizados')
  }catch(e){HRS.error=e.message||'Falha ao carregar apontamentos';if(showToast)toast(HRS.error);renderHoursPage()}
  finally{HRS.loading=false;HRS.refreshing=false;if(V.tab==='horas')renderHoursPage(true)}
+}
+function hoursIsClosed(){return !!(HRS.closure&&HRS.closure.is_closed)}
+function hoursFormatStamp(v){if(!v)return '—';const d=new Date(v);return d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}
+function hoursMonthLabel(){const [y,m]=HRS.month.split('-');return m+'/'+y}
+function hoursRenderClosure(){
+ const el=document.getElementById('hoursClosurePanel');if(!el)return;
+ const c=HRS.closure,closed=hoursIsClosed(),manager=hoursManager();
+ const stats=closed?{
+  entry_count:c.entry_count||0,reported_minutes:c.reported_minutes||0,people_count:c.people_count||0,projects_count:c.projects_count||0
+ }:(HRS.periodStats||{entry_count:0,reported_minutes:0,people_count:0,projects_count:0});
+ const state=closed?'<span class="hours-state closed">Competência fechada</span>':'<span class="hours-state open">Competência aberta</span>';
+ const action=manager?(closed?'<button type="button" class="btn btn-ghost" data-hours-period-reopen>Reabrir competência</button>':'<button type="button" class="btn btn-primary" data-hours-period-close>Fechar competência</button>'):'';
+ const metadata=closed
+  ?'<p>Fechada em <b>'+hEsc(hoursFormatStamp(c.closed_at))+'</b> por <b>'+hEsc(c.closed_by_email||'gestor')+'</b>.</p>'
+  :'<p>Os apontamentos continuam liberados para inclusão e correção até o fechamento.</p>';
+ const note=closed&&c.note?'<p class="hours-closure-note"><b>Observação:</b> '+hEsc(c.note)+'</p>':'';
+ const audit=manager&&HRS.closureEvents.length?'<details class="hours-audit"><summary>Histórico de fechamento ('+HRS.closureEvents.length+')</summary><div class="hours-audit-list">'+HRS.closureEvents.map(e=>'<div class="hours-audit-item"><b>'+(e.event_type==='closed'?'Competência fechada':'Competência reaberta')+'</b><span>'+hEsc(hoursFormatStamp(e.occurred_at))+' · '+hEsc(e.actor_email)+'</span>'+(e.note?'<small>'+hEsc(e.note)+'</small>':'')+'</div>').join('')+'</div></details>':'';
+ el.innerHTML='<div class="hours-closure-card '+(closed?'is-closed':'is-open')+'"><div class="hours-closure-main"><div class="hours-closure-title"><div><small>FECHAMENTO MENSAL · '+hEsc(hoursMonthLabel())+'</small><h2>Conferência da competência</h2></div>'+state+'</div><div class="hours-closure-summary"><span><b>'+stats.entry_count+'</b> apontamentos</span><span><b>'+hoursDurationText(stats.reported_minutes)+'</b> tempo informado</span><span><b>'+stats.people_count+'</b> pessoas</span><span><b>'+stats.projects_count+'</b> projetos</span></div>'+metadata+note+'</div><div class="hours-closure-actions">'+action+'</div>'+audit+'</div>';
+ const newBtn=document.querySelector('[data-hours-new]');if(newBtn){newBtn.disabled=closed;newBtn.textContent=closed?'Competência fechada':'+ Novo apontamento'}
+}
+function hoursOpenClosureModal(reopen){
+ if(!hoursManager())return toast('Apenas o gestor de horas pode fechar ou reabrir competências.');
+ const closed=hoursIsClosed(),isReopen=!!reopen;
+ if(isReopen&&!closed)return toast('Esta competência já está aberta.');
+ if(!isReopen&&closed)return toast('Esta competência já está fechada.');
+ const currentMonth=todayISO().slice(0,7);
+ if(!isReopen&&HRS.month>currentMonth)return toast('Não é possível fechar uma competência futura.');
+ if(!isReopen&&HRS.month===currentMonth)return toast('O mês ainda está em andamento. Feche a competência após o último dia.');
+ const stats=HRS.periodStats||{entry_count:0,reported_minutes:0,people_count:0,projects_count:0};
+ const label=hoursMonthLabel();
+ document.getElementById('modal').className='modal hours-modal';
+ document.getElementById('modal').innerHTML='<h2>'+(isReopen?'Reabrir competência':'Fechar competência')+'</h2><p class="lead">Horas e demandas · '+hEsc(label)+'</p><div class="hours-status">'+(isReopen?'A reabertura libera novamente a criação, edição e exclusão de apontamentos deste mês. A justificativa ficará registrada no histórico.':'Depois do fechamento, nenhum apontamento poderá ser criado, editado ou excluído nesta competência, inclusive pelo gestor. A reabertura exigirá justificativa.')+'</div><div class="hours-close-stats"><span><b>'+stats.entry_count+'</b> apontamentos</span><span><b>'+hoursDurationText(stats.reported_minutes)+'</b> informadas</span><span><b>'+stats.people_count+'</b> pessoas</span><span><b>'+stats.projects_count+'</b> projetos</span></div><form id="hoursClosureForm" class="hours-form"><label>'+(isReopen?'Justificativa obrigatória':'Observação do fechamento (opcional)')+'<textarea class="input" id="hoursClosureNote" rows="3" maxlength="500" '+(isReopen?'required minlength="8"':'')+' placeholder="'+(isReopen?'Explique por que a competência precisa ser reaberta':'Ex.: conferência mensal concluída pela gestão')+'"></textarea></label>'+(isReopen?'':'<label class="hours-confirm-check"><input type="checkbox" id="hoursClosureConfirm" required> Revisei os apontamentos e confirmo o fechamento desta competência.</label>')+'<div class="mfoot"><button type="button" class="btn btn-ghost" data-mv="cancel">Cancelar</button><button class="btn '+(isReopen?'btn-primary':'btn-danger')+'" type="submit">'+(isReopen?'Confirmar reabertura':'Confirmar fechamento')+'</button></div></form>';
+ document.getElementById('mbg').classList.add('on')
+}
+async function hoursSubmitClosure(e){
+ e.preventDefault();if(!hoursManager())return;
+ const note=String(document.getElementById('hoursClosureNote').value||'').trim(),reopen=hoursIsClosed();
+ if(reopen&&note.length<8)return toast('A justificativa precisa ter pelo menos 8 caracteres.');
+ if(!reopen&&!document.getElementById('hoursClosureConfirm').checked)return toast('Confirme a revisão dos apontamentos.');
+ const payload={period_month:HRS.month+'-01',is_closed:!reopen,note};
+ const r=await HRS.client.from('period_closures').upsert(payload,{onConflict:'period_month'});
+ if(r.error)return toast(r.error.message||'Não foi possível atualizar o fechamento.');
+ document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');
+ await refreshHours(false);toast(reopen?'Competência reaberta. Justificativa registrada.':'Competência fechada. Os apontamentos estão bloqueados.')
 }
 function hoursPersonName(id){const p=S.people.find(x=>x.id===id);return p?p.name:'Pessoa removida'}
 function hoursProjectName(id){const p=HRS.projects.find(x=>x.id===id);return p?p.name:'Projeto indisponível'}
@@ -2433,15 +2518,17 @@ function renderHoursPage(loaded){
  const entries=HRS.entries||[],total=entries.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0),people=new Set(entries.map(e=>e.person_id)).size,projects=new Set(entries.map(e=>e.project_id)).size;
  const kpi=(lab,val,hint)=>'<div class="kpi"><b class="num">'+val+'</b><span class="k">'+lab+'</span><small class="hours-kpi-note">'+hint+'</small></div>';
  document.getElementById('hoursKpis').innerHTML=kpi('Apontamentos',entries.length,'registros no período')+kpi('Tempo informado',hoursDurationText(total),'somente intervalos preenchidos')+kpi('Projetos',projects,'com apontamentos')+kpi('Pessoas',people,hoursManager()?'na equipe':'seu perfil');
+ hoursRenderClosure();
  document.getElementById('hoursFilterMeta').textContent=HRS.loading?'Atualizando…':entries.length+' registros';
  const body=entries.length?entries.map(e=>'<tr><td>'+hoursDateLabel(e.work_date)+'</td><td class="h-person">'+hEsc(hoursPersonName(e.person_id))+'</td><td class="h-project">'+hEsc(e.projects&&e.projects.name||hoursProjectName(e.project_id))+'</td><td class="h-task">'+hEsc(e.task)+'</td><td class="h-time">'+(e.start_time&&e.end_time?e.start_time.slice(0,5)+'–'+e.end_time.slice(0,5):'Horário não informado')+'</td><td class="h-time">'+hoursDurationText(hoursDuration(e.start_time,e.end_time))+'</td><td><div class="hours-actions">'+
-  ((hoursManager()||e.person_id===HRS.profile.person_id)?'<button type="button" data-hours-edit="'+e.id+'" data-hours-date="'+e.work_date+'">Editar</button><button type="button" data-hours-delete="'+e.id+'">Excluir</button>':'')+
+  ((!hoursIsClosed())&&(hoursManager()||e.person_id===HRS.profile.person_id)?'<button type="button" data-hours-edit="'+e.id+'" data-hours-date="'+e.work_date+'">Editar</button><button type="button" data-hours-delete="'+e.id+'">Excluir</button>':'')+
   '</div></td></tr>').join(''):'<tr><td colspan="7" class="hours-empty">Nenhum apontamento neste período. Clique em “Novo apontamento” para registrar uma demanda.</td></tr>';
  document.getElementById('hoursEntries').innerHTML='<div class="hours-table-wrap"><table class="hours-table"><thead><tr><th>Data</th><th>Colaborador</th><th>Projeto</th><th>Demanda / atividade</th><th>Período</th><th>Duração</th><th></th></tr></thead><tbody>'+body+'</tbody></table></div>';
  const access=document.getElementById('hoursAccessManager');if(access){access.hidden=!hoursManager();if(hoursManager())renderHoursAccess()}
  if(!loaded&&HRS.entries.length===0&&!HRS.loading)refreshHours(false)
 }
 async function openHoursEntry(date,id){
+ if(hoursIsClosed())return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.');
  if(!hoursSigned()){HRS.pendingDate=date||todayISO();go('horas');toast('Entre com seu e-mail para registrar a demanda deste dia');return}
  const manager=hoursManager(),personId=HRS.profile.person_id;let record=null;
  if(id){const found=await HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,projects(name)').eq('id',id).maybeSingle();if(found.error||!found.data)return toast(found.error&&found.error.message||'Apontamento não encontrado.');record=found.data}
@@ -2475,7 +2562,7 @@ async function renderHoursDayEntries(date,personId){
  ((manager||e.person_id===personId)?'<div class="hours-actions"><button type="button" data-hours-edit="'+e.id+'" data-hours-date="'+e.work_date+'">Editar</button><button type="button" data-hours-delete="'+e.id+'">Excluir</button></div>':'')+'</div>').join('')||'<div class="hours-help">Nenhuma outra demanda neste dia.</div>'
 }
 async function submitHoursEntry(e){
- e.preventDefault();if(!hoursSigned())return;
+ e.preventDefault();if(!hoursSigned())return;if(hoursIsClosed())return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.');
  const date=document.getElementById('heDate').value,id=document.getElementById('heId').value,project_id=document.getElementById('heProject').value,task=document.getElementById('heTask').value.trim(),start=document.getElementById('heStart').value||null,end=document.getElementById('heEnd').value||null;
  if(!project_id||task.length<2)return toast('Selecione um projeto e descreva a demanda.');
  if((start&&!end)||(!start&&end))return toast('Preencha início e fim, ou deixe os dois em branco.');
@@ -2489,6 +2576,7 @@ async function submitHoursEntry(e){
  toast(id?'Apontamento atualizado':'Demanda registrada');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');await refreshHours(false)
 }
 async function deleteHoursEntry(id){
+ if(hoursIsClosed())return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.');
  let q=HRS.client.from('time_entries').select('id,person_id').eq('id',id).maybeSingle(),got=await q;
  if(got.error||!got.data)return toast('Apontamento não encontrado ou sem permissão.');
  if(!hoursManager()&&got.data.person_id!==HRS.profile.person_id)return toast('Você só pode excluir seus próprios apontamentos.');
@@ -2608,7 +2696,9 @@ document.addEventListener('click',e=>{
  const ad=e.target.closest('[data-hours-access-delete]');if(ad)return removeHoursAccess(ad.dataset.hoursAccessDelete);
  if(e.target.closest('[data-hours-db-config]'))return hoursDbConfigModal();
  if(e.target.closest('[data-hours-db-save]'))return hoursSaveDbConfig();
- if(e.target.closest('[data-hours-signout]'))return hoursSignOut()
+ if(e.target.closest('[data-hours-signout]'))return hoursSignOut();
+ if(e.target.closest('[data-hours-period-close]'))return hoursOpenClosureModal(false);
+ if(e.target.closest('[data-hours-period-reopen]'))return hoursOpenClosureModal(true)
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='hoursMonth'){HRS.month=e.target.value||todayISO().slice(0,7);return refreshHours(false)}
@@ -2616,6 +2706,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='hoursPersonFilter'){HRS.personFilter=e.target.value;return refreshHours(false)}
 });
 document.addEventListener('submit',e=>{
+ if(e.target.id==='hoursClosureForm')return hoursSubmitClosure(e);
  if(e.target.id==='hoursEntryForm')return submitHoursEntry(e);
  if(e.target.id==='hoursProjectForm')return submitHoursProject(e);
  if(e.target.id==='hoursAccessForm')return saveHoursAccess(e)
