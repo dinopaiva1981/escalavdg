@@ -125,12 +125,26 @@ $$;
 insert into public.period_closures(period_month,is_closed,note)
 values ((date_trunc('month',current_date)-interval '1 month')::date,true,'Fechamento de teste');
 
-do $$
-declare n integer;
+do $
+declare n integer; note_value text;
 begin
-  select entry_count into n from public.period_closures
+  select entry_count,note into n,note_value from public.period_closures
   where period_month=(date_trunc('month',current_date)-interval '1 month')::date;
   if n <> 3 then raise exception 'Snapshot should contain 3 entries, got %', n; end if;
+
+  begin
+    update public.period_closures set entry_count=999,note='Tentativa de adulteração'
+    where period_month=(date_trunc('month',current_date)-interval '1 month')::date;
+    raise exception 'Integrity failure: manager rewrote a frozen snapshot';
+  exception when others then
+    if sqlstate <> 'P0001' and sqlstate <> '23514' then raise; end if;
+  end;
+
+  select entry_count,note into n,note_value from public.period_closures
+  where period_month=(date_trunc('month',current_date)-interval '1 month')::date;
+  if n <> 3 or note_value <> 'Fechamento de teste' then
+    raise exception 'Frozen snapshot metadata was modified';
+  end if;
 
   begin
     insert into public.time_entries(person_id,project_id,work_date,task)
@@ -140,8 +154,17 @@ begin
     raise exception 'Security failure: manager wrote into closed month';
   exception when sqlstate '55000' then null;
   end;
+
+  begin
+    insert into public.time_entries(person_id,project_id,work_date,task)
+    values ('person-a','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+            (date_trunc('month',current_date)-interval '1 month')::date + 13,
+            'Tentativa do gestor com projeto inativo');
+    raise exception 'Integrity failure: manager inserted with an inactive project';
+  exception when check_violation then null;
+  end;
 end
-$$;
+$;
 commit;
 
 -- Collaborators can see only the closed/open state and their own totals.
