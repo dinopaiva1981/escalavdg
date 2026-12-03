@@ -598,3 +598,83 @@ $$;
 
 revoke all on function public.hours_period_stats(date) from public;
 grant execute on function public.hours_period_stats(date) to authenticated;
+
+
+-- ============================================================
+-- Supabase Realtime publication + safe closure status channel
+-- ============================================================
+
+-- Collaborators may read only the open/closed flag, not the manager-only
+-- closure row, frozen team totals, audit actor or administrative note.
+create table if not exists public.period_closure_status (
+  period_month date primary key
+    check (period_month = date_trunc('month', period_month)::date),
+  is_closed boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.period_closure_status enable row level security;
+grant select on public.period_closure_status to authenticated;
+
+drop policy if exists "team read period closure status" on public.period_closure_status;
+create policy "team read period closure status"
+on public.period_closure_status for select to authenticated
+using (public.current_staff_role() in ('manager','collaborator'));
+
+create or replace function public.sync_period_closure_status()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if tg_op = 'DELETE' then
+    delete from public.period_closure_status
+    where period_month = old.period_month;
+    return old;
+  end if;
+
+  insert into public.period_closure_status(period_month,is_closed,updated_at)
+  values (new.period_month,new.is_closed,now())
+  on conflict (period_month) do update
+    set is_closed = excluded.is_closed,
+        updated_at = excluded.updated_at;
+  return new;
+end
+$$;
+
+drop trigger if exists period_closures_sync_status on public.period_closures;
+create trigger period_closures_sync_status
+after insert or update or delete on public.period_closures
+for each row execute function public.sync_period_closure_status();
+
+-- Backfill status rows if this schema is applied to a database that already
+-- has monthly closure records.
+insert into public.period_closure_status(period_month,is_closed,updated_at)
+select period_month,is_closed,now()
+from public.period_closures
+on conflict (period_month) do update
+  set is_closed = excluded.is_closed,
+      updated_at = excluded.updated_at;
+
+-- Supabase Realtime listens only to the tables needed by the live UI.
+-- The block is a no-op on plain PostgreSQL test databases without this
+-- Supabase-managed publication.
+do $$
+declare
+  table_name text;
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    foreach table_name in array array['time_entries','projects','period_closure_status'] loop
+      if not exists (
+        select 1 from pg_publication_tables
+        where pubname = 'supabase_realtime'
+          and schemaname = 'public'
+          and tablename = table_name
+      ) then
+        execute format('alter publication supabase_realtime add table public.%I',table_name);
+      end if;
+    end loop;
+  end if;
+end
+$$;
