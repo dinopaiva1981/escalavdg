@@ -357,6 +357,7 @@ set search_path = public, auth
 as $$
 declare
   actor text := lower(coalesce(auth.jwt()->>'email',''));
+  should_snapshot boolean := false;
 begin
   if not public.is_hours_manager() then
     raise exception 'Somente o gestor de horas pode fechar ou reabrir uma competência.'
@@ -365,42 +366,43 @@ begin
 
   perform public.lock_hours_month(new.period_month);
 
-  if tg_op = 'UPDATE' and old.is_closed = true and new.is_closed = false
-     and char_length(trim(coalesce(new.note,''))) < 8 then
-    raise exception 'Informe uma justificativa de pelo menos 8 caracteres para reabrir a competência.'
-      using errcode = '23514';
-  end if;
-
   if tg_op = 'UPDATE' then
     if old.period_month is distinct from new.period_month then
       raise exception 'A competência de um fechamento não pode ser alterada.'
         using errcode = '23514';
     end if;
 
-    if old.is_closed is distinct from new.is_closed then
-      if new.is_closed then
-        new.closed_by_email := actor;
-        new.closed_at := now();
-        new.reopened_by_email := null;
-        new.reopened_at := null;
-      else
-        new.reopened_by_email := actor;
-        new.reopened_at := now();
+    if old.is_closed = true and new.is_closed = false then
+      if char_length(trim(coalesce(new.note,''))) < 8 then
+        raise exception 'Informe uma justificativa de pelo menos 8 caracteres para reabrir a competência.'
+          using errcode = '23514';
       end if;
+      new.reopened_by_email := actor;
+      new.reopened_at := now();
+    elsif old.is_closed = false and new.is_closed = true then
+      new.closed_by_email := actor;
+      new.closed_at := now();
+      new.reopened_by_email := null;
+      new.reopened_at := null;
+      should_snapshot := true;
     else
+      -- Não permite reescrever o autor ou a data dos eventos anteriores.
       new.closed_by_email := old.closed_by_email;
       new.closed_at := old.closed_at;
       new.reopened_by_email := old.reopened_by_email;
       new.reopened_at := old.reopened_at;
     end if;
-  elsif new.is_closed then
-    new.closed_by_email := actor;
-    new.closed_at := now();
-    new.reopened_by_email := null;
-    new.reopened_at := null;
+  else
+    if new.is_closed then
+      new.closed_by_email := actor;
+      new.closed_at := now();
+      new.reopened_by_email := null;
+      new.reopened_at := null;
+      should_snapshot := true;
+    end if;
   end if;
 
-  if new.is_closed and (tg_op = 'INSERT' or old.is_closed = false) then
+  if should_snapshot then
     select
       count(*)::integer,
       coalesce(sum(
@@ -419,7 +421,7 @@ begin
   new.updated_at := now();
   return new;
 end
-$;
+$$;
 
 drop trigger if exists period_closures_prepare on public.period_closures;
 create trigger period_closures_prepare
