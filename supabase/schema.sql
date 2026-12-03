@@ -386,6 +386,13 @@ begin
       end if;
       new.reopened_by_email := actor;
       new.reopened_at := now();
+      -- Preserva o último snapshot fechado para consulta e auditoria.
+      new.closed_by_email := old.closed_by_email;
+      new.closed_at := old.closed_at;
+      new.entry_count := old.entry_count;
+      new.reported_minutes := old.reported_minutes;
+      new.people_count := old.people_count;
+      new.projects_count := old.projects_count;
     elsif old.is_closed = false and new.is_closed = true then
       new.closed_by_email := actor;
       new.closed_at := now();
