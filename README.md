@@ -89,6 +89,15 @@ O colaborador só pode consultar, criar, editar e excluir os próprios apontamen
 
 O SQL serializa gravações e fechamento por competência para impedir que uma gravação concorrente passe enquanto o gestor fecha o mês. As políticas RLS e os gatilhos do banco aplicam as regras mesmo quando uma chamada não vem da interface.
 
+### Testes automatizados
+
+O workflow `.github/workflows/hours-validation.yml` executa:
+- Checagem de sintaxe do JavaScript da aplicação.
+- Instalação do esquema completo em PostgreSQL 16 limpo, com um adaptador mínimo da camada Auth do Supabase.
+- Testes de RLS entre gestor e colaboradores, autoria, projetos inativos, intervalos sobrepostos, fechamento, reabertura, snapshot e auditoria.
+
+Esses testes validam a lógica PostgreSQL e as políticas em ambiente isolado. Não substituem o teste final contra o projeto Supabase real, que também precisa validar configuração de Auth, URL/chave pública e sincronização com a plataforma publicada.
+
 ## Exportações
 
 Em **Exportar** e em **Horas e demandas** estão disponíveis a planilha geral de apontamentos (.xlsx) e o PDF com a identidade visual da escala. O conteúdo respeita o período e os filtros selecionados.
