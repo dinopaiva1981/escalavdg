@@ -39,6 +39,14 @@ create table if not exists public.staff_profiles (
 create unique index if not exists staff_profiles_person_unique
   on public.staff_profiles(person_id) where person_id is not null;
 
+create or replace function private.current_staff_email()
+returns text language sql stable security definer
+set search_path = ''
+as $fn$
+  select lower(coalesce((select auth.jwt()->>'email'),''))
+  where (select auth.uid()) is not null
+$fn$;
+
 create or replace function private.current_staff_role()
 returns text language sql stable security definer
 set search_path = ''
@@ -66,9 +74,11 @@ as $fn$
   select coalesce((select auth.uid()) is not null and private.current_staff_role() = 'manager', false)
 $fn$;
 
+revoke all on function private.current_staff_email() from public;
 revoke all on function private.current_staff_role() from public;
 revoke all on function private.current_staff_person_id() from public;
 revoke all on function private.is_hours_manager() from public;
+grant execute on function private.current_staff_email() to authenticated;
 grant execute on function private.current_staff_role() to authenticated;
 grant execute on function private.current_staff_person_id() to authenticated;
 grant execute on function private.is_hours_manager() to authenticated;
@@ -161,7 +171,7 @@ grant select, insert, update, delete on public.time_entries to authenticated;
 drop policy if exists "staff can read own profile; managers read all" on public.staff_profiles;
 create policy "staff can read own profile; managers read all"
 on public.staff_profiles for select to authenticated
-using (email = lower(coalesce((select auth.jwt()->>'email'),'')) or (select private.is_hours_manager()));
+using (email = (select private.current_staff_email()) or (select private.is_hours_manager()));
 
 drop policy if exists "managers insert profiles" on public.staff_profiles;
 create policy "managers insert profiles"
