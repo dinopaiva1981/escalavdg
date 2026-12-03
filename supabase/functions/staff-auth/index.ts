@@ -96,7 +96,8 @@ async function bootstrap(body: Record<string, unknown>) {
     return await signInForCode(code, password);
   } catch (_error) {
     if (authUserId) await admin.auth.admin.deleteUser(authUserId);
-    return reply({ error: "Não foi possível concluir a configuração inicial. Solicite um novo código de configuração ao suporte." }, 500);
+    await admin.rpc("release_admin_bootstrap", { p_token_hash: tokenHash });
+    return reply({ error: "Não foi possível concluir a configuração inicial. Tente novamente com o mesmo código de configuração." }, 500);
   }
 }
 
