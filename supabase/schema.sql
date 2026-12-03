@@ -1070,7 +1070,7 @@ begin
       end if;
     end if;
   elsif tg_op = 'INSERT' then
-    if new.created_by is distinct from auth.uid() then
+    if auth.uid() is not null and new.created_by is distinct from auth.uid() then
       raise exception 'O autor do apontamento deve ser o usuário autenticado.'
         using errcode = '42501';
     end if;
