@@ -24,11 +24,6 @@ const sha256 = async (value: string) => {
 const normalizeCode = (value: unknown) => String(value || "").trim().toLowerCase();
 const validCode = (value: string) => /^[a-zA-Z0-9_-]{5,32}$/.test(value);
 // Código curto e fácil de ditar: 6 caracteres, sem I/O/0/1 para evitar confusão.
-const codeFromName = (name: string) => {
-  const base = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32);
-  return base.length >= 5 ? base : (base + "-01").slice(0, 32);
-};
 const makePassword = () => {
   const raw = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...raw)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
