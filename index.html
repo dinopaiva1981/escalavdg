@@ -1578,7 +1578,7 @@ tfoot td small{font-size:10.5px}
 .daily-reminder-copy p{margin:0;color:var(--mu);font-size:13.5px;line-height:1.55}
 .daily-reminder-list{display:grid;gap:7px;margin:15px 0 0;max-height:160px;overflow:auto}
 .daily-reminder-day{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid var(--ln);border-radius:11px;background:var(--s2);font-size:12px}
-.daily-reminder-day b{font-size:12px}.daily-reminder-day button{flex:0 0 auto;border:0;border-radius:8px;padding:7px 10px;background:var(--ac);color:var(--ac-ink);font:700 11px inherit;cursor:pointer}
+.daily-reminder-day b{font-size:12px}.daily-reminder-day button{flex:0 0 auto;border:0;border-radius:8px;padding:7px 10px;background:var(--ac);color:var(--ac-ink);font:700 11px/1.2 system-ui,sans-serif;cursor:pointer}
 .daily-reminder-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:17px}
 .daily-reminder-foot button{min-height:40px;padding:0 15px;border-radius:11px}
 @keyframes cookieBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
@@ -3128,7 +3128,7 @@ async function hoursCheckDailyReminder(){
  }catch(e){console.warn('Lembrete diário não pôde ser verificado:',e)}
  finally{HRS.reminderChecking=false}
 }
-document.getElementById('dailyReminder').addEventListener('click',e=>{const b=e.target.closest('[data-daily-date]');if(b){const date=b.dataset.dailyDate;HRS.reminderDismissed=true;closeDailyReminder();openHoursEntry(date);return}if(e.target.closest('[data-daily-dismiss]')){HRS.reminderDismissed=true;closeDailyReminder()}});
+document.getElementById('dailyReminder').addEventListener('click',e=>{const b=e.target.closest('[data-daily-date]');if(b){const date=b.dataset.dailyDate;HRS.reminderDismissed=false;closeDailyReminder();openHoursEntry(date);return}if(e.target.closest('[data-daily-dismiss]')){HRS.reminderDismissed=true;closeDailyReminder()}});
 
 async function refreshHours(showToast){
  if(!hoursSigned()&&HRS.client){try{const ss=await HRS.client.auth.getSession();if(ss.data&&ss.data.session)await hoursLoadProfile(ss.data.session)}catch(e){}}
