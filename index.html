@@ -3356,7 +3356,7 @@ async function pdfHoursReport(){
  let K;try{K=await pdfKit()}catch(e){return toast('O gerador de PDF precisa de internet para carregar.')}
  const total=rows.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0),prepared=rows.map(e=>{
   const person=hoursPersonName(e.person_id),project=e.projects&&e.projects.name||hoursProjectName(e.project_id),task=String(e.task||'—');
-  const lines=[K.wrap(person,8.6,46,true),K.wrap(project,8.6,63,false),K.wrap(task,8.6,161,false)];
+  const lines=[K.wrap(person,9.5,46,true),K.wrap(project,9.5,63,false),K.wrap(task,9.5,161,false)];
   return{e,person,project,task,lines,height:Math.max(16,Math.max(...lines.map(x=>x.length))*5.3+7)};
  });
  const chunks=[];let chunk=[],used=0;prepared.forEach(row=>{if(chunk.length&&used+row.height>202){chunks.push(chunk);chunk=[];used=0}chunk.push(row);used+=row.height});if(chunk.length||!chunks.length)chunks.push(chunk);
