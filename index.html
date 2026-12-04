@@ -1229,11 +1229,12 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
       <button class="tab" data-tab="calendario"><svg class="i"><use href="#i-cal"></use></svg><span>Calendário</span></button>
       <button class="tab gonly" data-tab="pessoas"><svg class="i"><use href="#i-users"></use></svg><span>Pessoas</span></button>
       <button class="tab" data-tab="horas"><svg class="i"><use href="#i-cal"></use></svg><span>Horas</span></button>
-      <button class="tab" data-tab="admin" id="adminTab" hidden><svg class="i"><use href="#i-users"></use></svg><span>Admin</span></button>
+      
       <button class="tab" data-tab="ferias"><svg class="i"><use href="#i-sun"></use></svg><span>Férias</span></button>
       <button class="tab" data-tab="exportar"><svg class="i"><use href="#i-dl"></use></svg><span>Exportar</span></button>
     </nav>
     <div class="bar-right">
+      <button class="btn btn-ghost btn-sm admin-tools" id="adminTools" type="button" data-admin-open hidden><svg class="i"><use href="#i-users"></use></svg><span>Administração</span></button>
       <button class="rolechip" id="roleChip" type="button"></button>
       <span class="saved" id="saved">Salvo neste navegador</span>
       <button class="btn btn-ghost btn-icon" id="helpBtn" title="Como usar a plataforma" aria-label="Como usar">?</button>
@@ -1591,7 +1592,7 @@ let tt;function toast(t,withUndo){const el=document.getElementById('toast');el.c
 function countUp(root){root.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,from=+(el.dataset.p??to);el.dataset.p=to;if(RM||from===to){el.textContent=to;return}const t1=performance.now();(function f(t){const k=Math.min(1,(t-t1)/650),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t1)})}
 const kpiState={};
 function kpiHTML(id,items){const prev=kpiState[id]||{};kpiState[id]={};return items.map(([k,n,d,c,col],i)=>{const isN=typeof n==='number',pv=prev[k];kpiState[id][k]=n;return`<div class="kpi" style="--kc:${col||'var(--ac)'}"><div class="k"><i></i>${k}</div><span class="num ${c||''}"${isN?` data-n="${n}" data-p="${pv??0}"`:''}>${isN?(pv??0):n}</span><div class="d" title="${esc(d)}">${esc(d)}</div></div>`}).join('')}
-function moveInd(){const t=document.querySelector('.tab.on'),ind=document.getElementById('tabInd');if(!t)return;ind.style.width=t.offsetWidth+'px';ind.style.transform=`translateX(${t.offsetLeft}px)`}
+function moveInd(){const t=document.querySelector('.tab.on'),ind=document.getElementById('tabInd');if(!t){ind.style.width='0px';return}ind.style.width=t.offsetWidth+'px';ind.style.transform=`translateX(${t.offsetLeft}px)`}
 function setLabel(id,txt){const el=document.getElementById(id);if(el.dataset.t===txt)return;el.dataset.t=txt;el.style.setProperty('--d',V.dir<0?-1:1);el.innerHTML=`<span>${esc(txt)}</span>`}
 
 /* ============ letreiro ============ */
@@ -3092,7 +3093,7 @@ function goToday(){V.wk=null;const t=new Date(),ch=V.y!==t.getFullYear()||V.m!==
  if(V.tab==='escala')requestAnimationFrame(()=>{const th=document.querySelector('#grid thead th.today'),w=document.getElementById('tw');if(th&&w)w.scrollLeft=Math.max(0,th.offsetLeft-w.clientWidth/2)})}
 
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)});
-document.addEventListener('click',e=>{const t=e.target;if(Date.now()-suppress<350&&t.closest('[data-drag]'))return;
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-admin-open]'))return go('admin');if(Date.now()-suppress<350&&t.closest('[data-drag]'))return;
  const ho=t.closest('[data-hours-open]');if(ho){const dt=popT&&popT.date?iso(popT.date):todayISO();closePop();return openHoursEntry(dt)}
  const tg=t.closest('[data-tab-go]');if(tg)return go(tg.dataset.tabGo);
  const cm=t.closest('[data-cellmode]');if(cm){CELLMODE=cm.dataset.cellmode;try{localStorage.setItem('esc-cell',CELLMODE)}catch(x){}return renderEscala()}
@@ -3195,7 +3196,7 @@ document.getElementById('mbg').addEventListener('click',e=>{const b=e.target.clo
 function pubLabel(){return SSV.updatedAt?'sincronizado '+new Date(SSV.updatedAt).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}
 function applyRole(){
  const authenticated=hoursSigned();document.body.classList.toggle('ro',RO());document.body.classList.toggle('auth-locked',!authenticated);
- const adminTab=document.getElementById('adminTab');if(adminTab)adminTab.hidden=!isAdminMaster();
+ const adminTools=document.getElementById('adminTools');if(adminTools)adminTools.hidden=!isAdminMaster();
  if(RO()&&!hoursManager()&&!canManageSchedule()&&V.tab==='pessoas'){V.tab='';go('escala')}
  const saved=document.getElementById('saved');if(saved)saved.hidden=RO();
  const chip=document.getElementById('roleChip');
