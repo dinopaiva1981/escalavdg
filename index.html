@@ -1588,6 +1588,12 @@ tfoot td small{font-size:10.5px}
 
 /* Cooke — imagem estática */
 .daily-cookie-gif{animation:none!important;transform:none!important;width:min(100%,240px);height:auto;max-height:430px;object-fit:contain;filter:drop-shadow(0 12px 12px #0004)}
+
+/* Cooke — apresentação ampliada, sem moldura */
+.daily-reminder-card{grid-template-columns:280px minmax(0,1fr);gap:24px}
+.daily-cookie-art{display:flex;align-items:flex-end;justify-content:center;min-height:300px;border:0;border-radius:0;background:transparent;overflow:visible}
+.daily-cookie-gif{display:block;width:min(100%,300px);max-width:300px;height:auto;max-height:340px;object-fit:contain;animation:none!important;transform:none!important;filter:drop-shadow(0 3px 2px #0005) drop-shadow(0 14px 10px #0003)}
+@media(max-width:620px){.daily-reminder-card{grid-template-columns:1fr;gap:8px}.daily-cookie-art{min-height:230px;max-height:none}.daily-cookie-gif{width:min(100%,260px);max-width:260px;max-height:270px}.daily-reminder-copy h2{font-size:22px}.daily-reminder-copy p{font-size:13px}}
 </style>
 </head>
 <body>
