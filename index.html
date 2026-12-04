@@ -3357,29 +3357,29 @@ async function pdfHoursReport(){
  const total=rows.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0),prepared=rows.map(e=>{
   const person=hoursPersonName(e.person_id),project=e.projects&&e.projects.name||hoursProjectName(e.project_id),task=String(e.task||'—');
   const lines=[K.wrap(person,8.6,46,true),K.wrap(project,8.6,63,false),K.wrap(task,8.6,161,false)];
-  return{e,person,project,task,lines,height:Math.max(15,Math.max(...lines.map(x=>x.length))*4.8+6)};
+  return{e,person,project,task,lines,height:Math.max(16,Math.max(...lines.map(x=>x.length))*5.3+7)};
  });
  const chunks=[];let chunk=[],used=0;prepared.forEach(row=>{if(chunk.length&&used+row.height>202){chunks.push(chunk);chunk=[];used=0}chunk.push(row);used+=row.height});if(chunk.length||!chunks.length)chunks.push(chunk);
  for(let p=0;p<chunks.length;p++){
   K.page();pdfBand(K,{kicker:'VIDEOGRAFISMO  ·  HORAS E DEMANDAS',title:hoursManager()?'Relatório geral':'Meus apontamentos',sub:'Período '+HRS.month+' · '+new Date().toLocaleDateString('pt-BR'),kpis:[['Registros',rows.length,'no período'],['Tempo',hoursDurationText(total),'informado'],['Projetos',new Set(rows.map(e=>e.project_id)).size,'com lançamentos'],['Pessoas',new Set(rows.map(e=>e.person_id)).size,'na equipe']]});
   const y0=51;K.rect(10,y0,400,11,PDC.bg3,2);
   const heads=hoursManager()? [['DATA',10],['COLABORADOR',38],['PROJETO',89],['DEMANDA / ATIVIDADE',158],['HORÁRIO',326],['DURAÇÃO',410]]:[['DATA',10],['PROJETO',42],['DEMANDA / ATIVIDADE',116],['HORÁRIO',326],['DURAÇÃO',410]];
-  heads.forEach(([t,x])=>K.text(t,x,y0+7.3,{size:8,bold:1,color:PDC.mu,align:x===410?'right':'left'}));
+  heads.forEach(([t,x])=>K.text(t,x,y0+7.3,{size:8.8,bold:1,color:PDC.mu,align:x===410?'right':'left'}));
   let y=y0+14;chunks[p].forEach((row,i)=>{
    const {e,lines,height}=row;K.rect(10,y,400,height-1,i%2?PDC.bg2:PDC.w,1);
-   const base=y+5.3,lineH=4.8;
-   K.text(hoursDateLabel(e.work_date),10,base+3,{size:8.5,color:PDC.ink});
+   const base=y+5.8,lineH=5.3;
+   K.text(hoursDateLabel(e.work_date),10,base+3,{size:9.5,color:PDC.ink});
    let taskX=158,taskW=161;
    if(hoursManager()){
-    lines[0].forEach((line,j)=>K.text(line,38,base+3+j*lineH,{size:8.5,bold:1,color:PDC.ink,maxW:46}));
-    lines[1].forEach((line,j)=>K.text(line,89,base+3+j*lineH,{size:8.5,color:PDC.ink,maxW:63}));
+    lines[0].forEach((line,j)=>K.text(line,38,base+3+j*lineH,{size:9.5,bold:1,color:PDC.ink,maxW:46}));
+    lines[1].forEach((line,j)=>K.text(line,89,base+3+j*lineH,{size:9.5,color:PDC.ink,maxW:63}));
    }else{
     taskX=116;taskW=203;
-    lines[1].forEach((line,j)=>K.text(line,42,base+3+j*lineH,{size:8.5,color:PDC.ink,maxW:68}));
+    lines[1].forEach((line,j)=>K.text(line,42,base+3+j*lineH,{size:9.5,color:PDC.ink,maxW:68}));
    }
-   lines[2].forEach((line,j)=>K.text(line,taskX,base+3+j*lineH,{size:8.5,color:PDC.mu,maxW:taskW}));
-   K.text(e.start_time&&e.end_time?e.start_time.slice(0,5)+'–'+e.end_time.slice(0,5):'—',326,base+3,{size:8.5,color:PDC.ink});
-   K.text(hoursDurationText(hoursDuration(e.start_time,e.end_time)),410,base+3,{size:8.5,bold:1,color:PDC.ink,align:'right'});
+   lines[2].forEach((line,j)=>K.text(line,taskX,base+3+j*lineH,{size:9.5,color:PDC.mu,maxW:taskW}));
+   K.text(e.start_time&&e.end_time?e.start_time.slice(0,5)+'–'+e.end_time.slice(0,5):'—',326,base+3,{size:9.5,color:PDC.ink});
+   K.text(hoursDurationText(hoursDuration(e.start_time,e.end_time)),410,base+3,{size:9.5,bold:1,color:PDC.ink,align:'right'});
    y+=height;
   });
   K.text('Somente intervalos informados entram no total de tempo. Apontamentos sem horário permanecem no relatório.',10,276,{size:8,color:PDC.mu,maxW:390});
