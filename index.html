@@ -1672,6 +1672,31 @@ tfoot td small{font-size:10.5px}
 .daily-cookie-art:before{content:"";position:absolute;z-index:0;width:92%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 69%);filter:blur(5px)}
 .daily-cookie-gif{position:relative;z-index:1;width:min(100%,360px);max-width:360px;height:auto;max-height:410px;object-fit:contain;animation:none!important;transform:none!important;filter:drop-shadow(0 18px 15px #0005)}
 @media(max-width:700px){.daily-reminder-card{grid-template-columns:1fr;gap:8px;padding:18px;width:min(520px,100%)}.daily-cookie-art{min-height:255px}.daily-cookie-gif{width:min(78vw,270px);max-width:270px;max-height:270px}}
+
+
+/* Ajustes finais: modal Cooke, Admin Master e apontamentos */
+.daily-reminder-card{grid-template-columns:minmax(290px,.92fr) minmax(0,1.18fr);width:min(980px,calc(100vw - 32px));gap:clamp(20px,3vw,34px);padding:clamp(22px,3vw,34px);align-items:center}
+.daily-cookie-art{min-height:390px;min-width:0;overflow:visible}
+.daily-cookie-gif{width:min(100%,390px);max-width:390px;max-height:460px;height:auto;object-fit:contain;display:block}
+.daily-reminder-sound{margin-right:auto}
+.daily-reminder-foot{align-items:center;gap:9px}
+.admin-master-panel{gap:20px;min-width:0}
+.admin-grid{grid-template-columns:minmax(290px,.78fr) minmax(0,1.55fr);gap:18px;align-items:start}
+.admin-grid>.card{min-width:0;border-radius:16px}
+.admin-grid .hours-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 14px}
+.admin-grid .hours-form label{min-width:0}
+.admin-grid .hours-form label:has(textarea),.admin-grid .hours-form>button[type=submit]{grid-column:1/-1}
+.admin-table-wrap{max-width:100%;border-radius:0 0 16px 16px}
+#hoursWorkspace{gap:18px}
+#hoursWorkspace>.kpis{gap:12px}
+#hoursWorkspace>.kpis .kpi{border-radius:15px;min-width:0}
+#hoursWorkspace .hours-filterbar{grid-template-columns:repeat(3,minmax(150px,1fr)) auto;gap:14px;padding:17px 19px}
+#hoursWorkspace .hours-report{overflow:hidden;border-radius:16px}
+#hoursWorkspace .hours-report>.toolbar{padding:17px 20px}
+#hoursWorkspace .hours-table{min-width:760px}
+@media(max-width:900px){.admin-grid{grid-template-columns:1fr}.admin-grid .hours-form{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.daily-reminder-card{grid-template-columns:1fr;width:min(520px,calc(100vw - 20px));gap:8px;padding:18px}.daily-cookie-art{min-height:245px;max-height:none}.daily-cookie-gif{width:min(78vw,285px);max-height:285px}.daily-reminder-foot{display:grid;grid-template-columns:1fr 1fr}.daily-reminder-sound{grid-column:1/-1;margin:0}.daily-reminder-foot [data-daily-date]:last-child{grid-column:1/-1}.admin-grid .hours-form{grid-template-columns:1fr}.admin-grid .hours-form label:has(textarea),.admin-grid .hours-form>button[type=submit]{grid-column:auto}#hoursWorkspace>.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#hoursWorkspace .hours-filterbar{grid-template-columns:1fr 1fr}#hoursWorkspace .hours-filterbar #hoursFilterMeta{grid-column:1/-1;margin:0;white-space:normal}}
+@media(max-width:420px){.daily-cookie-art{min-height:210px}.daily-cookie-gif{width:min(78vw,245px);max-height:245px}.daily-reminder-foot{grid-template-columns:1fr}.daily-reminder-foot [data-daily-date]:last-child,.daily-reminder-sound{grid-column:auto}#hoursWorkspace .hours-filterbar{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -3348,22 +3373,34 @@ async function hoursLoadClosure(){
 }
 
 const COOKE_GIF='assets/cooke-mascot.webp';
-function dailyReminderMascot(){return '<img class="daily-cookie-gif" src="'+COOKE_GIF+'" alt="Cooke, o mascote de bigode">'}
+function dailyReminderMascot(){return '<img class="daily-cookie-gif" src="'+COOKE_GIF+'" alt="Cooke, o mascote de bigode" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.src=new URL(\'/escalavdg/assets/cooke-mascot.webp\',location.origin).href">'}
+function dailyReminderSoundEnabled(){try{return localStorage.getItem('dailyReminderSound')!=='off'}catch(e){return true}}
+function setDailyReminderSound(enabled){try{localStorage.setItem('dailyReminderSound',enabled?'on':'off')}catch(e){}}
+function playDailyReminderSound(){
+ if(!dailyReminderSoundEnabled())return;
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  const ctx=new C(),now=ctx.currentTime;
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  [[660,0],[880,.14]].forEach(([hz,delay])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,now+delay);g.gain.setValueAtTime(.0001,now+delay);g.gain.exponentialRampToValueAtTime(.12,now+delay+.018);g.gain.exponentialRampToValueAtTime(.0001,now+delay+.22);o.connect(g);g.connect(ctx.destination);o.start(now+delay);o.stop(now+delay+.24)});
+  setTimeout(()=>ctx.close().catch(()=>{}),700);
+ }catch(e){console.debug('Som de lembrete indisponível neste navegador:',e)}
+}
 function closeDailyReminder(){const el=document.getElementById('dailyReminder');if(el)el.hidden=true}
 function renderDailyReminder(days){
  const el=document.getElementById('dailyReminder');if(!el)return;
  if(!days.length){el.hidden=true;HRS.reminderDismissed=false;if(HRS.onboardingAfterReminder){HRS.onboardingAfterReminder=false;setTimeout(()=>openOnb(false),180)}return}
  if(HRS.reminderDismissed)return;
  const shown=days.slice(0,6),more=days.length-shown.length;
- el.innerHTML='<div class="daily-reminder-card"><div class="daily-cookie-art">'+dailyReminderMascot()+'</div><div class="daily-reminder-copy"><span class="daily-reminder-k">Lembrete do Cooke · apontamentos</span><h2 id="dailyReminderTitle">Ei! Tem dia sem apontamento.</h2><p>Você tem '+days.length+' dia(s) de trabalho aguardando registro. Vamos deixar tudo em dia? Folgas e compensações não entram nesta lista.</p><div class="daily-reminder-list">'+shown.map(d=>'<div class="daily-reminder-day"><b>'+hoursDateLabel(d)+'</b><button type="button" data-daily-date="'+d+'">Registrar dia</button></div>').join('')+(more?'<div class="daily-reminder-day"><span>+'+more+' outros dias pendentes</span></div>':'')+'</div><div class="daily-reminder-foot"><button type="button" class="btn btn-ghost" data-daily-dismiss>Agora não</button><button type="button" class="btn btn-primary" data-daily-date="'+days[0]+'">Começar pelo mais antigo</button></div></div></div>';
- el.hidden=false;
+ el.innerHTML='<div class="daily-reminder-card"><div class="daily-cookie-art">'+dailyReminderMascot()+'</div><div class="daily-reminder-copy"><span class="daily-reminder-k">Lembrete do Cooke · apontamentos</span><h2 id="dailyReminderTitle">Ei! Tem dia sem apontamento.</h2><p>Você tem '+days.length+' dia(s) de trabalho aguardando registro. Vamos deixar tudo em dia? Folgas e compensações não entram nesta lista.</p><div class="daily-reminder-list">'+shown.map(d=>'<div class="daily-reminder-day"><b>'+hoursDateLabel(d)+'</b><button type="button" data-daily-date="'+d+'">Registrar dia</button></div>').join('')+(more?'<div class="daily-reminder-day"><span>+'+more+' outros dias pendentes</span></div>':'')+'</div><div class="daily-reminder-foot"><button type="button" class="btn btn-ghost daily-reminder-sound" data-daily-sound aria-pressed="'+(dailyReminderSoundEnabled()?'true':'false')+'">'+(dailyReminderSoundEnabled()?'Som ligado':'Som desligado')+'</button><button type="button" class="btn btn-ghost" data-daily-dismiss>Agora não</button><button type="button" class="btn btn-primary" data-daily-date="'+days[0]+'">Começar pelo mais antigo</button></div></div></div>';
+ const wasHidden=el.hidden;el.hidden=false;if(wasHidden)playDailyReminderSound();
 }
 async function hoursCheckDailyReminder(){
  if(!RO()||!hoursSigned()||!HRS.profile||HRS.profile.role!=='collaborator'||!HRS.profile.person_id||HRS.reminderChecking)return;
  const person=S.people.find(x=>x.id===HRS.profile.person_id);if(!person)return;
  HRS.reminderChecking=true;
  try{
-  const today=todayISO(),from=today.slice(0,4)+'-01-01';let offset=0,dates=[];
+  const today=todayISO(),from='2026-12-01';if(today<=from){HRS.dailyPending=[];renderDailyReminder([]);return}let offset=0,dates=[];
   while(true){const q=await HRS.client.from('time_entries').select('work_date').eq('person_id',person.id).gte('work_date',from).lt('work_date',today).range(offset,offset+999);if(q.error)throw q.error;dates.push(...(q.data||[]).map(x=>x.work_date));if(!q.data||q.data.length<1000)break;offset+=1000;if(offset>=10000)break}
   const recorded=new Set(dates),pending=[];let d=pISO(from),end=pISO(today);
   while(d<end){const key=iso(d);if(!LOCK(d)&&WORK(status(person,d))&&!recorded.has(key))pending.push(key);d=addD(d,1)}
@@ -3371,7 +3408,7 @@ async function hoursCheckDailyReminder(){
  }catch(e){console.warn('Lembrete diário não pôde ser verificado:',e)}
  finally{HRS.reminderChecking=false}
 }
-document.getElementById('dailyReminder').addEventListener('click',e=>{const b=e.target.closest('[data-daily-date]');if(b){const date=b.dataset.dailyDate;HRS.reminderDismissed=false;closeDailyReminder();openHoursEntry(date);return}if(e.target.closest('[data-daily-dismiss]')){HRS.reminderDismissed=true;closeDailyReminder();if(HRS.onboardingAfterReminder){HRS.onboardingAfterReminder=false;setTimeout(()=>openOnb(false),180)}}});
+document.getElementById('dailyReminder').addEventListener('click',e=>{const sound=e.target.closest('[data-daily-sound]');if(sound){const enabled=!dailyReminderSoundEnabled();setDailyReminderSound(enabled);sound.textContent=enabled?'Som ligado':'Som desligado';sound.setAttribute('aria-pressed',String(enabled));if(enabled)playDailyReminderSound();return}const b=e.target.closest('[data-daily-date]');if(b){const date=b.dataset.dailyDate;HRS.reminderDismissed=false;closeDailyReminder();openHoursEntry(date);return}if(e.target.closest('[data-daily-dismiss]')){HRS.reminderDismissed=true;closeDailyReminder();if(HRS.onboardingAfterReminder){HRS.onboardingAfterReminder=false;setTimeout(()=>openOnb(false),180)}}});
 
 async function refreshHours(showToast){
  if(!hoursSigned()&&HRS.client){try{const ss=await HRS.client.auth.getSession();if(ss.data&&ss.data.session)await hoursLoadProfile(ss.data.session)}catch(e){}}
