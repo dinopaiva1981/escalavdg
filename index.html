@@ -3382,7 +3382,8 @@ async function createAdminAccount(e){
  catch(err){toast(err.message||'Não foi possível criar a conta.')}finally{if(btn)btn.classList.remove('busy')}
 }
 function suggestedAccessCode(value){
- return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32);
+ const base=String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32);
+ return base.length>=5?base:(base+'-01').slice(0,32);
 }
 document.addEventListener('input',e=>{
  if(e.target.id==='adminName'){const code=document.getElementById('adminCode');if(code&&!code.dataset.manual)code.value=suggestedAccessCode(e.target.value)}
