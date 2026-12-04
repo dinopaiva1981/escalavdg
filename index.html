@@ -2870,7 +2870,7 @@ function renderHoursPage(loaded){
  if(!hoursSigned()){const info=document.getElementById('hoursSessionInfo');if(info)info.textContent='';const prompt=document.getElementById('hoursAuthPrompt');if(prompt)prompt.hidden=false;hoursLoginPrompt();return}
  const prompt=document.getElementById('hoursAuthPrompt');if(prompt){prompt.hidden=true;prompt.innerHTML=''}workspace.hidden=false;
  const manager=hoursManager();const sessionInfo=document.getElementById('hoursSessionInfo');if(sessionInfo)sessionInfo.textContent=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':(HRS.profile.display_name||hoursPersonName(HRS.profile.person_id));
- const pageDescription=document.getElementById('hoursPageDescription');if(pageDescription)pageDescription.textContent=manager?'Acompanhe a produção da equipe, organize projetos e confira os apontamentos antes do fechamento mensal.':'Registre suas atividades por projeto e acompanhe seus próprios apontamentos.';
+ const pageDescription=document.getElementById('hoursPageDescription');if(pageDescription)pageDescription.textContent=manager?'Gerencie projetos, registre e ajuste apontamentos da equipe, filtre e exporte relatórios e feche ou reabra competências.':'Registre suas atividades por projeto e acompanhe seus próprios apontamentos.';
  const mo=document.getElementById('hoursMonth');if(mo&&mo.value!==HRS.month)mo.value=HRS.month;
  const pf=document.getElementById('hoursProjectFilter');if(pf){const keep=HRS.projectFilter;pf.innerHTML='<option value="">Todos os projetos</option>'+HRS.projects.filter(x=>x.active).map(x=>'<option value="'+x.id+'">'+hEsc(x.name)+'</option>').join('');pf.value=keep}
  const pw=document.getElementById('hoursPersonFilterWrap');if(pw)pw.hidden=!hoursManager();
@@ -3189,7 +3189,7 @@ document.addEventListener('click',e=>{
 
 /* ============ navegação ============ */
 function renderAll(){const pt=document.querySelector('[data-tab="pessoas"]');if(pt)pt.classList.toggle('hours-mgr-visible',hoursManager()||canManageSchedule());renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas'){renderHoursPage();renderHoursProjects()}if(V.tab==='pessoas')renderHoursProjects();if(V.tab==='ferias')renderVac();if(V.tab==='exportar')renderExport();if(V.tab==='admin'){renderAdminMaster();if(isAdminMaster()&&!HRS.adminAccounts.length)adminRefreshAccounts()}}
-function go(tab){if(tab==='admin'&&!isAdminMaster())tab='escala';if(tab==='pessoas'&&RO()&&!hoursManager()&&!canManageSchedule())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+function go(tab){if(tab==='admin'&&!isAdminMaster())tab='escala';if(tab==='horas'&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours())tab='escala';if(tab==='pessoas'&&RO()&&!hoursManager()&&!canManageSchedule())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function nav(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.day=null;V.wk=null;V.dir=n;V.enter=true;closePop();save(1);renderAll()}
 function goToday(){V.wk=null;const t=new Date(),ch=V.y!==t.getFullYear()||V.m!==t.getMonth();V.dir=(t.getFullYear()*12+t.getMonth())>=(V.y*12+V.m)?1:-1;V.y=t.getFullYear();V.m=t.getMonth();V.day=V.tab==='calendario'?t.getDate():V.day;V.enter=ch;if(V.tab!=='escala'&&V.tab!=='calendario'){V.tab='';go('escala')}else{save(1);renderAll()}
  if(V.tab==='escala')requestAnimationFrame(()=>{const th=document.querySelector('#grid thead th.today'),w=document.getElementById('tw');if(th&&w)w.scrollLeft=Math.max(0,th.offsetLeft-w.clientWidth/2)})}
@@ -3299,6 +3299,7 @@ function pubLabel(){return SSV.updatedAt?'sincronizado '+new Date(SSV.updatedAt)
 function applyRole(){
  const authenticated=hoursSigned();document.body.classList.toggle('ro',RO());document.body.classList.toggle('auth-locked',!authenticated);
  const adminTools=document.getElementById('adminTools');if(adminTools)adminTools.hidden=!isAdminMaster();
+ const hoursTab=document.querySelector('[data-tab="horas"]');if(hoursTab)hoursTab.hidden=!!(authenticated&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours());
  if(RO()&&!hoursManager()&&!canManageSchedule()&&V.tab==='pessoas'){V.tab='';go('escala')}
  const saved=document.getElementById('saved');if(saved)saved.hidden=RO();
  const chip=document.getElementById('roleChip');
