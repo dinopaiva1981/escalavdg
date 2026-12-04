@@ -1665,6 +1665,13 @@ tfoot td small{font-size:10.5px}
  }
 }
 
+
+/* Cooke — versão HD aprovada, com protagonismo */
+.daily-reminder-card{grid-template-columns:minmax(300px,.9fr) minmax(0,1.25fr);width:min(980px,100%);gap:28px;padding:30px}
+.daily-cookie-art{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:390px;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--ac) 25%,transparent),transparent 58%);overflow:visible}
+.daily-cookie-art:before{content:"";position:absolute;z-index:0;width:92%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 69%);filter:blur(5px)}
+.daily-cookie-gif{position:relative;z-index:1;width:min(100%,360px);max-width:360px;height:auto;max-height:410px;object-fit:contain;animation:none!important;transform:none!important;filter:drop-shadow(0 18px 15px #0005)}
+@media(max-width:700px){.daily-reminder-card{grid-template-columns:1fr;gap:8px;padding:18px;width:min(520px,100%)}.daily-cookie-art{min-height:255px}.daily-cookie-gif{width:min(78vw,270px);max-width:270px;max-height:270px}}
 </style>
 </head>
 <body>
