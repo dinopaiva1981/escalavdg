@@ -1028,6 +1028,93 @@ main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
 body.ro .tab.hours-mgr-visible{display:flex!important}
 
 .admin-master-panel{display:grid;gap:16px}.admin-grid{display:grid;grid-template-columns:minmax(260px,.72fr) minmax(0,1.5fr);gap:16px}.admin-grid h2{margin:0 0 8px;font-size:15px}.admin-permission-fields{display:grid;gap:9px;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--s2)}.admin-check{display:flex!important;align-items:center;gap:9px;font-weight:700!important;color:var(--tx)!important}.admin-check input{width:16px;height:16px;accent-color:var(--a)}.admin-table-wrap{overflow:auto}.admin-account-meta{display:block;margin-top:3px;color:var(--mu);font-size:11px}.admin-credentials{margin-top:14px;padding:14px;border:1px solid var(--ln);border-radius:12px;background:var(--s2)}.admin-credential-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.admin-credential-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ln)}.admin-credential-line span{color:var(--mu);min-width:120px}.admin-credential-line code{font-size:13px;overflow-wrap:anywhere}.admin-credential-line button{margin-left:auto}.auth-locked main,.auth-locked header,.auth-locked #dock{visibility:hidden!important}.auth-locked .login{z-index:10000}@media(max-width:900px){.admin-grid{grid-template-columns:1fr}}
+
+/* ============ login experience refresh ============ */
+.login{
+  position:fixed;inset:0;z-index:95;display:grid;place-items:center;overflow:auto;
+  padding:clamp(18px,4vw,56px);
+  background:
+    radial-gradient(ellipse at 16% 18%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 38%),
+    radial-gradient(ellipse at 86% 82%,color-mix(in srgb,var(--vio) 16%,transparent),transparent 42%),
+    linear-gradient(135deg,color-mix(in srgb,var(--bg) 94%,#10151e),var(--bg) 55%,color-mix(in srgb,var(--bg) 88%,#273044));
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  animation:loginFade .65s ease both;
+}
+.login:before,.login:after{content:"";position:absolute;pointer-events:none;inset:0;opacity:.26}
+.login:before{background-image:linear-gradient(color-mix(in srgb,var(--mu) 10%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--mu) 10%,transparent) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at center,#000 5%,transparent 78%)}
+.login:after{inset:auto auto 8% 8%;width:260px;height:260px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ac) 18%,transparent);box-shadow:0 0 0 34px color-mix(in srgb,var(--ac) 3%,transparent),0 0 0 70px color-mix(in srgb,var(--ac) 2%,transparent)}
+.login[hidden]{display:none}
+.login-shell{position:relative;z-index:1;width:min(1120px,100%);min-height:min(690px,calc(100dvh - 64px));display:grid;grid-template-columns:minmax(0,1.08fr) minmax(390px,.82fr);align-items:center;gap:clamp(30px,6vw,88px);margin:auto}
+.login-story{position:relative;min-width:0;padding:clamp(8px,2vw,24px) 0;color:var(--tx);animation:loginRise .8s .08s var(--ease) both}
+.login-overline{display:inline-flex;align-items:center;gap:9px;margin-bottom:22px;color:var(--ac-ink);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.login-overline:before{content:"";width:24px;height:1px;background:var(--ac)}
+.login-story h1{max-width:620px;margin:0;font:800 clamp(38px,5vw,66px)/.98 var(--disp);letter-spacing:-.065em}
+.login-story h1 span{color:var(--ac-ink)}
+.login-story>p{max-width:440px;margin:22px 0 0;color:var(--mu);font-size:15px;line-height:1.8}
+.login-points{display:flex;flex-wrap:wrap;gap:9px;margin-top:30px}
+.login-points span{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--ln);border-radius:999px;background:color-mix(in srgb,var(--s1) 58%,transparent);color:var(--mu);font-size:11px;font-weight:650;backdrop-filter:blur(12px)}
+.login-points .i{width:14px;height:14px;color:var(--ac-ink)}
+.login-orbit{position:relative;width:min(390px,78%);aspect-ratio:1;margin:28px 0 0 5px;display:grid;place-items:center}
+.login-orbit:before,.login-orbit:after{content:"";position:absolute;border:1px solid color-mix(in srgb,var(--ac-ink) 24%,var(--ln));border-radius:50%;inset:9%;animation:orbitBreath 5s ease-in-out infinite}
+.login-orbit:after{inset:22%;border-style:dashed;border-color:color-mix(in srgb,var(--vio) 38%,var(--ln));animation:orbitBreath 7s ease-in-out infinite reverse}
+.orbit-core{position:relative;z-index:2;width:112px;height:112px;border-radius:32px;display:grid;place-items:center;background:linear-gradient(145deg,var(--ac),#a8e72e);color:#10150a;box-shadow:0 22px 70px -22px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 1px 0 #fff9;transform:rotate(-8deg)}
+.orbit-core b{font:800 27px var(--disp);letter-spacing:-.08em;transform:rotate(8deg)}
+.orbit-node{position:absolute;z-index:3;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--s1);border:1px solid var(--ln2);color:var(--ac-ink);box-shadow:0 12px 30px #0002;animation:nodeFloat 4.5s ease-in-out infinite}
+.orbit-node .i{width:19px;height:19px}
+.orbit-node.n1{top:2%;left:43%;animation-delay:-.5s}.orbit-node.n2{right:4%;top:42%;color:var(--vio-tx);animation-delay:-1.6s}.orbit-node.n3{bottom:3%;left:42%;animation-delay:-2.7s}.orbit-node.n4{left:3%;top:42%;color:var(--HO-tx);animation-delay:-3.4s}
+.login-card-wrap{width:100%;max-width:470px;justify-self:end;animation:loginRise .8s .16s var(--ease) both}
+.lg-card{position:relative;width:100%;padding:clamp(24px,3vw,36px);overflow:hidden;border:1px solid color-mix(in srgb,var(--ln2) 82%,var(--ac-ink));border-radius:28px;background:color-mix(in srgb,var(--s1) 94%,transparent);box-shadow:0 35px 100px -35px #0008,0 0 0 1px #ffffff08,inset 0 1px 0 #ffffff12;backdrop-filter:blur(24px);animation:none}
+.lg-card:before{content:"";position:absolute;top:0;left:30px;right:30px;height:2px;background:linear-gradient(90deg,transparent,var(--ac),color-mix(in srgb,var(--vio) 75%,var(--ac)),transparent);opacity:.8}
+.lg-brand{display:flex;align-items:center;gap:13px;margin:0 0 28px}
+.lg-brand .logo{width:46px;height:46px;border-radius:15px;font-size:14px}
+.lg-brand b{font-size:19px;letter-spacing:-.04em}
+.lg-brand small{display:block;margin-top:4px;font-size:12px;line-height:1.5}
+.lg-intro{margin:0 0 22px}
+.lg-intro h2{margin:0;font:750 26px/1.1 var(--disp);letter-spacing:-.045em}
+.lg-intro p{margin:8px 0 0;color:var(--mu);font-size:12.5px;line-height:1.6}
+.lg-form{display:grid;gap:15px;margin:0}
+.lg-form label{display:grid;gap:7px;color:var(--mu);font-size:11.5px;font-weight:750;letter-spacing:.015em}
+.lg-form .input{width:100%;height:48px;padding:0 14px;border-radius:13px;background:var(--s2);border-color:var(--ln2);font-size:14px}
+.lg-form .input:focus{border-color:var(--ac-ink);box-shadow:0 0 0 4px var(--ac-soft)}
+.lg-form .btn{height:48px;border-radius:13px;font-size:13px}
+.lg-form .btn-primary{width:100%;margin-top:3px;box-shadow:0 12px 28px -12px color-mix(in srgb,var(--ac) 65%,transparent)}
+.lg-form .btn-ghost{width:100%;height:42px}
+.lg-form .lg-err{margin:0;min-height:0;font-size:12px}
+.lg-form .lg-err:empty{display:none}
+.lg-form .auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.lg-form .auth-fields .wide{grid-column:1/-1}
+.lg-form .auth-divider{display:flex;align-items:center;gap:12px;margin:1px 0;color:var(--fa);font-size:10px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.lg-form .auth-divider:before,.lg-form .auth-divider:after{content:"";height:1px;flex:1;background:var(--ln)}
+.lg-footnote{display:flex;align-items:center;justify-content:center;gap:7px;margin:20px 0 0;color:var(--fa);font-size:10.5px;text-align:center}
+.lg-footnote .i{width:13px;height:13px;color:var(--ok-tx)}
+.login .lg-card .hint{margin:0 0 3px;color:var(--mu);font-size:12px;line-height:1.6}
+@keyframes loginFade{from{opacity:0}to{opacity:1}}
+@keyframes loginRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nodeFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(5deg)}}
+@keyframes orbitBreath{0%,100%{transform:scale(.98);opacity:.6}50%{transform:scale(1.025);opacity:1}}
+@media(max-width:850px){
+ .login{padding:20px}.login-shell{width:min(520px,100%);min-height:0;grid-template-columns:1fr;gap:18px}
+ .login-story{text-align:center;padding:8px 0 0}.login-overline{margin-bottom:12px}.login-story h1{font-size:clamp(32px,7vw,46px);margin:auto}.login-story>p{margin:12px auto 0;font-size:13px}
+ .login-orbit{width:170px;margin:16px auto 0}.login-orbit:after{inset:25%}.orbit-core{width:64px;height:64px;border-radius:20px}.orbit-core b{font-size:18px}
+ .orbit-node{width:34px;height:34px;border-radius:12px}.orbit-node .i{width:15px;height:15px}
+ .login-points{display:none}.login-card-wrap{max-width:470px;justify-self:center}
+ .lg-card{padding:24px}
+}
+@media(max-width:520px){
+ .login{padding:14px;align-items:start}.login-shell{gap:10px;padding:12px 0}
+ .login-story{padding:0}.login-story h1{font-size:32px}.login-story>p{font-size:12px;line-height:1.5}
+ .login-orbit{width:112px;margin:8px auto 0}.orbit-core{width:48px;height:48px;border-radius:15px}.orbit-core b{font-size:14px}
+ .orbit-node{width:27px;height:27px;border-radius:9px}.orbit-node .i{width:13px;height:13px}
+ .lg-card{padding:22px 18px;border-radius:22px}.lg-brand{margin-bottom:20px}.lg-brand .logo{width:40px;height:40px}
+ .lg-intro h2{font-size:23px}.lg-form .auth-fields{grid-template-columns:1fr}.lg-form .auth-fields .wide{grid-column:auto}
+}
+@media(max-height:720px) and (min-width:851px){
+ .login{padding:18px}.login-shell{min-height:0;gap:42px}.login-orbit{width:270px;margin-top:18px}.login-story h1{font-size:clamp(34px,4vw,52px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .login,.login-story,.login-card-wrap,.lg-card,.login-orbit:before,.login-orbit:after,.orbit-node{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -2467,8 +2554,13 @@ async function bootstrapAdmin(e){
 }
 function showPasswordChange(){
  const el=document.getElementById('login');el.hidden=false;document.body.classList.add('auth-locked');
- el.innerHTML='<div class="lg-card"><div class="lg-brand"><div class="logo">5×2</div><div><b>Defina sua senha pessoal</b><small>Troque a senha temporária antes de continuar.</small></div></div>'+
- '<form id="passwordChangeForm" class="lg-opt lg-g"><label>Nova senha<input class="input" type="password" id="newPassword" minlength="12" autocomplete="new-password" required></label><label>Confirme a nova senha<input class="input" type="password" id="newPasswordConfirm" minlength="12" autocomplete="new-password" required></label><span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Salvar nova senha</button></form></div>';
+ const card='<div class="lg-card"><div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Proteção da sua conta</small></div></div>'+
+ '<div class="lg-intro"><h2>Crie sua senha pessoal</h2><p>Troque a senha temporária para continuar com segurança.</p></div>'+
+ '<form id="passwordChangeForm" class="lg-form"><label>Nova senha<input class="input" type="password" id="newPassword" minlength="12" autocomplete="new-password" required placeholder="Mínimo de 12 caracteres"></label>'+
+ '<label>Confirme a nova senha<input class="input" type="password" id="newPasswordConfirm" minlength="12" autocomplete="new-password" required placeholder="Repita sua nova senha"></label>'+
+ '<span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Salvar nova senha '+IC('arrow',15)+'</button></form>'+
+ '<div class="lg-footnote">'+IC('lock')+' Sua senha é pessoal e intransferível</div></div>';
+ el.innerHTML=loginShell(card,'SEGURANÇA DA CONTA','Acesso protegido, <span>sempre.</span>','Só falta definir sua senha pessoal para entrar na plataforma.');
 }
 async function changeOwnPassword(e){
  e.preventDefault();const pass=String(document.getElementById('newPassword')?.value||''),confirm=String(document.getElementById('newPasswordConfirm')?.value||'');
@@ -3036,15 +3128,38 @@ function applyRole(){
  closePop();renderTips();renderAll();moveInd();if(RO()&&authenticated)setTimeout(showPendingShiftNotice,80);
 }
 async function logout(){await hoursSignOut()}
+function loginShell(card,eyebrow='ACESSO À PLATAFORMA',headline='Sua rotina criativa, em sintonia.',description='Uma visão clara da escala e do trabalho do time, em um só lugar.'){
+ return '<div class="login-shell">'+
+  '<section class="login-story" aria-label="Apresentação da plataforma"><div class="login-overline">'+eyebrow+'</div>'+
+  '<h1>'+headline+'</h1><p>'+description+'</p>'+
+  '<div class="login-points"><span>'+IC('grid')+' Escala organizada</span><span>'+IC('cal')+' Horas e demandas</span><span>'+IC('users')+' Time conectado</span></div>'+
+  '<div class="login-orbit" aria-hidden="true"><div class="orbit-core"><b>5×2</b></div>'+
+  '<span class="orbit-node n1">'+IC('grid')+'</span><span class="orbit-node n2">'+IC('cal')+'</span><span class="orbit-node n3">'+IC('users')+'</span><span class="orbit-node n4">'+IC('lock')+'</span></div></section>'+
+  '<div class="login-card-wrap">'+card+'</div></div>';
+}
 function openAuth(mode){
  const el=document.getElementById('login');if(!el)return;el.hidden=false;document.body.classList.add('auth-locked');
+ const brand='<div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Um espaço de trabalho para o time criativo</small></div></div>';
  if(mode==='bootstrap'){
-  el.innerHTML='<div class="lg-card"><div class="lg-brand"><div class="logo">5×2</div><div><b>Configuração inicial</b><small>Ativação da conta Admin Master</small></div></div>'+
-  '<form id="masterBootstrapForm" class="lg-opt lg-g"><p class="hint">Use o código inicial de uso único. Crie seu código individual e uma senha forte.</p><label>Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required></label><label>Seu nome<input class="input" type="text" id="bootstrapName" maxlength="100" required></label><label>Seu código de acesso<input class="input" type="text" id="bootstrapCode" minlength="5" maxlength="32" required placeholder="Seu código individual"></label><label>Sua senha<input class="input" type="password" id="bootstrapPassword" minlength="12" autocomplete="new-password" required></label><label>Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="12" autocomplete="new-password" required></label><span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Ativar Admin Master</button><button class="btn btn-ghost" type="button" data-bootstrap-back>Voltar</button></form></div>';
+  const card='<div class="lg-card">'+brand+'<div class="lg-intro"><h2>Ative o acesso principal</h2><p>Configure sua conta Admin Master para administrar a plataforma e os gestores.</p></div>'+
+  '<form id="masterBootstrapForm" class="lg-form"><p class="hint">O código inicial é de uso único. Crie um código individual e uma senha forte.</p>'+
+  '<div class="auth-fields"><label class="wide">Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required placeholder="Cole seu código de uso único"></label>'+
+  '<label class="wide">Seu nome<input class="input" type="text" id="bootstrapName" maxlength="100" required placeholder="Nome completo"></label>'+
+  '<label>Seu código de acesso<input class="input" type="text" id="bootstrapCode" minlength="5" maxlength="32" required placeholder="Código individual"></label>'+
+  '<label>Sua senha<input class="input" type="password" id="bootstrapPassword" minlength="12" autocomplete="new-password" required placeholder="Mínimo de 12 caracteres"></label>'+
+  '<label class="wide">Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="12" autocomplete="new-password" required placeholder="Repita sua senha"></label></div>'+
+  '<span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Ativar Admin Master '+IC('arrow',15)+'</button><button class="btn btn-ghost" type="button" data-bootstrap-back>Voltar ao login</button></form>'+
+  '<div class="lg-footnote">'+IC('lock')+' Configuração protegida · acesso de administrador</div></div>';
+  el.innerHTML=loginShell(card,'CONFIGURAÇÃO SEGURA','O controle começa <span>aqui.</span>','Configure o acesso principal da plataforma. Esta etapa acontece apenas uma vez.');
   return;
  }
- el.innerHTML='<div class="lg-card"><div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Entre com seu código individual e sua senha</small></div></div>'+
- '<form id="mainAuthForm" class="lg-opt lg-g"><label>Código de acesso<input class="input" type="text" id="hoursLoginCode" autocomplete="username" autocapitalize="characters" required placeholder="Seu código individual"></label><label>Senha<input class="input" type="password" id="hoursLoginPassword" autocomplete="current-password" required></label><span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Entrar</button><button class="btn btn-ghost" type="button" data-bootstrap-open>Primeiro acesso · configurar Admin Master</button></form></div>';
+ const card='<div class="lg-card">'+brand+'<div class="lg-intro"><h2>Bom ter você por aqui.</h2><p>Entre para acompanhar sua escala, registrar horas e manter o trabalho em movimento.</p></div>'+
+ '<form id="mainAuthForm" class="lg-form"><label>Código de acesso<input class="input" type="text" id="hoursLoginCode" autocomplete="username" autocapitalize="characters" required placeholder="Digite seu código individual"></label>'+
+ '<label>Senha<input class="input" type="password" id="hoursLoginPassword" autocomplete="current-password" required placeholder="Digite sua senha"></label>'+
+ '<span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Entrar na plataforma '+IC('arrow',15)+'</button>'+
+ '<div class="auth-divider">primeiro acesso</div><button class="btn btn-ghost" type="button" data-bootstrap-open>Configurar Admin Master</button></form>'+
+ '<div class="lg-footnote">'+IC('lock')+' Ambiente de acesso restrito à equipe</div></div>';
+ el.innerHTML=loginShell(card);
 }
 document.getElementById('login').addEventListener('submit',e=>{
  if(e.target.id==='mainAuthForm'){e.preventDefault();hoursAuthenticate()}
