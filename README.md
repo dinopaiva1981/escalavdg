@@ -4,9 +4,9 @@ Plataforma da escala de plantões, folgas e férias do departamento de Videograf
 
 **Acesso:** abra o link do GitHub Pages deste repositório.
 
-- **Colaborador:** clique em *Colaborador* para ver a escala, o calendário e as férias e baixar os PDFs.
+- **Colaborador:** entra com seu código individual e senha para consultar a própria escala e registrar seus apontamentos.
 - **Equipe:** entre com seu código individual e senha. O acesso liberado depende do seu perfil.
-- **Gestor da escala:** administra e publica a escala quando recebe essa permissão.
+- **Gestor da escala:** administra a escala; as alterações são sincronizadas automaticamente.
 - **Gestor de horas e demandas:** administra projetos, apontamentos, fechamentos e relatórios quando recebe essa permissão.
 - **Admin Master:** acesso único de controle integral; cria e administra todas as contas e permissões. Depois da ativação inicial, também entra com seu código individual e senha, como os demais usuários.
 
@@ -35,7 +35,7 @@ As contas não possuem cadastro público. O Admin Master cria os acessos e entre
 ### Primeiro acesso do Admin Master
 
 1. Abra a plataforma publicada somente depois que a branch integrada for aprovada e publicada.
-2. Na tela de entrada, selecione **Primeiro acesso · configurar Admin Master**.
+2. Na tela de entrada, selecione **Configurar Admin Master**.
 3. Informe o código de configuração de uso único fornecido separadamente.
 4. Defina seu nome, código individual e senha pessoal com pelo menos 12 caracteres.
 5. Após a ativação, entre usando seu código individual e sua senha.
