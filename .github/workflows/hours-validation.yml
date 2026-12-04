@@ -11,6 +11,7 @@ on:
     branches:
       - feat/gestao-horas-demandas
       - feat/admin-setup-wizard
+      - feat/access-hours-ux
 
 permissions:
   contents: read
