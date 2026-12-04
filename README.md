@@ -4,23 +4,25 @@ Plataforma da escala de plantões, folgas e férias do departamento de Videograf
 
 **Acesso:** abra o link do GitHub Pages deste repositório.
 
-- **Colaborador:** clique em *Colaborador* para ver a escala, o calendário e as férias e baixar os PDFs.
+- **Colaborador:** entra com seu código individual e senha para consultar a própria escala e registrar seus apontamentos.
 - **Equipe:** entre com seu código individual e senha. O acesso liberado depende do seu perfil.
-- **Gestor da escala:** administra e publica a escala quando recebe essa permissão.
+- **Gestor da escala:** administra a escala; as alterações são sincronizadas automaticamente.
 - **Gestor de horas e demandas:** administra projetos, apontamentos, fechamentos e relatórios quando recebe essa permissão.
-- **Admin Master:** cria e administra todas as contas e permissões.
+- **Admin Master:** acesso único de controle integral; cria e administra todas as contas e permissões. Depois da ativação inicial, também entra com seu código individual e senha, como os demais usuários.
 
-## Publicação da escala
+## Sincronização e publicação
 
-1. Entre como **Gestor da escala**.
-2. Na primeira vez em cada computador, vá em **Exportar → Configurar GitHub** e informe o repositório e o token.
-3. Edite o que precisar. Cada alteração fica salva como **rascunho** automaticamente: no navegador e, com o GitHub configurado, também na branch `rascunho` deste repositório (criptografado com a senha do gestor).
-4. O rascunho se acumula até a próxima publicação. Se duas edições mexerem no mesmo campo, vale a mais recente.
-5. Clique em **Exportar → Publicar agora**. O `index.html` é atualizado no GitHub Pages.
+A escala, as pessoas, as jornadas, as férias e os ajustes são armazenados no Supabase (tabela scale_state) e sincronizados em tempo real entre as sessões autenticadas. Gestores de escala salvam as alterações automaticamente; os demais usuários recebem as atualizações sem precisar recarregar ou publicar manualmente.
+
+Os projetos, apontamentos e fechamentos de horas também usam Supabase e Realtime.
+
+**Não é necessário clicar em “Publicar agora” para atualizar os dados da escala.** O antigo fluxo de publicação manual pelo navegador/GitHub era legado da arquitetura estática e não faz parte do fluxo operacional atual.
+
+A publicação do **código da aplicação** é diferente: quando uma versão de código é aprovada e incorporada à branch main, o GitHub Actions publica automaticamente o GitHub Pages. Essa publicação não é iniciada pela tela Exportar.
 
 ## Ativar a gestão de horas e demandas
 
-A gestão de horas usa Supabase para autenticação individual, armazenamento compartilhado e sincronização em tempo real. A implementação está na branch `feat/gestao-horas-demandas`; a versão publicada em `main` permanece intacta até a aprovação e publicação do PR.
+A gestão de horas usa Supabase para autenticação individual, armazenamento compartilhado e sincronização em tempo real. A integração está incorporada ao código da aplicação e usa as mesmas sessões e perfis de acesso da escala.
 
 O projeto **Escala Videografismo** está na organização **Greencave Creative Hub**, região **São Paulo (sa-east-1)**. O schema está aplicado e versionado em [`supabase/schema.sql`](supabase/schema.sql). A aplicação usa a Project URL e somente a chave publicável. A chave `service_role` fica exclusivamente no ambiente seguro das Edge Functions.
 
@@ -33,7 +35,7 @@ As contas não possuem cadastro público. O Admin Master cria os acessos e entre
 ### Primeiro acesso do Admin Master
 
 1. Abra a plataforma publicada somente depois que a branch integrada for aprovada e publicada.
-2. Na tela de entrada, selecione **Primeiro acesso · configurar Admin Master**.
+2. Na tela de entrada, selecione **Configurar Admin Master**.
 3. Informe o código de configuração de uso único fornecido separadamente.
 4. Defina seu nome, código individual e senha pessoal com pelo menos 12 caracteres.
 5. Após a ativação, entre usando seu código individual e sua senha.
@@ -44,7 +46,7 @@ O Admin Master tem controle integral e não pode ser bloqueado ou ter suas permi
 
 ### Administração de contas e permissões
 
-Na área **Admin**, o Admin Master pode criar contas, vincular colaboradores às pessoas cadastradas, conceder permissões e administrar os acessos.
+Na área **Administração**, acessível pelo botão separado no canto superior direito, o Admin Master pode criar contas, vincular colaboradores às pessoas cadastradas, conceder permissões e administrar os acessos.
 
 - **Gestor de escala:** pode administrar a escala.
 - **Gestor de horas e demandas:** pode administrar projetos, vínculos, relatórios e fechamentos.
@@ -52,14 +54,6 @@ Na área **Admin**, o Admin Master pode criar contas, vincular colaboradores às
 - **Colaborador:** consulta a própria escala e registra os próprios apontamentos.
 
 Ao criar uma conta, o sistema gera um código de acesso e uma senha temporária. A senha deve ser trocada no primeiro acesso. O Admin Master também pode alterar permissões, bloquear ou reativar contas e redefinir senhas.
-
-### Publicação da integração
-
-A Project URL e a chave publicável já estão configuradas como padrão no código desta branch. Depois da aprovação do PR e do merge para `main`, o GitHub Pages publicará a versão integrada.
-
-A chave publicável é apropriada para uso no navegador porque todas as tabelas expostas têm RLS e as regras de acesso são aplicadas no banco. **Nunca use a chave `service_role` no HTML.**
-
-As tabelas `time_entries`, `projects`, `period_closure_status` e `scale_state` estão na publicação `supabase_realtime`. Alterações de dados são sincronizadas sem nova publicação do GitHub. Publicar continua necessário apenas quando o código da plataforma muda.
 
 ## Regras do apontamento
 

@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - feat/gestao-horas-demandas
+      - feat/admin-setup-wizard
 
 permissions:
   contents: read
