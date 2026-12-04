@@ -1191,6 +1191,13 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
  .setup-card .auth-fields .wide{grid-column:auto}
 }
 
+
+/* Admin access entry follows the existing navigation system */
+.admin-tools{white-space:nowrap;gap:7px}
+.admin-tools .i{width:15px;height:15px}
+@media(max-width:760px){.admin-tools span{display:none}.admin-tools{padding-inline:10px;min-width:36px}}
+@media(max-width:560px){.bar-right{gap:5px}.admin-tools{min-width:34px}}
+
 </style>
 </head>
 <body>
@@ -1371,7 +1378,7 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
   </div>
   <div class="sect-t gonly">Sincronização</div>
   <div class="xgrid gonly">
-    <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-refresh"></use></svg></div><div style="flex:1;min-width:0"><h3>Dados atualizados em tempo real</h3><p>A escala, as pessoas, as férias e os ajustes são sincronizados automaticamente pelo banco compartilhado. Os apontamentos e projetos também são atualizados em tempo real. Não é necessário publicar manualmente as alterações de conteúdo.</p><p class="hint">A publicação pelo GitHub Pages é reservada às atualizações do código da plataforma e acontece automaticamente após a integração de uma versão aprovada.</p><div id="syncStatus" class="hint"></div></div></div>
+    <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-save"></use></svg></div><div style="flex:1;min-width:0"><h3>Dados atualizados em tempo real</h3><p>A escala, as pessoas, as férias e os ajustes são sincronizados automaticamente pelo banco compartilhado. Os apontamentos e projetos também são atualizados em tempo real. Não é necessário publicar manualmente as alterações de conteúdo.</p><p class="hint">A publicação pelo GitHub Pages é reservada às atualizações do código da plataforma e acontece automaticamente após a integração de uma versão aprovada.</p><div id="syncStatus" class="hint"></div></div></div>
   </div>
   <div class="sect-t gonly">Dados</div>
   <div class="xgrid gonly">
@@ -3027,14 +3034,14 @@ function renderAdminMaster(){
   const person=hoursPersonName(a.person_id);
   return '<tr><td><b>'+hEsc(a.display_name)+'</b><small class="admin-account-meta">'+hEsc(role)+' · '+hEsc(person==='Pessoa removida'?'Sem vínculo':person)+'</small></td><td>'+hEsc(perms)+'</td><td><span class="hours-state '+(a.is_active?'open':'closed')+'">'+(a.is_active?'Ativo':'Bloqueado')+'</span></td><td><div class="hours-actions">'+(a.role==='admin_master'?'<span class="hint">Conta protegida</span>':'<button type="button" data-admin-edit="'+hEsc(a.auth_user_id)+'">Permissões</button><button type="button" data-admin-reset="'+hEsc(a.auth_user_id)+'">Redefinir senha</button><button type="button" data-admin-active="'+hEsc(a.auth_user_id)+'" data-active="'+(a.is_active?'1':'0')+'">'+(a.is_active?'Bloquear':'Reativar')+'</button>')+'</div></td></tr>';
  }).join('');
- el.innerHTML='<div class="vhead"><div><h1>Admin Master</h1><p>Administração central de acessos e permissões da plataforma.</p></div><span class="badge">Controle integral</span></div>'+
+ el.innerHTML='<div class="vhead"><div><h1>Administração de acessos</h1><p>Crie contas, atribua permissões e acompanhe o acesso de cada pessoa.</p></div><span class="badge">Admin Master · Controle integral</span></div>'+
  '<div class="admin-grid"><div class="card vcard"><h2>Criar acesso</h2><p class="hint">O sistema gera uma senha temporária, que o usuário deverá trocar no primeiro acesso.</p>'+
  '<form id="adminAccountForm" class="hours-form"><label>Nome<input class="input" id="adminName" maxlength="100" required placeholder="Nome da pessoa"></label>'+
  '<label>Vínculo em Pessoas<select class="input" id="adminPerson"><option value="">Sem vínculo com uma pessoa</option>'+S.people.filter(p=>p.active!==false).map(p=>'<option value="'+hEsc(p.id)+'">'+hEsc(p.name)+'</option>').join('')+'</select></label>'+
- '<label>Perfil<select class="input" id="adminRole"><option value="collaborator">Colaborador</option><option value="manager">Gestor</option></select></label>'+
- '<div id="adminPermissionFields" class="admin-permission-fields" hidden><label class="admin-check"><input type="checkbox" id="adminCanSchedule"> Gestão de Escala</label><label class="admin-check"><input type="checkbox" id="adminCanHours"> Gestão de Horas e Demandas</label><p class="hint">As permissões são independentes. Um gestor pode receber uma ou ambas.</p></div>'+
+ '<label>Tipo de acesso<select class="input" id="adminRole"><option value="collaborator">Colaborador · acesso individual</option><option value="manager">Gestor · permissões selecionáveis</option></select><small class="hint">Colaborador precisa estar vinculado a uma pessoa cadastrada. Gestor recebe uma ou as duas permissões abaixo.</small></label>'+
+ '<div id="adminPermissionFields" class="admin-permission-fields" hidden><label class="admin-check"><input type="checkbox" id="adminCanSchedule"> Gestão de Escala</label><label class="admin-check"><input type="checkbox" id="adminCanHours"> Gestão de Horas e Demandas</label><p class="hint">Marque Gestão de Escala, Gestão de Horas e Demandas, ou ambas. O gestor verá somente as áreas autorizadas.</p></div>'+
  '<label>Código de acesso (opcional)<input class="input" id="adminCode" minlength="5" maxlength="32" placeholder="Gerar automaticamente"></label><button class="btn btn-primary" type="submit">Criar conta</button></form></div>'+
- '<div class="card vcard"><div class="toolbar"><h2>Contas e permissões</h2><button class="btn btn-ghost btn-sm" type="button" data-admin-refresh>Atualizar</button></div>'+
+ '<div class="card vcard"><div class="toolbar"><h2>Usuários e permissões</h2><button class="btn btn-ghost btn-sm" type="button" data-admin-refresh>Atualizar</button></div>'+
  '<div class="admin-table-wrap"><table class="hours-table"><thead><tr><th>Usuário</th><th>Permissões</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+rows+'</tbody></table></div><div id="adminCredentials" class="admin-credentials" hidden></div></div></div>';
 }
 async function createAdminAccount(e){
