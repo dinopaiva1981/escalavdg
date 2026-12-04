@@ -2999,7 +2999,159 @@ async function pdfExport(kind){if(kind==='y')return toast('O PDF anual não est�
  toast(kind==='y'?`PDF de ${y} gerado · 14 páginas`:'PDF gerado')}
 function printFallback(kind){if(kind==='y')return toast('O PDF anual não está disponível.');const ms=[V.m].filter(m=>!LOCK(D(V.y,m,1))),w=window.open('','_blank');if(!w)return toast('O gerador de PDF precisa de internet. Permita pop-ups para usar a impressão.');
  const AB={T:'t',F:'f',P:'p',FE:'e',FC:'c'};let pages='';ms.forEach(m=>{const M=monthModel(V.y,m);pages+=`<section><h1>${MONTHS[m]} ${V.y}</h1><table><thead><tr><th>Colaborador</th>${M.days.map(d=>`<th>${WD[d.getDay()]}<br>${pad(d.getDate())}</th>`).join('')}<th>Trab</th><th>Plt</th></tr></thead><tbody>${M.rows.map(r=>`<tr><td>${esc(r.p.name)}</td>${r.st.map(s=>`<td class="${AB[s]}">${STCODE[s]}</td>`).join('')}<td>${r.t}</td><td>${r.pl}</td></tr>`).join('')}</tbody></table></section>`});
- w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Escala ${V.y}</title><style>@page{size:A3 landscape;margin:10mm}body{font:9px Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}section{page-break-after:always}h1{font-size:20px}table{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed}th{font-size:7px;color:#666}td{text-align:center;padding:4px 0;border-radius:3px;font-weight:bold}td:first-child,th:first-child{width:110px;text-align:left}.t{background:#dcf5e5;color:#15803d}.f{background:#efede7;color:#8a8a93}.p{background:#ffe2bf;color:#c2410c}.e{background:#7c3aed;color:#fff}.c{background:#fce7f3;color:#be185d}</style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Escala ${V.y}</title><style>@page{size:A3 landscape;margin:10mm}body{font:9px Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}section{page-break-after:always}h1{font-size:20px}table{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed}th{font-size:7px;color:#666}td{text-align:center;padding:4px 0;border-radius:3px;font-weight:bold}td:first-child,th:first-child{width:110px;text-align:left}.t{background:#dcf5e5;color:#15803d}.f{background:#efede7;color:#8a8a93}.p{background:#ffe2bf;color:#c2410c}.e{background:#7c3aed;color:#fff}.c{background:#fce7f3;color:#be185d}
+/* Gestão de horas · correção de camadas, filtros e hierarquia */
+#hoursWorkspace>.hours-filterbar{
+ position:relative;
+ z-index:60;
+ overflow:visible!important;
+ display:grid;
+ grid-template-columns:minmax(210px,.82fr) minmax(250px,1.18fr) minmax(250px,1.18fr) max-content;
+ align-items:end;
+ gap:14px;
+ padding:18px 20px;
+ border-color:var(--ln2);
+}
+#hoursWorkspace>.hours-filterbar>.hours-month-field,
+#hoursWorkspace>.hours-filterbar>label{
+ min-width:0;
+ width:100%;
+ display:grid;
+ align-content:end;
+ gap:8px;
+ font-size:11px;
+ font-weight:800;
+ letter-spacing:.075em;
+ line-height:1.2;
+}
+#hoursWorkspace .hours-month-picker{
+ position:relative;
+ z-index:61;
+ width:100%;
+ min-width:0;
+}
+#hoursWorkspace .hours-month-trigger,
+#hoursWorkspace .hours-filterbar .input{
+ width:100%;
+ min-width:0;
+ min-height:48px;
+ box-sizing:border-box;
+}
+#hoursWorkspace .hours-month-popover{
+ position:absolute;
+ z-index:9999;
+ top:calc(100% + 9px);
+ left:0;
+ width:min(320px,calc(100vw - 36px));
+ max-width:calc(100vw - 36px);
+ max-height:min(440px,calc(100dvh - 130px));
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ background:var(--s1);
+ box-shadow:0 24px 72px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.035);
+}
+#hoursWorkspace .hours-month-popover[hidden]{display:none!important}
+#hoursWorkspace .hours-month-pophead,
+#hoursWorkspace .hours-month-grid,
+#hoursWorkspace .hours-month-foot{position:relative;z-index:1}
+#hoursWorkspace .hours-filterbar #hoursFilterMeta{
+ align-self:center;
+ justify-self:end;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ width:max-content;
+ min-width:0;
+ max-width:100%;
+ min-height:38px;
+ margin:0;
+ padding:8px 13px;
+ box-sizing:border-box;
+ border:1px solid var(--ln2);
+ border-radius:999px;
+ background:var(--s2);
+ color:var(--mu);
+ font-size:12px;
+ font-weight:750;
+ line-height:1.2;
+ letter-spacing:0;
+ text-align:center;
+ white-space:nowrap;
+ font-variant-numeric:tabular-nums;
+}
+#hoursWorkspace>.hours-report{
+ position:relative;
+ z-index:1;
+ min-width:0;
+}
+#hoursWorkspace .hours-report>.toolbar{
+ min-height:66px;
+ padding:16px 20px;
+}
+#hoursWorkspace .hours-report>.toolbar h2{
+ font-size:16px;
+ line-height:1.25;
+ letter-spacing:-.025em;
+}
+#hoursWorkspace .hours-report>.toolbar .btns{
+ align-items:center;
+ gap:9px;
+}
+#hoursWorkspace .hours-report>.toolbar .btns .btn{
+ min-height:40px;
+ padding-inline:14px;
+ white-space:nowrap;
+}
+#hoursWorkspace .hours-table-wrap{min-width:0}
+@media(max-width:1120px){
+ #hoursWorkspace>.hours-filterbar{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;
+ }
+ #hoursWorkspace .hours-filterbar #hoursFilterMeta{
+  grid-column:1/-1;
+  justify-self:end;
+ }
+}
+@media(max-width:760px){
+ #hoursWorkspace>.hours-filterbar{
+  grid-template-columns:minmax(0,1fr);
+  gap:13px;
+  padding:16px;
+ }
+ #hoursWorkspace .hours-filterbar #hoursFilterMeta{
+  grid-column:auto;
+  justify-self:start;
+  min-height:34px;
+ }
+ #hoursWorkspace .hours-month-popover{
+  left:0;
+  width:min(320px,calc(100vw - 56px));
+  max-width:calc(100vw - 56px);
+ }
+ #hoursWorkspace .hours-report>.toolbar{
+  align-items:stretch;
+  flex-direction:column;
+  gap:12px;
+  padding:16px;
+ }
+ #hoursWorkspace .hours-report>.toolbar .btns{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  width:100%;
+ }
+ #hoursWorkspace .hours-report>.toolbar .btns .btn{
+  min-width:0;
+  white-space:normal;
+  line-height:1.25;
+  padding-inline:9px;
+ }
+}
+@media(max-width:420px){
+ #hoursWorkspace .hours-report>.toolbar .btns{grid-template-columns:1fr}
+}
+
+</style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 async function busy(btn,fn){if(btn)btn.classList.add('busy');try{await new Promise(r=>setTimeout(r,30));await fn()}catch(e){console.error(e);toast('Não foi possível gerar o arquivo')}finally{btn&&btn.classList.remove('busy')}}
 function backup(){if(!isAdminMaster())return toast('Disponível apenas para Admin Master.');download(new Blob([JSON.stringify({v:6,people:S.people,ov:S.ov,cfg:S.cfg,comp:S.comp,seedV:S.seedV,kt:S.kt},null,1)],{type:'application/json'}),`escala5x2_backup_${todayISO()}.json`);toast('Backup baixado')}
