@@ -1475,9 +1475,14 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
   <div class="xgrid gonly">
     <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-save"></use></svg></div><div style="flex:1;min-width:0"><h3>Dados atualizados em tempo real</h3><p>A escala, as pessoas, as férias e os ajustes são sincronizados automaticamente pelo banco compartilhado. Os apontamentos e projetos também são atualizados em tempo real. Não é necessário publicar manualmente as alterações de conteúdo.</p><p class="hint">A publicação pelo GitHub Pages é reservada às atualizações do código da plataforma e acontece automaticamente após a integração de uma versão aprovada.</p><div id="syncStatus" class="hint"></div></div></div>
   </div>
-  <div class="sect-t gonly">Dados</div>
+  <div id="masterBackupTools" hidden>
+    <div class="sect-t">Backup e versões</div>
+    <div class="xgrid">
+      <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-save"></use></svg></div><div><h3>Backup da escala</h3><p>Baixe ou restaure pessoas, grupos, jornadas, férias e ajustes manuais em um arquivo .json. Disponível somente para o Admin Master.</p><div class="btns"><button class="btn btn-ghost" data-x="bk">Baixar backup</button><button class="btn btn-ghost" data-x="vers">Versões salvas</button><label class="btn btn-ghost">Restaurar<input type="file" accept=".json,application/json" hidden="" id="restoreIn"></label></div></div></div>
+    </div>
+  </div>
+  <div class="sect-t gonly">Ajustes manuais</div>
   <div class="xgrid gonly">
-    <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-save"></use></svg></div><div><h3>Backup</h3><p>Pessoas, grupos, jornadas, férias e ajustes manuais em um arquivo .json.</p><div class="btns"><button class="btn btn-ghost" data-x="bk">Baixar backup</button><button class="btn btn-ghost" data-x="vers">Versões salvas</button><label class="btn btn-ghost">Restaurar<input type="file" accept=".json,application/json" hidden="" id="restoreIn"></label></div></div></div>
     <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-reset"></use></svg></div><div><h3>Ajustes manuais</h3><p id="ovInfo"></p><div class="btns"><button class="btn btn-ghost" data-x="cm">Limpar ajustes do mês</button><button class="btn btn-danger" data-x="rs">Restaurar base completa</button></div></div></div>
   </div>
   <div class="card rule"><b>Regra da escala (planilha Escala_domingo_VIDEOGRAFISMO_2027):</b> semanas de segunda a domingo, alternando por semanas iniciadas na segunda-feira 28/12/2026. Semana 1: domingo grupo A, sábado grupo D. Semana 2: domingo grupo B, sábado grupo C. Quem cobre o fim de semana folga na segunda-feira daquela semana; os demais trabalham de segunda a sexta. Grupo E (Apoio): segunda a sexta, folga no sábado e no domingo, fora do rodízio de plantão. Mudanças de grupo valem a partir da data escolhida e preservam o histórico.</div>
@@ -1645,9 +1650,9 @@ function snapshot(reason,force){if(RO())return;const vs=versions(),sig=dataSig()
  if(!force&&last&&last.sig===sig)return;if(!force&&last&&now-last.t<10*60*1000&&last.r==='auto')vs.shift();
  vs.unshift({t:now,r:reason||'auto',sig,d:{people:S.people,ov:S.ov,cfg:S.cfg,comp:S.comp,seedV:S.seedV,kt:S.kt}});
  while(vs.length>30)vs.pop();for(let n=vs.length;n>=1;n--){try{localStorage.setItem(VK,JSON.stringify(vs.slice(0,n)));return}catch(e){}}}
-function restoreVersion(i){const v=versions()[i];if(!v)return;snapshot('antes de restaurar',true);commit(()=>{S={people:v.d.people.map(normPerson),ov:v.d.ov||{},cfg:Object.assign({plS:'',plE:''},v.d.cfg||{}),comp:normComp(v.d.comp||COMP_PUB),seedV:v.d.seedV||3,kt:S.kt}},`Versão de ${new Date(v.t).toLocaleString('pt-BR')} restaurada`)}
+function restoreVersion(i){if(!isAdminMaster())return toast('Disponível apenas para Admin Master.');const v=versions()[i];if(!v)return;snapshot('antes de restaurar',true);commit(()=>{S={people:v.d.people.map(normPerson),ov:v.d.ov||{},cfg:Object.assign({plS:'',plE:''},v.d.cfg||{}),comp:normComp(v.d.comp||COMP_PUB),seedV:v.d.seedV||3,kt:S.kt}},`Versão de ${new Date(v.t).toLocaleString('pt-BR')} restaurada`)}
 const RLAB={auto:'Salvamento automático','publicado':'Publicado online','antes de restaurar':'Antes de restaurar uma versão','antes de carregar versão online':'Antes de carregar a versão online','antes de restaurar backup':'Antes de restaurar backup','antes de restaurar base':'Antes de restaurar a base','antes de juntar com a versão online':'Antes de juntar com a versão online','antes de juntar com a nuvem':'Antes de juntar com outro computador','antes de corrigir duplicadas':'Antes de corrigir pessoas duplicadas'};
-function openVersions(){const vs=versions();MV=null;document.getElementById('modal').innerHTML=`<h2>Versões salvas</h2><p class="lead">Cópias automáticas deste navegador: a cada 10 minutos de edição, ao publicar e antes de qualquer ação que substitua os dados. Restaurar cria antes uma cópia do estado atual.</p>
+function openVersions(){if(!isAdminMaster())return toast('Disponível apenas para Admin Master.');const vs=versions();MV=null;document.getElementById('modal').innerHTML=`<h2>Versões salvas</h2><p class="lead">Cópias automáticas deste navegador: a cada 10 minutos de edição, ao publicar e antes de qualquer ação que substitua os dados. Restaurar cria antes uma cópia do estado atual.</p>
  <div class="vlist">${vs.length?vs.map((v,i)=>`<div class="vitem"><div><b>${new Date(v.t).toLocaleDateString('pt-BR')} · ${new Date(v.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</b><span>${esc(RLAB[v.r]||v.r)} · ${v.d.people.length} pessoas · ${Object.keys(v.d.ov||{}).length} ajustes</span></div><button type="button" class="btn btn-sm btn-ghost" data-vrest="${i}">Restaurar</button></div>`).join(''):'<div class="empty">Nenhuma versão ainda — elas aparecem conforme você edita.</div>'}</div>
  <div class="mfoot"><button type="button" class="btn btn-ghost" data-mv="cancel">Fechar</button></div>`;document.getElementById('mbg').classList.add('on')}
 document.getElementById('mbg').addEventListener('click',e=>{const b=e.target.closest('[data-vrest]');if(b){document.getElementById('mbg').classList.remove('on');restoreVersion(+b.dataset.vrest)}});
@@ -2299,7 +2304,7 @@ function renderVac(){const y=V.vy,{P,per,conf,cnt,peak,inY,without,days,people}=
 
 /* ============ EXPORTAR (tela) ============ */
 function thumb(id,pdf){const cs=['var(--T-bg)','var(--T-bg)','var(--F-bg)','var(--P-bg)','var(--T-bg)','var(--FE-bg)','var(--T-bg)'];document.getElementById(id).innerHTML=`<div class="hd"><i></i><b></b></div>${[0,1,2,3,4,5].map(r=>`<div class="rw">${[...Array(pdf?9:8)].map((_,c)=>`<i style="background:${cs[(r*3+c*2)%7]}"></i>`).join('')}</div>`).join('')}`}
-function renderExport(){const th4=document.getElementById('th4');if(th4)thumb('th4',0);const pf=document.getElementById('pubFull');if(pf)pf.checked=!!S.cfg.pubFull;const gs=document.getElementById('ghStatus');if(gs)gs.innerHTML=ghStatusHTML();document.getElementById('xSub').textContent=`Mês em visualização: ${MONTHS[V.m]} ${V.y}`;const pre=`${V.y}-${pad(V.m+1)}`,n=Object.keys(S.ov).filter(k=>k.slice(k.indexOf('|')+1).startsWith(pre)).length;document.getElementById('ovInfo').textContent=`${plural(n,'ajuste manual','ajustes manuais')} em ${MONTHS[V.m]} · ${Object.keys(S.ov).length} no total. Limpar volta esses dias à escala-padrão.`;['th1','th2'].forEach(i=>thumb(i,0));['th3'].forEach(i=>thumb(i,1))}
+function renderExport(){const th4=document.getElementById('th4');if(th4)thumb('th4',0);const reportCard=th4&&th4.closest('.xc');if(reportCard){const manager=hoursManager();const h=reportCard.querySelector('h3'),p=reportCard.querySelector('p');if(h)h.textContent=manager?'Relatório geral de demandas':'Meus apontamentos';if(p)p.textContent=manager?'Planilha ou PDF com os apontamentos da equipe, filtrados por período, pessoa e projeto.':'Baixe somente os seus próprios apontamentos do período selecionado.';reportCard.querySelectorAll('[data-x="hx"]').forEach(b=>b.textContent=manager?'Planilha geral (.xlsx)':'Minha planilha (.xlsx)');reportCard.querySelectorAll('[data-x="hp"]').forEach(b=>b.textContent=manager?'PDF geral':'Meu PDF')}const pf=document.getElementById('pubFull');if(pf)pf.checked=!!S.cfg.pubFull;const gs=document.getElementById('ghStatus');if(gs)gs.innerHTML=ghStatusHTML();document.getElementById('xSub').textContent=`Mês em visualização: ${MONTHS[V.m]} ${V.y}`;const pre=`${V.y}-${pad(V.m+1)}`,n=Object.keys(S.ov).filter(k=>k.slice(k.indexOf('|')+1).startsWith(pre)).length;document.getElementById('ovInfo').textContent=`${plural(n,'ajuste manual','ajustes manuais')} em ${MONTHS[V.m]} · ${Object.keys(S.ov).length} no total. Limpar volta esses dias à escala-padrão.`;['th1','th2'].forEach(i=>thumb(i,0));['th3'].forEach(i=>thumb(i,1))}
 
 /* ============ dados para exportação ============ */
 function monthModel(y,m){const nd=dim(y,m),days=[...Array(nd)].map((_,i)=>D(y,m,i+1)),P=active(),groups=GROUPS.map(g=>({g,people:P.filter(p=>grpM(p,y,m)===g)})).filter(x=>x.people.length);
@@ -2617,8 +2622,8 @@ function printFallback(kind){if(kind==='y')return toast('O PDF anual não está 
  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Escala ${V.y}</title><style>@page{size:A3 landscape;margin:10mm}body{font:9px Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}section{page-break-after:always}h1{font-size:20px}table{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed}th{font-size:7px;color:#666}td{text-align:center;padding:4px 0;border-radius:3px;font-weight:bold}td:first-child,th:first-child{width:110px;text-align:left}.t{background:#dcf5e5;color:#15803d}.f{background:#efede7;color:#8a8a93}.p{background:#ffe2bf;color:#c2410c}.e{background:#7c3aed;color:#fff}.c{background:#fce7f3;color:#be185d}</style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 async function busy(btn,fn){if(btn)btn.classList.add('busy');try{await new Promise(r=>setTimeout(r,30));await fn()}catch(e){console.error(e);toast('Não foi possível gerar o arquivo')}finally{btn&&btn.classList.remove('busy')}}
-function backup(){if(RO())return;download(new Blob([JSON.stringify({v:6,people:S.people,ov:S.ov,cfg:S.cfg,comp:S.comp,seedV:S.seedV,kt:S.kt},null,1)],{type:'application/json'}),`escala5x2_backup_${todayISO()}.json`);toast('Backup baixado')}
-function restore(f){if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.people)throw 0;if(RO())return toast('Disponível apenas para o gestor.');snapshot('antes de restaurar backup',true);if(o.v>=5)commit(()=>{S={people:o.people.map(normPerson),ov:o.ov||{},cfg:Object.assign({plS:'',plE:''},o.cfg||{}),comp:normComp(o.comp||COMP_PUB),seedV:o.seedV||2,kt:S.kt};migrate();dedupe()},'Backup restaurado');else{localStorage.setItem('escala5x2-v3',t);[SK,'escala5x2-v5'].forEach(k=>localStorage.removeItem(k));hist.push(JSON.stringify(S));S={people:seedPeople(),ov:{}};load();save();renderAll();toast('Backup da versão anterior importado')}}catch(e){toast('Arquivo de backup inválido')}})}
+function backup(){if(!isAdminMaster())return toast('Disponível apenas para Admin Master.');download(new Blob([JSON.stringify({v:6,people:S.people,ov:S.ov,cfg:S.cfg,comp:S.comp,seedV:S.seedV,kt:S.kt},null,1)],{type:'application/json'}),`escala5x2_backup_${todayISO()}.json`);toast('Backup baixado')}
+function restore(f){if(!isAdminMaster())return toast('Disponível apenas para Admin Master.');if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.people)throw 0;if(RO())return toast('Disponível apenas para o gestor.');snapshot('antes de restaurar backup',true);if(o.v>=5)commit(()=>{S={people:o.people.map(normPerson),ov:o.ov||{},cfg:Object.assign({plS:'',plE:''},o.cfg||{}),comp:normComp(o.comp||COMP_PUB),seedV:o.seedV||2,kt:S.kt};migrate();dedupe()},'Backup restaurado');else{localStorage.setItem('escala5x2-v3',t);[SK,'escala5x2-v5'].forEach(k=>localStorage.removeItem(k));hist.push(JSON.stringify(S));S={people:seedPeople(),ov:{}};load();save();renderAll();toast('Backup da versão anterior importado')}}catch(e){toast('Arquivo de backup inválido')}})}
 let rsArm=0;
 
 
@@ -2869,7 +2874,11 @@ function renderHoursPage(loaded){
  const workspace=document.getElementById('hoursWorkspace');if(!workspace)return;
  if(!hoursSigned()){const info=document.getElementById('hoursSessionInfo');if(info)info.textContent='';const prompt=document.getElementById('hoursAuthPrompt');if(prompt)prompt.hidden=false;hoursLoginPrompt();return}
  const prompt=document.getElementById('hoursAuthPrompt');if(prompt){prompt.hidden=true;prompt.innerHTML=''}workspace.hidden=false;
- const manager=hoursManager();const sessionInfo=document.getElementById('hoursSessionInfo');if(sessionInfo)sessionInfo.textContent=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':(HRS.profile.display_name||hoursPersonName(HRS.profile.person_id));
+ const manager=hoursManager();
+ document.querySelectorAll('[data-x="hx"]').forEach(b=>b.textContent=manager?'Exportar planilha geral':'Exportar meus apontamentos');
+ document.querySelectorAll('[data-x="hp"]').forEach(b=>b.textContent=manager?'Exportar PDF geral':'Exportar meu PDF');
+ const reportHeading=document.querySelector('#v-horas .hours-report .toolbar h2');if(reportHeading)reportHeading.textContent=manager?'Apontamentos da equipe':'Meus apontamentos';
+ const sessionInfo=document.getElementById('hoursSessionInfo');if(sessionInfo)sessionInfo.textContent=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':(HRS.profile.display_name||hoursPersonName(HRS.profile.person_id));
  const pageDescription=document.getElementById('hoursPageDescription');if(pageDescription)pageDescription.textContent=manager?'Gerencie projetos, registre e ajuste apontamentos da equipe, filtre e exporte relatórios e feche ou reabra competências.':'Registre suas atividades por projeto e acompanhe seus próprios apontamentos.';
  const mo=document.getElementById('hoursMonth');if(mo&&mo.value!==HRS.month)mo.value=HRS.month;
  const pf=document.getElementById('hoursProjectFilter');if(pf){const keep=HRS.projectFilter;pf.innerHTML='<option value="">Todos os projetos</option>'+HRS.projects.filter(x=>x.active).map(x=>'<option value="'+x.id+'">'+hEsc(x.name)+'</option>').join('');pf.value=keep}
@@ -3015,36 +3024,43 @@ async function hoursSaveDbConfig(){
  HRS.client=null;HRS.clientUrl='';HRS.profile=null;
  try{await hoursClient();toast('Conexão com o banco confirmada')}catch(e){HRS.client=null;HRS.profile=null;toast('Configuração salva, mas não foi possível conectar: '+e.message);if(old)HRS.clientUrl=''}
 }
+function hoursExportRows(){
+ const rows=Array.isArray(HRS.entries)?HRS.entries:[];
+ if(hoursManager())return rows.slice();
+ const personId=HRS.profile&&HRS.profile.person_id;
+ return personId?rows.filter(e=>e.person_id===personId):[];
+}
+function hoursExportScopeLabel(){return hoursManager()?'Relatório geral de demandas':'Meus apontamentos'}
 async function xlsxHoursReport(){
  if(!hoursSigned())return toast('Entre para exportar os apontamentos.');
  await refreshHours(false);if(!hoursSigned())return;
- const rows=HRS.entries.slice().sort((a,b)=>a.work_date.localeCompare(b.work_date)||String(a.start_time||'').localeCompare(String(b.start_time||'')));
+ const rows=hoursExportRows().sort((a,b)=>a.work_date.localeCompare(b.work_date)||String(a.start_time||'').localeCompare(String(b.start_time||'')));
  const X=XL.book(),sh=X.sheet('Horas e demandas',{tab:'C8FF4D',freeze:{x:0,y:5},zoom:105});
  [16,24,26,54,14,14,14].forEach((w,i)=>sh.cols[i+1]=w);
  const dark=X.st({fill:XC.dark,f:{b:1,sz:9,c:XC.lime}}),muted=X.st({f:{sz:9,c:XC.mu},bd:{b:['thin',XC.ln]}}),normal=X.st({f:{sz:9,c:XC.ink},bd:{b:['thin',XC.ln]},al:{v:'center'}});
- sh.hts[1]=22;sh.set(1,1,'VIDEOGRAFISMO  ·  RELATÓRIO DE HORAS E DEMANDAS',dark);sh.merge(1,1,1,7);sh.box(1,1,1,7,dark);
+ sh.hts[1]=22;sh.set(1,1,'VIDEOGRAFISMO  ·  '+hoursExportScopeLabel().toUpperCase(),dark);sh.merge(1,1,1,7);sh.box(1,1,1,7,dark);
  sh.hts[2]=30;sh.set(2,1,'Apontamentos · '+HRS.month,dark);sh.merge(2,1,2,7);sh.box(2,1,2,7,dark);
  sh.hts[3]=20;sh.set(3,1,'Gerado em '+new Date().toLocaleString('pt-BR')+' · '+rows.length+' registros',muted);sh.merge(3,1,3,7);
  ['Data','Colaborador','Projeto','Demanda / atividade','Início','Fim','Duração'].forEach((v,i)=>sh.set(5,i+1,v,X.st({fill:XC.bg3,f:{b:1,sz:8.5,c:XC.mu},bd:{b:['medium',XC.ln2]},al:{wrap:true}})));
  let rr=6;rows.forEach(e=>{sh.hts[rr]=23;const vals=[hoursDateLabel(e.work_date),hoursPersonName(e.person_id),e.projects&&e.projects.name||hoursProjectName(e.project_id),e.task,e.start_time?e.start_time.slice(0,5):'—',e.end_time?e.end_time.slice(0,5):'—',hoursDurationText(hoursDuration(e.start_time,e.end_time))];vals.forEach((v,i)=>sh.set(rr,i+1,v,[0,4,5,6].includes(i)?muted:normal));rr++});
  if(!rows.length){sh.set(6,1,'Nenhum apontamento no período.');sh.merge(6,1,6,7)}
- download(X.build(),'Relatorio_Horas_Demandas_'+HRS.month+'.xlsx');toast('Planilha geral exportada')
+ download(X.build(),(hoursManager()?'Relatorio_Geral_Horas_Demandas_':'Meus_Apontamentos_')+HRS.month+'.xlsx');toast(hoursManager()?'Planilha geral exportada':'Seus apontamentos foram exportados')
 }
 async function pdfHoursReport(){
  if(!hoursSigned())return toast('Entre para exportar os apontamentos.');
  await refreshHours(false);if(!hoursSigned())return;
- const rows=HRS.entries.slice().sort((a,b)=>a.work_date.localeCompare(b.work_date)||String(a.start_time||'').localeCompare(String(b.start_time||'')));
+ const rows=hoursExportRows().sort((a,b)=>a.work_date.localeCompare(b.work_date)||String(a.start_time||'').localeCompare(String(b.start_time||'')));
  let K;try{K=await pdfKit()}catch(e){return toast('O gerador de PDF precisa de internet para carregar.')}
  const total=rows.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0),perPage=24,pages=Math.max(1,Math.ceil(rows.length/perPage));
  for(let p=0;p<pages;p++){
-  K.page();pdfBand(K,{kicker:'VIDEOGRAFISMO  ·  HORAS E DEMANDAS',title:'Relatório geral',sub:'Período '+HRS.month+' · '+new Date().toLocaleDateString('pt-BR'),kpis:[['Registros',rows.length,'no período'],['Tempo',hoursDurationText(total),'informado'],['Projetos',new Set(rows.map(e=>e.project_id)).size,'com lançamentos'],['Pessoas',new Set(rows.map(e=>e.person_id)).size,'na equipe']]});
+  K.page();pdfBand(K,{kicker:'VIDEOGRAFISMO  ·  HORAS E DEMANDAS',title:hoursManager()?'Relatório geral':'Meus apontamentos',sub:'Período '+HRS.month+' · '+new Date().toLocaleDateString('pt-BR'),kpis:[['Registros',rows.length,'no período'],['Tempo',hoursDurationText(total),'informado'],['Projetos',new Set(rows.map(e=>e.project_id)).size,'com lançamentos'],['Pessoas',new Set(rows.map(e=>e.person_id)).size,'na equipe']]});
   const chunk=rows.slice(p*perPage,(p+1)*perPage),y0=51;
   K.rect(10,y0,400,10,PDC.bg3,2);
   [['DATA',10],['COLABORADOR',39],['PROJETO',92],['DEMANDA / ATIVIDADE',165],['HORÁRIO',337],['DURAÇÃO',402]].forEach(([t,x])=>K.text(t,x,y0+6.6,{size:6.5,bold:1,color:PDC.mu}));
   chunk.forEach((e,i)=>{const y=y0+12+i*8.5;K.rect(10,y-1,400,8.1,i%2?PDC.bg2:PDC.w,1);K.text(hoursDateLabel(e.work_date),10,y+4.2,{size:7,color:PDC.ink});K.text(hoursPersonName(e.person_id),39,y+4.2,{size:7,bold:1,color:PDC.ink,maxW:50});K.text(e.projects&&e.projects.name||hoursProjectName(e.project_id),92,y+4.2,{size:7,color:PDC.ink,maxW:69});K.text(e.task,165,y+4.2,{size:7,color:PDC.mu,maxW:164});K.text(e.start_time&&e.end_time?e.start_time.slice(0,5)+'–'+e.end_time.slice(0,5):'—',337,y+4.2,{size:7,color:PDC.ink});K.text(hoursDurationText(hoursDuration(e.start_time,e.end_time)),402,y+4.2,{size:7,bold:1,color:PDC.ink,align:'right'})});
   K.text('Somente intervalos informados entram no total de tempo. Apontamentos sem horário permanecem no relatório.',10,276,{size:7,color:PDC.mu})
  }
- await pdfFooter(K);download(new Blob([await K.bytes()],{type:'application/pdf'}),'Relatorio_Horas_Demandas_'+HRS.month+'.pdf');toast('PDF de demandas exportado')
+ await pdfFooter(K);download(new Blob([await K.bytes()],{type:'application/pdf'}),(hoursManager()?'Relatorio_Geral_Horas_Demandas_':'Meus_Apontamentos_')+HRS.month+'.pdf');toast(hoursManager()?'PDF geral exportado':'Seus apontamentos foram exportados')
 }
 document.addEventListener('click',e=>{
  const l=e.target.closest('[data-hours-login]');if(l){e.preventDefault();return hoursAuthenticate(l.dataset.hoursLogin)}
@@ -3136,7 +3152,7 @@ function renderAdminMaster(){
  '<label>Vínculo em Pessoas<select class="input" id="adminPerson"><option value="">Sem vínculo com uma pessoa</option>'+S.people.filter(p=>p.active!==false).map(p=>'<option value="'+hEsc(p.id)+'">'+hEsc(p.name)+'</option>').join('')+'</select></label>'+
  '<label>Tipo de acesso<select class="input" id="adminRole"><option value="collaborator">Colaborador · acesso individual</option><option value="manager">Gestor · permissões selecionáveis</option></select><small class="hint">Colaborador precisa estar vinculado a uma pessoa cadastrada. Gestor recebe uma ou as duas permissões abaixo.</small></label>'+
  '<div id="adminPermissionFields" class="admin-permission-fields" hidden><label class="admin-check"><input type="checkbox" id="adminCanSchedule"> Gestão de Escala</label><label class="admin-check"><input type="checkbox" id="adminCanHours"> Gestão de Apontamentos</label><p class="hint">Marque Gestão de Escala, Gestão de Apontamentos, ou ambas. O gestor verá somente as áreas autorizadas.</p></div>'+
- '<label>Código de acesso (opcional)<input class="input" id="adminCode" minlength="5" maxlength="32" placeholder="Gerar automaticamente"></label><button class="btn btn-primary" type="submit">Criar conta</button></form></div>'+
+ '<label>Código de acesso (opcional)<input class="input" id="adminCode" minlength="5" maxlength="32" placeholder="Gerar automaticamente"><small class="hint">Se deixar em branco, será criado um código curto de 6 caracteres, sem letras ou números fáceis de confundir.</small></label><button class="btn btn-primary" type="submit">Criar conta</button></form></div>'+
  '<div class="card vcard"><div class="toolbar"><h2>Contas da equipe</h2><button class="btn btn-ghost btn-sm" type="button" data-admin-refresh>Atualizar</button></div>'+
  '<div class="admin-table-wrap"><table class="hours-table"><thead><tr><th>Usuário</th><th>Permissões</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+rows+'</tbody></table></div><div id="adminCredentials" class="admin-credentials" hidden></div></div></div>';
 }
@@ -3218,7 +3234,7 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-admin
  if(t.closest('[data-meswap]'))return setMe(null);
  const pp=t.closest('[data-pp]');if(pp)return busy(pp,()=>pdfPersonExport(pp.dataset.pp));
  const x=t.closest('[data-x]');if(x){const a=x.dataset.x;
-  if((a==='xm'||a==='xy')&&RO())return toast('Disponível apenas para o gestor.');if(a==='xm')return busy(x,xlsxMonth);if(a==='xy')return busy(x,xlsxYear);if(a==='hx')return busy(x,xlsxHoursReport);if(a==='hp')return busy(x,pdfHoursReport);if(a==='pm')return busy(x,()=>pdfExport('m'));if(a==='py')return toast('O PDF anual não está disponível. Baixe o PDF do mês em visualização.');if(a==='pv')return busy(x,()=>pdfExport('v'));if(RO()&&['bk','cm','rs','pub','pw','ghpub','ghcfg','vers'].includes(a))return toast('Disponível apenas para o gestor.');if(a==='bk')return backup();if(a==='vers')return openVersions();if(a==='pub')return publishTeam();if(a==='ghcfg')return openGh();if(a==='ghpub')return ghPublishUI(x);
+  if((a==='xm'||a==='xy')&&RO())return toast('Disponível apenas para o gestor.');if(a==='xm')return busy(x,xlsxMonth);if(a==='xy')return busy(x,xlsxYear);if(a==='hx')return busy(x,xlsxHoursReport);if(a==='hp')return busy(x,pdfHoursReport);if(a==='pm')return busy(x,()=>pdfExport('m'));if(a==='py')return toast('O PDF anual não está disponível. Baixe o PDF do mês em visualização.');if(a==='pv')return busy(x,()=>pdfExport('v'));if(['bk','vers'].includes(a)&&!isAdminMaster())return toast('Disponível apenas para Admin Master.');if(RO()&&['cm','rs','pub','pw','ghpub','ghcfg'].includes(a))return toast('Disponível apenas para o gestor.');if(a==='bk')return backup();if(a==='vers')return openVersions();if(a==='pub')return publishTeam();if(a==='ghcfg')return openGh();if(a==='ghpub')return ghPublishUI(x);
   if(a==='cm'){const pre=`${V.y}-${pad(V.m+1)}`,ks=Object.keys(S.ov).filter(k=>k.slice(k.indexOf('|')+1).startsWith(pre));if(!ks.length)return toast('Nenhum ajuste manual neste mês');return commit(()=>ks.forEach(k=>delete S.ov[k]),`${plural(ks.length,'ajuste removido','ajustes removidos')}`)}
   if(a==='rs'){if(!rsArm){rsArm=1;setTimeout(()=>rsArm=0,4000);return toast('Clique de novo em até 4 s para restaurar a base (apaga férias, jornadas, grupos e ajustes)')}rsArm=0;snapshot('antes de restaurar base',true);return commit(()=>{S={people:seedPeople(),ov:{},cfg:{plS:'',plE:''},seedV:3};V.sel=null},'Base restaurada')}}
  if(!t.closest('#pop')&&popT)closePop()});
@@ -3233,7 +3249,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-plantao-da
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hoday]');if(!b||RO())return;const p=S.people.find(x=>x.id===b.dataset.pid3);if(!p)return;const w=+b.dataset.hoday,h=new Set(p.home||[]);h.has(w)?h.delete(w):h.add(w);
  commit(()=>{p.home=[...h].sort()},`${p.name}: ${h.size?'home office às '+[...h].sort().map(x=>WDL[x]).join(', '):'sem home office fixo'}`)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('pc-more')){d.closest('.pc').classList.toggle('editing',d.open);if(!d.open)flushRender()}},true);
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='pubFull'){return commit(()=>{S.cfg.pubFull=t.checked},t.checked?'Sobrenomes serão publicados':'O link mostrará só nome + inicial')}if(t.dataset.abono){const p=S.people.find(x=>x.id===t.dataset.abono),Y=V.vy;return commit(()=>{p.abono=Object.assign({},p.abono,{[Y]:t.checked})},t.checked?`${p.name}: 20 dias + 10 de abono em ${Y}`:`${p.name}: 30 dias de férias em ${Y}`)}if(t.dataset.vac&&document.activeElement===t)return;if(fieldCommit(t))return;if(t.id==='restoreIn'){restore(t.files[0]);t.value=''}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='pubFull'){return commit(()=>{S.cfg.pubFull=t.checked},t.checked?'Sobrenomes serão publicados':'O link mostrará só nome + inicial')}if(t.dataset.abono){const p=S.people.find(x=>x.id===t.dataset.abono),Y=V.vy;return commit(()=>{p.abono=Object.assign({},p.abono,{[Y]:t.checked})},t.checked?`${p.name}: 20 dias + 10 de abono em ${Y}`:`${p.name}: 30 dias de férias em ${Y}`)}if(t.dataset.vac&&document.activeElement===t)return;if(fieldCommit(t))return;if(t.id==='restoreIn'){if(!isAdminMaster()){t.value='';return toast('Disponível apenas para Admin Master.')}restore(t.files[0]);t.value=''}});
 document.getElementById('q').addEventListener('input',e=>{V.q=e.target.value;renderGrid()});
 document.getElementById('pq').addEventListener('input',e=>{V.pq=e.target.value;renderPeople()});
 document.getElementById('addP').addEventListener('click',()=>{let k=1;while(S.people.some(p=>p.name==='Nova pessoa '+k))k++;const cn=g=>active().filter(p=>p.group===g).length,g=[...ROT].sort((a,b)=>cn(a)-cn(b))[0],p=newPerson('Nova pessoa '+k,g);V.pgrp='Todos';V.pq='';document.getElementById('pq').value='';commit(()=>S.people.push(p),'Pessoa adicionada ao Grupo '+g);requestAnimationFrame(()=>{const d=document.querySelector(`[data-pid2="${p.id}"]`);if(d){d.closest('details').open=true;d.closest('.pc').scrollIntoView({block:'center',behavior:'smooth'});d.focus();d.select()}})});
@@ -3299,6 +3315,7 @@ function pubLabel(){return SSV.updatedAt?'sincronizado '+new Date(SSV.updatedAt)
 function applyRole(){
  const authenticated=hoursSigned();document.body.classList.toggle('ro',RO());document.body.classList.toggle('auth-locked',!authenticated);
  const adminTools=document.getElementById('adminTools');if(adminTools)adminTools.hidden=!isAdminMaster();
+ const backupTools=document.getElementById('masterBackupTools');if(backupTools)backupTools.hidden=!isAdminMaster();
  const hoursTab=document.querySelector('[data-tab="horas"]');if(hoursTab)hoursTab.hidden=!!(authenticated&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours());
  if(RO()&&!hoursManager()&&!canManageSchedule()&&V.tab==='pessoas'){V.tab='';go('escala')}
  const saved=document.getElementById('saved');if(saved)saved.hidden=RO();
