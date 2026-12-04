@@ -22,7 +22,7 @@ A publicação do **código da aplicação** é diferente: quando uma versão de
 
 ## Ativar a gestão de horas e demandas
 
-A gestão de horas usa Supabase para autenticação individual, armazenamento compartilhado e sincronização em tempo real. A implementação está na branch `feat/gestao-horas-demandas`; a versão publicada em `main` permanece intacta até a aprovação e publicação do PR.
+A gestão de horas usa Supabase para autenticação individual, armazenamento compartilhado e sincronização em tempo real. A integração está incorporada ao código da aplicação e usa as mesmas sessões e perfis de acesso da escala.
 
 O projeto **Escala Videografismo** está na organização **Greencave Creative Hub**, região **São Paulo (sa-east-1)**. O schema está aplicado e versionado em [`supabase/schema.sql`](supabase/schema.sql). A aplicação usa a Project URL e somente a chave publicável. A chave `service_role` fica exclusivamente no ambiente seguro das Edge Functions.
 
@@ -54,14 +54,6 @@ Na área **Administração**, acessível pelo botão separado no canto superior 
 - **Colaborador:** consulta a própria escala e registra os próprios apontamentos.
 
 Ao criar uma conta, o sistema gera um código de acesso e uma senha temporária. A senha deve ser trocada no primeiro acesso. O Admin Master também pode alterar permissões, bloquear ou reativar contas e redefinir senhas.
-
-### Publicação da integração
-
-A Project URL e a chave publicável já estão configuradas como padrão no código. Não é necessário usar a opção antiga “Conectar banco de horas” na interface. A chave publicável é apropriada para uso no navegador porque as tabelas expostas têm RLS e as regras de acesso são aplicadas no banco.
-
-A chave publicável é apropriada para uso no navegador porque todas as tabelas expostas têm RLS e as regras de acesso são aplicadas no banco. **Nunca use a chave `service_role` no HTML.**
-
-As tabelas `time_entries`, `projects`, `period_closure_status` e `scale_state` estão na publicação `supabase_realtime`. Alterações de dados são sincronizadas sem nova publicação do GitHub. Publicar continua necessário apenas quando o código da plataforma muda.
 
 ## Regras do apontamento
 
