@@ -1319,7 +1319,7 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
 </section>
 
 <section class="view" id="v-horas">
-  <div class="vhead"><div><h1>Horas e demandas</h1><p>Registre em quais projetos a equipe dedicou energia e acompanhe a distribuição do trabalho.</p><span id="hoursSessionInfo" class="hint"></span></div><div class="btns"><button class="btn btn-ghost" data-hours-signout hidden>Sair</button><button class="btn btn-ghost" data-hours-refresh>Atualizar</button><button class="btn btn-primary" data-hours-new>+ Novo apontamento</button></div></div>
+  <div class="vhead"><div><h1>Horas e demandas</h1><p>Registre em quais projetos a equipe dedicou energia e acompanhe a distribuição do trabalho.</p><span id="hoursSessionInfo" class="hint"></span></div><div class="btns"><button class="btn btn-ghost" data-hours-refresh>Atualizar</button><button class="btn btn-primary" data-hours-new>+ Novo apontamento</button></div></div>
   <div id="hoursAuthPrompt" class="card rule"></div>
   <div id="hoursWorkspace" hidden>
     <div class="card vcard hours-project-manager" id="hoursProjectManagerHours" hidden></div>
@@ -1369,12 +1369,9 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
     <div class="card xc"><div class="thumb xl" id="th4"></div><div><h3>Relatório geral de demandas</h3><p>Planilha ou PDF com os apontamentos do período, separados por pessoa e projeto.</p><div class="btns"><button class="btn btn-primary" data-x="hx">Planilha geral (.xlsx)</button><button class="btn btn-ghost" data-x="hp">PDF no padrão visual</button></div></div></div>
     <div class="card xc"><div class="thumb" id="th3"></div><div><h3>PDF do mês</h3><p>A3 horizontal com indicadores, plantões de fim de semana, feriados e férias do mês.</p><div class="btns"><button class="btn btn-primary" data-x="pm">Baixar PDF</button></div></div></div>
   </div>
-  <div class="sect-t gonly">Gestão de horas e demandas</div>
-  <div class="xgrid gonly"><div class="card xc"><div class="ico"><svg class="i"><use href="#i-clock"></use></svg></div><div><h3>Banco compartilhado</h3><p>Configure o Supabase para que a equipe registre e consulte apontamentos em qualquer dispositivo.</p><div class="btns"><button type="button" class="btn btn-primary" data-hours-db-config>Conectar banco de horas</button><button type="button" class="btn btn-ghost" data-tab-go="horas">Abrir Horas e demandas</button></div></div></div></div>
-  <div class="sect-t gonly">Publicação</div>
+  <div class="sect-t gonly">Sincronização</div>
   <div class="xgrid gonly">
-    <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-users"></use></svg></div><div style="flex:1;min-width:0"><h3>Publicar online</h3><p>Atualiza o <b>index.html</b> no GitHub com a escala atual. Todos que acessam o link passam a ver a nova versão — colaboradores entram só para visualizar.</p><label class="lg-keep" style="margin:0 0 10px"><input type="checkbox" id="pubFull"> Publicar sobrenomes (por padrão o link mostra só nome + inicial, ex.: “Dino P.”)</label><div id="ghStatus"></div><div class="btns"><button class="btn btn-primary" data-x="ghpub">Publicar agora</button><button class="btn btn-ghost" data-x="ghcfg">Configurar GitHub</button><button class="btn btn-ghost" data-x="pub" title="Para enviar manualmente pelo site do GitHub">Baixar index.html</button></div></div></div>
-    
+    <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-refresh"></use></svg></div><div style="flex:1;min-width:0"><h3>Dados atualizados em tempo real</h3><p>A escala, as pessoas, as férias e os ajustes são sincronizados automaticamente pelo banco compartilhado. Os apontamentos e projetos também são atualizados em tempo real. Não é necessário publicar manualmente as alterações de conteúdo.</p><p class="hint">A publicação pelo GitHub Pages é reservada às atualizações do código da plataforma e acontece automaticamente após a integração de uma versão aprovada.</p><div id="syncStatus" class="hint"></div></div></div>
   </div>
   <div class="sect-t gonly">Dados</div>
   <div class="xgrid gonly">
@@ -2768,16 +2765,16 @@ function hoursPersonName(id){const p=S.people.find(x=>x.id===id);return p?p.name
 function hoursProjectName(id){const p=HRS.projects.find(x=>x.id===id);return p?p.name:'Projeto indisponível'}
 function renderHoursPage(loaded){
  const workspace=document.getElementById('hoursWorkspace');if(!workspace)return;
- if(!hoursSigned()){const info=document.getElementById('hoursSessionInfo'),out=document.querySelector('[data-hours-signout]');if(info)info.textContent='';if(out)out.hidden=true;hoursLoginPrompt();return}
+ if(!hoursSigned()){const info=document.getElementById('hoursSessionInfo');if(info)info.textContent='';hoursLoginPrompt();return}
  document.getElementById('hoursAuthPrompt').innerHTML='';workspace.hidden=false;
- const sessionInfo=document.getElementById('hoursSessionInfo'),signout=document.querySelector('[data-hours-signout]');if(sessionInfo)sessionInfo.textContent=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':(HRS.profile.display_name||hoursPersonName(HRS.profile.person_id));if(signout)signout.hidden=false;
+ const sessionInfo=document.getElementById('hoursSessionInfo');if(sessionInfo)sessionInfo.textContent=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':(HRS.profile.display_name||hoursPersonName(HRS.profile.person_id));
  const mo=document.getElementById('hoursMonth');if(mo&&mo.value!==HRS.month)mo.value=HRS.month;
  const pf=document.getElementById('hoursProjectFilter');if(pf){const keep=HRS.projectFilter;pf.innerHTML='<option value="">Todos os projetos</option>'+HRS.projects.filter(x=>x.active).map(x=>'<option value="'+x.id+'">'+hEsc(x.name)+'</option>').join('');pf.value=keep}
  const pw=document.getElementById('hoursPersonFilterWrap');if(pw)pw.hidden=!hoursManager();
  const pe=document.getElementById('hoursPersonFilter');if(pe){const keep=HRS.personFilter;pe.innerHTML='<option value="">Toda a equipe</option>'+S.people.filter(x=>x.active!==false).map(x=>'<option value="'+x.id+'">'+hEsc(x.name)+'</option>').join('');pe.value=keep}
  const entries=HRS.entries||[],total=entries.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0),people=new Set(entries.map(e=>e.person_id)).size,projects=new Set(entries.map(e=>e.project_id)).size;
  const kpi=(lab,val,hint)=>'<div class="kpi"><b class="num">'+val+'</b><span class="k">'+lab+'</span><small class="hours-kpi-note">'+hint+'</small></div>';
- document.getElementById('hoursKpis').innerHTML=kpi('Apontamentos',entries.length,'registros no período')+kpi('Tempo informado',hoursDurationText(total),'somente intervalos preenchidos')+kpi('Projetos',projects,'com apontamentos')+kpi('Pessoas',people,hoursManager()?'na equipe':'seu perfil');
+ document.getElementById('hoursKpis').innerHTML=kpi('Apontamentos',entries.length,'registros no período')+kpi('Tempo informado',hoursDurationText(total),'somente intervalos preenchidos')+kpi('Projetos',projects,'com apontamentos')+kpi('Pessoas com apontamentos',people,'no período selecionado');
  hoursRenderClosure();
  document.getElementById('hoursFilterMeta').textContent=HRS.loading?'Atualizando…':entries.length+' registros';
  const body=entries.length?entries.map(e=>'<tr><td>'+hoursDateLabel(e.work_date)+'</td><td class="h-person">'+hEsc(hoursPersonName(e.person_id))+'</td><td class="h-project">'+hEsc(e.projects&&e.projects.name||hoursProjectName(e.project_id))+'</td><td class="h-task">'+hEsc(e.task)+'</td><td class="h-time">'+(e.start_time&&e.end_time?e.start_time.slice(0,5)+'–'+e.end_time.slice(0,5):'Horário não informado')+'</td><td class="h-time">'+hoursDurationText(hoursDuration(e.start_time,e.end_time))+'</td><td><div class="hours-actions">'+
@@ -2871,7 +2868,7 @@ function renderHoursProjects(){
  if(!hoursManager()){targets.forEach(x=>{x.hidden=x.id==='hoursProjectManagerHours';x.innerHTML=x.id==='hoursProjectManager'?'<div class="hours-admin-head"><div><h2>Projetos e demandas</h2><div class="hint">O catálogo é administrado pela conta gestora de horas. Entre na área Horas e demandas para autenticar o perfil com permissão de gestão.</div></div><button type="button" class="btn btn-ghost" data-tab-go="horas">Abrir Horas e demandas</button></div>':''});return}
  const rows=HRS.projects.map(p=>'<div class="hours-project-row"><div class="hpr-main"><b>'+hEsc(p.name)+'</b><small>'+hEsc(p.description||'Sem descrição')+'</small></div>'+(p.active?'':'<span class="inactive">Inativo</span>')+
  '<div class="hours-actions"><button type="button" data-hours-project-edit="'+p.id+'">Editar</button><button type="button" data-hours-project-toggle="'+p.id+'">'+(p.active?'Desativar':'Reativar')+'</button></div></div>').join('');
- const markup='<div class="hours-admin-head"><div><h2>Catálogo de projetos</h2><div class="hint">Gerencie os projetos disponíveis no seletor de demandas.</div></div><button type="button" class="btn btn-primary" data-hours-project-add>+ Novo projeto</button></div><div class="hours-project-list">'+(rows||'<div class="hours-empty">Nenhum projeto cadastrado.</div>')+'</div>';
+ const markup='<div class="hours-admin-head"><div><h2>Catálogo de projetos</h2><div class="hint">Gerencie os projetos disponíveis no seletor de demandas.</div></div><button type="button" class="btn btn-primary" data-hours-project-add>+ Novo projeto</button></div><div class="hours-project-list">'+(rows||'<div class="hours-empty">Nenhum projeto cadastrado. Crie o primeiro projeto para liberar o registro de demandas.</div>')+'</div>';
  targets.forEach(x=>{x.hidden=x.id==='hoursProjectManagerHours'&&!hoursManager();x.innerHTML=markup})
 }
 function renderHoursAccess(){
