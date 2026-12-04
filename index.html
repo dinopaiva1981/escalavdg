@@ -1005,7 +1005,7 @@ main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
 
 .hours-closure-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:17px 18px;margin:0 0 16px;border:1px solid var(--ln);border-radius:16px;background:var(--s1)}
 .hours-closure-main{min-width:0}
-.hours-closure-title{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.hours-closure-title{display:flex;align-items:center;gap:12px;justify-content:flex-start}.hours-closure-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.hours-closure-heading h2{margin:4px 0 0}
 .hours-closure-title small{font-size:10px;letter-spacing:.1em;font-weight:800;color:var(--mu)}
 .hours-closure-title h2{font-size:16px;margin:3px 0 0}
 .hours-state{display:inline-flex;align-items:center;padding:6px 10px;border-radius:9px;font-size:11px;font-weight:800;white-space:nowrap}
@@ -3060,7 +3060,7 @@ function hoursRenderClosure(){
   :'<p>Os apontamentos continuam liberados para inclusão e correção até o fechamento.</p>';
  const note=closed&&manager&&c.note?'<p class="hours-closure-note"><b>Observação:</b> '+hEsc(c.note)+'</p>':'';
  const audit=manager&&HRS.closureEvents.length?'<details class="hours-audit"><summary>Histórico de fechamento ('+HRS.closureEvents.length+')</summary><div class="hours-audit-list">'+HRS.closureEvents.map(e=>'<div class="hours-audit-item"><b>'+(e.event_type==='closed'?'Competência fechada':'Competência reaberta')+'</b><span>'+hEsc(hoursFormatStamp(e.occurred_at))+' · '+hEsc(e.actor_name)+'</span>'+(e.note?'<small>'+hEsc(e.note)+'</small>':'')+'</div>').join('')+'</div></details>':'';
- el.innerHTML='<div class="hours-closure-card '+(closed?'is-closed':'is-open')+'"><div class="hours-closure-main"><div class="hours-closure-title"><div><small>FECHAMENTO MENSAL · '+hEsc(hoursMonthLabel())+'</small><h2>Conferência da competência</h2></div>'+state+'</div><div class="hours-closure-summary"><span><b>'+stats.entry_count+'</b> apontamentos</span><span><b>'+hoursDurationText(stats.reported_minutes)+'</b> tempo informado</span><span><b>'+stats.people_count+'</b> pessoas</span><span><b>'+stats.projects_count+'</b> projetos</span></div>'+metadata+note+'</div><div class="hours-closure-actions">'+action+'</div>'+audit+'</div>';
+ el.innerHTML='<div class="hours-closure-card '+(closed?'is-closed':'is-open')+'"><div class="hours-closure-main"><div class="hours-closure-title"><div><small>FECHAMENTO MENSAL · '+hEsc(hoursMonthLabel())+'</small><div class="hours-closure-heading"><h2>Conferência da competência</h2>'+state+'</div></div></div><div class="hours-closure-summary"><span><b>'+stats.entry_count+'</b> apontamentos</span><span><b>'+hoursDurationText(stats.reported_minutes)+'</b> tempo informado</span><span><b>'+stats.people_count+'</b> pessoas</span><span><b>'+stats.projects_count+'</b> projetos</span></div>'+metadata+note+'</div><div class="hours-closure-actions">'+action+'</div>'+audit+'</div>';
  const newBtn=document.querySelector('[data-hours-new]');if(newBtn){newBtn.disabled=closed;newBtn.textContent=closed?'Competência fechada':'+ Novo apontamento'}
 }
 function hoursOpenClosureModal(reopen){
