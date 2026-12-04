@@ -1153,6 +1153,44 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
  .setup-actions{flex-direction:column}
 }
 
+
+/* Admin setup horizontal composition refinement */
+.login-shell:has(.setup-card){max-width:1320px;grid-template-columns:minmax(0,.76fr) minmax(680px,1fr);gap:clamp(28px,4vw,64px)}
+.login-card-wrap:has(.setup-card){max-width:760px}
+.setup-card{padding:30px 34px}
+.setup-card .lg-brand{margin-bottom:17px}
+.setup-card .lg-intro{margin-bottom:13px}
+.setup-card .lg-intro h2{font-size:25px}
+.setup-card .lg-intro p{max-width:580px;font-size:12px}
+.setup-card .setup-explainer{margin:0 0 14px;padding:10px 13px;font-size:11px;line-height:1.45}
+.setup-card .setup-step{gap:12px}
+.setup-card .setup-step-head{margin:0 0 2px}
+.setup-card .setup-step-head small{max-width:540px}
+.setup-card .auth-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.setup-card .auth-fields label{font-size:11px;gap:5px}
+.setup-card .auth-fields .wide{grid-column:1/-1}
+.setup-card .auth-fields .input{height:44px;padding:0 12px;font-size:13px}
+.setup-card .field-help{font-size:9.5px;line-height:1.3;margin-top:3px}
+.setup-card .setup-actions{margin-top:2px}
+.setup-card .setup-actions .btn{min-height:44px}
+.setup-card .lg-footnote{margin-top:13px}
+.setup-card .lg-err{font-size:11px}
+@media(max-width:1100px) and (min-width:851px){
+ .login-shell:has(.setup-card){max-width:980px;grid-template-columns:minmax(0,.55fr) minmax(570px,1fr);gap:24px}
+ .login-card-wrap:has(.setup-card){max-width:640px}
+ .setup-card{padding:25px 26px}
+}
+@media(max-width:850px){
+ .login-shell:has(.setup-card){width:min(720px,100%);grid-template-columns:1fr;gap:8px}
+ .login-shell:has(.setup-card) .login-story{display:none}
+ .login-card-wrap:has(.setup-card){max-width:720px}
+}
+@media(max-width:560px){
+ .setup-card{padding:21px 18px}
+ .setup-card .auth-fields{grid-template-columns:1fr}
+ .setup-card .auth-fields .wide{grid-column:auto}
+}
+
 </style>
 </head>
 <body>
@@ -3180,12 +3218,12 @@ function openAuth(mode){
  const brand='<div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Um espaço de trabalho para o time criativo</small></div></div>';
  if(mode==='bootstrap'){
   const card='<div class="lg-card setup-card">'+brand+
-  '<div class="lg-intro"><h2>Vamos configurar seu acesso.</h2><p>Você será o administrador principal da plataforma. Esta configuração acontece uma única vez.</p></div>'+
-  '<div class="setup-explainer">'+IC('info')+'<span>O código de configuração é uma chave temporária fornecida para ativar a conta. Você não cria esse código. Seu login e sua senha serão definidos na próxima etapa.</span></div>'+
+  '<div class="lg-intro"><h2>Vamos configurar seu acesso.</h2><p>Configure seu acesso de administrador principal em duas etapas.</p></div>'+
+  '<div class="setup-explainer">'+IC('info')+'<span>A chave temporária libera esta ativação uma única vez. Seu código de login e sua senha são criados por você na etapa seguinte.</span></div>'+
   '<div class="setup-progress" aria-label="Etapas da configuração"><span class="active" data-progress="1"></span><span data-progress="2"></span></div>'+
   '<form id="masterBootstrapForm" class="lg-form">'+
-  '<section class="setup-step" data-setup-step="1"><div class="setup-step-head"><span class="setup-step-number">1</span><div><b>Informe o código de ativação</b><small>Use o código temporário recebido pelo responsável pela configuração.</small></div></div>'+
-  '<label>Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required placeholder="Cole aqui o código de ativação"><span class="field-help">É de uso único e não será seu código de login.</span></label>'+
+  '<section class="setup-step" data-setup-step="1"><div class="setup-step-head"><span class="setup-step-number">1</span><div><b>Informe o código de ativação</b><small>Cole a chave temporária que foi gerada para você.</small></div></div>'+
+  '<label>Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required placeholder="Cole aqui o código de ativação"><span class="field-help">Uso único. Depois da ativação, você não precisará dela novamente.</span></label>'+
   '<div class="setup-actions"><button class="btn btn-primary" type="button" data-setup-next>Continuar '+IC('arrow',15)+'</button><button class="btn btn-ghost" type="button" data-bootstrap-back>Voltar ao login</button></div></section>'+
   '<section class="setup-step" data-setup-step="2" hidden><div class="setup-step-head"><span class="setup-step-number">2</span><div><b>Crie sua conta de administrador</b><small>Agora escolha os dados que usará para entrar na plataforma.</small></div></div>'+
   '<div class="auth-fields" data-setup-fields>'+
