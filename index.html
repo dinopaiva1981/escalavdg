@@ -2042,7 +2042,7 @@ function renderSelbar(){renderDock();const el=document.getElementById('selbar');
  const nd2=nextDuty(p);el.innerHTML=`<b>${esc(p.name)}</b>${nd2?`<span class="nx">Próximo plantão: <b>${WD[nd2.getDay()].toLowerCase()} ${dm(iso(nd2))}</b> · ${relDay(nd2)}</span>`:''}<span class="st">${ORDER.filter(k=>c[k]).map(k=>`<i class="sw s-${k}" title="${ST[k].l}">${c[k]} ${ST[k].s}</i>`).join('')}</span><button type="button" class="btn btn-sm btn-ghost" data-pp="${p.id}" title="PDF com a escala do ano desta pessoa">${IC('file',13)}Escala de ${esc(p.name)}</button><button type="button" class="btn btn-sm btn-ghost btn-icon" data-selrow="${p.id}" aria-label="Limpar seleção">${IC('x',13)}</button>`;el.classList.add('on')}
 let ME=null;try{ME=localStorage.getItem('esc-me')}catch(e){}
 function meP(){return ME&&S.people.find(p=>p.id===ME&&p.active!==false)||null}
-function setMe(id){ME=id||null;try{id?localStorage.setItem('esc-me',id):localStorage.removeItem('esc-me')}catch(e){}const selected=meP();V.grp=selected?grpM(selected):'Todos';V.sel=ME;queueWeekendShiftChanges(TD);renderEscala();setTimeout(showPendingShiftNotice,40)}
+function setMe(id){const bound=hoursSigned()&&HRS.profile&&HRS.profile.person_id;if(!bound||id!==bound)return;ME=bound;try{localStorage.setItem('esc-me',bound)}catch(e){}const selected=meP();V.grp=selected?grpM(selected):'Todos';V.sel=ME;queueWeekendShiftChanges(TD);renderEscala();setTimeout(showPendingShiftNotice,40)}
 /* Detecta mudanças reais no rodízio comparando os plantões publicados de sábado e domingo. */
 const SHIFT_ACK_PREFIX='esc-shift-ack-v1:';
 const SHIFT_SNAPSHOT_PREFIX='esc-shift-snapshot-v3:';
@@ -2162,8 +2162,8 @@ function showPendingShiftNotice(){
  });
 }
 function stLabel(p,d){const s=status(p,d),h=dayHours(p,d,s),ho=isHome(p,d,s);return{s,h,ho,t:(s==='P'?'Plantão':s==='T'?'Trabalho':ST[s].l)+(ho?' · home office':'')}}
-function renderMe(){const el=document.getElementById('me');if(!RO()||!S.people.length){el.innerHTML='';return}const p=meP();
- if(!p){el.innerHTML=`<div class="card meask">${IC('users',18)}<div><b>Veja a sua escala em destaque</b><span>Escolha seu nome uma vez — fica salvo neste aparelho.</span></div><select class="input" id="meSel" aria-label="Seu nome"><option value="">Selecione seu nome</option>${S.people.filter(x=>x.active!==false).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>`;return}
+function renderMe(){const el=document.getElementById('me');if(!RO()||!S.people.length||!hoursSigned()||!HRS.profile){el.innerHTML='';return}const bound=HRS.profile.person_id,p=bound?S.people.find(x=>x.id===bound&&x.active!==false):null;
+ if(!p){el.innerHTML='<div class="card meask">'+IC('users',18)+'<div><b>Escala pessoal indisponível</b><span>Seu acesso ainda não está vinculado a uma pessoa. Peça ao Admin Master para revisar seu cadastro.</span></div></div>';return}
  const t=today(),td=stLabel(p,t),g=groupAt(p,iso(t)),nd=nextDuty(p),vs=(p.vac||[]).filter(v=>v.s&&v.e&&v.e>=iso(t)).sort((a,b)=>a.s<b.s?-1:1)[0],onVac=vs&&vs.s<=iso(t);
  const strip=[...Array(14)].map((_,i)=>{const d=addD(t,i);if(LOCK(d))return`<div class="md lk"><span class="w">${WD[d.getDay()]}</span><b>${d.getDate()}</b><em>a definir</em></div>`;const x=stLabel(p,d),hl=holOn(d);return`<div class="md s-${x.s}${x.ho?' ho':''}${i===0?' today':''}${d.getDay()%6===0?' we':''}" title="${WDL[d.getDay()]}, ${d.toLocaleDateString('pt-BR')}${x.ho?' · home office':''}${hl?' · '+hl.name:''}">${x.ho?`<i class="mho">${IC('home',11)}</i>`:''}<span class="w">${i===0?'Hoje':i===1?'Amanhã':WD[d.getDay()]}</span><b>${d.getDate()}</b><em>${x.h?fmtH(x.h.s)+'–'+fmtH(x.h.e):x.ho?'Home office':ST[x.s].s==='F'?'Folga':ST[x.s].s==='FÉ'?'Férias':ST[x.s].s==='FC'?'F. comp.':x.t}</em>${hl?'<i>★</i>':''}</div>`}).join('');
  el.innerHTML=`<div class="card mecard" style="--g:var(--g${g})"><div class="me-h"><span class="av">${esc(initials(p.name))}</span><div class="me-n"><span>Minha escala</span><b>${esc(p.name)}</b><small>${gname(g)}${p.role?' · '+esc(p.role):''}</small></div>
@@ -2171,8 +2171,8 @@ function renderMe(){const el=document.getElementById('me');if(!RO()||!S.people.l
   <div class="me-k"><span>Próximo plantão</span><b>${nd?`${WD[nd.getDay()]} ${dm(iso(nd))}`:'—'}</b><small>${nd?relDay(nd)+((h=>h?' · '+h.s+'–'+h.e:'')(dayHours(p,nd,'P'))):''}</small></div>
   <div class="me-k"><span>${onVac?'De férias até':'Próximas férias'}</span><b>${vs?(onVac?dm(vs.e):dm(vs.s)):'—'}</b><small>${vs?(onVac?'aproveite!':relDay(pISO(vs.s))+' · '+nDays(vs.s,vs.e)+' dias'):'nenhuma agendada'}</small></div></div>
   <div class="me-strip">${strip}</div>
-  <div class="me-a"><button type="button" class="btn btn-primary btn-sm" data-pp="${p.id}">${IC('file',14)}Minha escala ${V.y} em PDF</button><button type="button" class="btn btn-ghost btn-sm" data-ics="${p.id}">${IC('cal',14)}Adicionar à minha agenda</button><button type="button" class="btn btn-ghost btn-sm me-sw" data-meswap>Não é você? Trocar</button></div></div>`}
-document.addEventListener('change',e=>{if(e.target.id==='meSel'&&e.target.value){setMe(e.target.value);toast('Pronto! Sua linha fica em destaque na escala.')}});
+  <div class="me-a"><button type="button" class="btn btn-primary btn-sm" data-pp="${p.id}">${IC('file',14)}Minha escala ${V.y} em PDF</button><button type="button" class="btn btn-ghost btn-sm" data-ics="${p.id}">${IC('cal',14)}Adicionar à minha agenda</button></div></div>`}
+/* A identificação pessoal vem exclusivamente do vínculo autenticado; não há seletor de colaborador. */
 /* agenda (.ics): plantões, dias com horário especial e férias dos próximos 13 meses */
 function icsFor(p){const t=today(),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Escala 5x2 Videografismo//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Escala · '+p.name];
  const dt=(d,h)=>iso(d).replace(/-/g,'')+(h?'T'+h.replace(':','')+'00':''),ev=(uid,sum,d1,d2,h1,h2)=>{L.push('BEGIN:VEVENT','UID:'+uid+'@escala5x2','DTSTAMP:'+stamp,h1?'DTSTART:'+dt(d1,h1):'DTSTART;VALUE=DATE:'+dt(d1),h1?'DTEND:'+dt(h2<=h1?addD(d2,1):d2,h2):'DTEND;VALUE=DATE:'+dt(addD(d2,1)),'SUMMARY:'+sum,'END:VEVENT')};
@@ -3445,7 +3445,7 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-admin
  const dp=t.closest('[data-delp]');if(dp){const p=S.people.find(x=>x.id===dp.dataset.delp);return commit(()=>{S.people=S.people.filter(x=>x!==p);Object.keys(S.ov).forEach(k=>{if(k.startsWith(p.id+'|'))delete S.ov[k]});if(V.sel===p.id)V.sel=null},`${p.name} removido(a)`)}
  if(t.closest('[data-tipsok]')){try{localStorage.setItem('esc-tips-v6','1')}catch(e){}document.getElementById('tips').hidden=true;document.querySelector('.foot-tip').hidden=false;return}
  const ic=t.closest('[data-ics]');if(ic){const p=S.people.find(x=>x.id===ic.dataset.ics);download(new Blob([icsFor(p)],{type:'text/calendar'}),`Escala_${p.name.replace(/\W+/g,'_')}.ics`);return toast('Abra o arquivo baixado para adicionar plantões e férias à sua agenda')}
- if(t.closest('[data-meswap]'))return setMe(null);
+
  const pp=t.closest('[data-pp]');if(pp)return busy(pp,()=>pdfPersonExport(pp.dataset.pp));
  const x=t.closest('[data-x]');if(x){const a=x.dataset.x;
   if((a==='xm'||a==='xy')&&RO())return toast('Disponível apenas para o gestor.');if(a==='xm')return busy(x,xlsxMonth);if(a==='xy')return busy(x,xlsxYear);if(a==='hx')return busy(x,xlsxHoursReport);if(a==='hp')return busy(x,pdfHoursReport);if(a==='pm')return busy(x,()=>pdfExport('m'));if(a==='py')return toast('O PDF anual não está disponível. Baixe o PDF do mês em visualização.');if(a==='pv')return busy(x,()=>pdfExport('v'));if(['bk','vers'].includes(a)&&!isAdminMaster())return toast('Disponível apenas para Admin Master.');if(RO()&&['cm','rs','pub','pw','ghpub','ghcfg'].includes(a))return toast('Disponível apenas para o gestor.');if(a==='bk')return backup();if(a==='vers')return openVersions();if(a==='pub')return publishTeam();if(a==='ghcfg')return openGh();if(a==='ghpub')return ghPublishUI(x);
@@ -3534,7 +3534,7 @@ function applyRole(){
  if(RO()&&!hoursManager()&&!canManageSchedule()&&V.tab==='pessoas'){V.tab='';go('escala')}
  const saved=document.getElementById('saved');if(saved)saved.hidden=RO();
  const chip=document.getElementById('roleChip');
- const label=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':'Colaborador';
+ const label=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':(HRS.profile&&HRS.profile.display_name)||'Colaborador';
  if(chip){chip.innerHTML=authenticated?`${IC('users',14)}<span>${label}</span><em>Sair</em>`:`${IC('users',14)}<span>Entrar</span><em>Login</em>`;chip.title=authenticated?'Encerrar sessão':'Entrar na plataforma'}
  closePop();renderTips();renderAll();moveInd();if(RO()&&authenticated)setTimeout(showPendingShiftNotice,80);
 }
@@ -3744,12 +3744,12 @@ function closeOnb(){try{localStorage.setItem(onbKey(),'1')}catch(e){}document.ge
 function renderOnb(){const sl=ONB[OB.role],[ill,title,text,extra]=sl[OB.i],last=OB.i===sl.length-1,el=document.getElementById('onb');
  el.innerHTML=`<div class="onb-card"><div class="onb-art">${ILL[ill]}<span class="onb-step">${OB.i+1} / ${sl.length}</span></div><div class="onb-body" key="${OB.i}">
   <span class="onb-k">${OB.role==='gestor'?'Guia do gestor':'Primeiros passos'}</span><h2>${title}</h2><p>${text}</p>
-  ${extra==='me'?`<label class="onb-me"><span>Quem é você?</span><select class="input" id="onbMe"><option value="">Escolher depois</option>${S.people.filter(p=>p.active!==false).map(p=>`<option value="${p.id}" ${p.id===ME?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>`:''}
+  
   <div class="onb-dots">${sl.map((_,k)=>`<button type="button" class="${k===OB.i?'on':''}" data-onbgo="${k}" aria-label="Passo ${k+1}"></button>`).join('')}</div>
   <div class="onb-f"><button type="button" class="btn btn-ghost" data-onbskip>${last?'Fechar':'Pular'}</button>${OB.i?`<button type="button" class="btn btn-ghost" data-onbgo="${OB.i-1}">Voltar</button>`:''}<button type="button" class="btn btn-primary" ${last?'data-onbdone':`data-onbgo="${OB.i+1}"`}>${last?'Começar':'Próximo'} ${IC('arrow',15)}</button></div></div></div>`;
  setTimeout(()=>{const b=el.querySelector('.btn-primary');b&&b.focus()},30)}
 document.getElementById('onb').addEventListener('click',e=>{const g=e.target.closest('[data-onbgo]');if(g){OB.i=+g.dataset.onbgo;return renderOnb()}if(e.target.closest('[data-onbskip]')||e.target.closest('[data-onbdone]')||e.target.id==='onb')closeOnb()});
-document.getElementById('onb').addEventListener('change',e=>{if(e.target.id==='onbMe'){if(e.target.value)setMe(e.target.value);else setMe(null)}});
+/* O onboarding não permite trocar a identidade vinculada à conta. */
 document.getElementById('onb').addEventListener('keydown',e=>{const n=ONB[OB.role].length;if(e.key==='ArrowRight'&&OB.i<n-1){OB.i++;renderOnb()}else if(e.key==='ArrowLeft'&&OB.i>0){OB.i--;renderOnb()}else if(e.key==='Escape')closeOnb();e.stopPropagation()});
 document.getElementById('helpBtn').addEventListener('click',()=>openOnb(true));
 /* ============ secure startup ============ */
