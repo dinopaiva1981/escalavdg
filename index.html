@@ -1594,6 +1594,77 @@ tfoot td small{font-size:10.5px}
 .daily-cookie-art{display:flex;align-items:flex-end;justify-content:center;min-height:300px;border:0;border-radius:0;background:transparent;overflow:visible}
 .daily-cookie-gif{display:block;width:min(100%,300px);max-width:300px;height:auto;max-height:340px;object-fit:contain;animation:none!important;transform:none!important;filter:drop-shadow(0 3px 2px #0005) drop-shadow(0 14px 10px #0003)}
 @media(max-width:620px){.daily-reminder-card{grid-template-columns:1fr;gap:8px}.daily-cookie-art{min-height:230px;max-height:none}.daily-cookie-gif{width:min(100%,260px);max-width:260px;max-height:270px}.daily-reminder-copy h2{font-size:22px}.daily-reminder-copy p{font-size:13px}}
+
+/* Cooke · arte ampliada e grafismos */
+.daily-reminder-card{
+ grid-template-columns:minmax(245px, .82fr) minmax(0,1.35fr);
+ gap:30px;
+ width:min(860px,100%);
+ padding:30px;
+}
+.daily-cookie-art{
+ position:relative;
+ display:grid;
+ place-items:center;
+ min-height:330px;
+ overflow:visible;
+ border-radius:0;
+ isolation:isolate;
+ background:transparent;
+}
+.daily-cookie-art:before{
+ content:"";
+ position:absolute;
+ z-index:-2;
+ width:min(92%,310px);
+ aspect-ratio:1;
+ border-radius:50%;
+ background:radial-gradient(circle at 48% 45%,color-mix(in srgb,var(--ac) 32%,transparent) 0%,color-mix(in srgb,var(--ac) 18%,transparent) 48%,transparent 72%);
+ filter:blur(5px);
+}
+.daily-cookie-art:after{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ width:78%;
+ height:78%;
+ border-radius:50%;
+ background:
+  linear-gradient(112deg,transparent 0 18%,color-mix(in srgb,var(--ac) 76%,transparent) 18.4% 19.2%,transparent 19.6% 100%),
+  linear-gradient(145deg,transparent 0 72%,color-mix(in srgb,var(--vio) 38%,transparent) 72.4% 73.1%,transparent 73.5% 100%);
+ opacity:.8;
+ clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+}
+.daily-cookie-gif{
+ position:relative;
+ z-index:1;
+ display:block;
+ width:min(100%,285px);
+ max-width:none;
+ height:auto;
+ object-fit:contain;
+ image-rendering:auto;
+ transform-origin:50% 65%;
+ animation:cookieBob 3.2s ease-in-out infinite;
+ filter:drop-shadow(0 18px 13px #0006) drop-shadow(0 0 18px color-mix(in srgb,var(--ac) 16%,transparent));
+}
+@media(max-width:620px){
+ .daily-reminder-card{
+  grid-template-columns:1fr;
+  gap:6px;
+  padding:17px;
+  max-width:440px;
+ }
+ .daily-cookie-art{
+  min-height:205px;
+  max-height:none;
+ }
+ .daily-cookie-gif{
+  width:min(72vw,205px);
+  max-height:205px;
+ }
+}
+
 </style>
 </head>
 <body>
