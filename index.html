@@ -2929,7 +2929,7 @@ let rsArm=0;
 
 
 /* ============ HORAS E DEMANDAS · autenticação e persistência ============ */
-const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles:[],adminAccounts:[],month:todayISO().slice(0,7),projectFilter:'',personFilter:'',loading:false,initialized:false,error:'',refreshing:false,pendingDate:null,closure:null,closureEvents:[],periodStats:null,realtimeChannel:null,scaleChannel:null,refreshAgain:false,reminderChecking:false,reminderDismissed:false,dailyPending:[]};
+const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles:[],adminAccounts:[],month:todayISO().slice(0,7),projectFilter:'',personFilter:'',loading:false,initialized:false,error:'',refreshing:false,pendingDate:null,closure:null,closureEvents:[],periodStats:null,realtimeChannel:null,scaleChannel:null,refreshAgain:false,reminderChecking:false,reminderDismissed:false,dailyPending:[],onboardingAfterReminder:false};
 const SSV={version:0,priv:null,shiftbaseline:null,loaded:false,busy:false,timer:null,lastSig:'',updatedAt:null};
 const hEsc=v=>esc(String(v??''));
 const hoursCfg=()=>Object.assign({url:'https://gybdcnxirnjrzdmrpncl.supabase.co',anonKey:'sb_publishable_V1W289gT-C1spf8R80c3og_LCNjJ41N'},S.cfg&&S.cfg.hoursDb||{});
@@ -2993,8 +2993,12 @@ async function hoursLoadProfile(session){
 async function completeAuthenticatedFlow(session){
  const p=await hoursLoadProfile(session);if(!p)return;
  if(p.must_change_password){document.body.classList.remove('auth-checking');showPasswordChange();return}
- await scaleLoad();document.getElementById('login').hidden=true;document.body.classList.remove('auth-checking','auth-locked');
- applyRole();await refreshHours(false);renderAll();
+ await scaleLoad();
+ if(p.person_id){const person=S.people.find(x=>x.id===p.person_id&&x.active!==false);if(person){ME=person.id;V.sel=person.id;V.grp=grpM(person,V.y,V.m)}}
+ document.getElementById('login').hidden=true;document.body.classList.remove('auth-checking','auth-locked');
+ applyRole();renderAll();
+ if(RO()&&p.role==='collaborator'){await hoursCheckDailyReminder();if(HRS.dailyPending.length)HRS.onboardingAfterReminder=true;else openOnb(false)}else openOnb(false);
+ await refreshHours(false);
 }
 async function hoursInit(){
  try{
@@ -3109,7 +3113,7 @@ function dailyReminderMascot(){return '<svg class="daily-cookie-svg" viewBox="0 
 function closeDailyReminder(){const el=document.getElementById('dailyReminder');if(el)el.hidden=true}
 function renderDailyReminder(days){
  const el=document.getElementById('dailyReminder');if(!el)return;
- if(!days.length){el.hidden=true;HRS.reminderDismissed=false;return}
+ if(!days.length){el.hidden=true;HRS.reminderDismissed=false;if(HRS.onboardingAfterReminder){HRS.onboardingAfterReminder=false;setTimeout(()=>openOnb(false),180)}return}
  if(HRS.reminderDismissed)return;
  const shown=days.slice(0,6),more=days.length-shown.length;
  el.innerHTML='<div class="daily-reminder-card"><div class="daily-cookie-art">'+dailyReminderMascot()+'</div><div class="daily-reminder-copy"><span class="daily-reminder-k">Lembrete do Cookie · apontamentos</span><h2 id="dailyReminderTitle">Ei! Tem dia sem apontamento.</h2><p>Você tem '+days.length+' dia(s) de trabalho aguardando registro. Vamos deixar tudo em dia? Folgas e compensações não entram nesta lista.</p><div class="daily-reminder-list">'+shown.map(d=>'<div class="daily-reminder-day"><b>'+hoursDateLabel(d)+'</b><button type="button" data-daily-date="'+d+'">Registrar dia</button></div>').join('')+(more?'<div class="daily-reminder-day"><span>+'+more+' outros dias pendentes</span></div>':'')+'</div><div class="daily-reminder-foot"><button type="button" class="btn btn-ghost" data-daily-dismiss>Agora não</button><button type="button" class="btn btn-primary" data-daily-date="'+days[0]+'">Começar pelo mais antigo</button></div></div></div>';
@@ -3128,7 +3132,7 @@ async function hoursCheckDailyReminder(){
  }catch(e){console.warn('Lembrete diário não pôde ser verificado:',e)}
  finally{HRS.reminderChecking=false}
 }
-document.getElementById('dailyReminder').addEventListener('click',e=>{const b=e.target.closest('[data-daily-date]');if(b){const date=b.dataset.dailyDate;HRS.reminderDismissed=false;closeDailyReminder();openHoursEntry(date);return}if(e.target.closest('[data-daily-dismiss]')){HRS.reminderDismissed=true;closeDailyReminder()}});
+document.getElementById('dailyReminder').addEventListener('click',e=>{const b=e.target.closest('[data-daily-date]');if(b){const date=b.dataset.dailyDate;HRS.reminderDismissed=false;closeDailyReminder();openHoursEntry(date);return}if(e.target.closest('[data-daily-dismiss]')){HRS.reminderDismissed=true;closeDailyReminder();if(HRS.onboardingAfterReminder){HRS.onboardingAfterReminder=false;setTimeout(()=>openOnb(false),180)}}});
 
 async function refreshHours(showToast){
  if(!hoursSigned()&&HRS.client){try{const ss=await HRS.client.auth.getSession();if(ss.data&&ss.data.session)await hoursLoadProfile(ss.data.session)}catch(e){}}
