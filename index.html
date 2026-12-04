@@ -3227,8 +3227,8 @@ function openAuth(mode){
   '<div class="setup-explainer">'+IC('info')+'<span>A chave temporária libera esta ativação uma única vez. Seu código de login e sua senha são criados por você na etapa seguinte.</span></div>'+
   '<div class="setup-progress" aria-label="Etapas da configuração"><span class="active" data-progress="1"></span><span data-progress="2"></span></div>'+
   '<form id="masterBootstrapForm" class="lg-form">'+
-  '<section class="setup-step" data-setup-step="1"><div class="setup-step-head"><span class="setup-step-number">1</span><div><b>Informe o código de ativação</b><small>Cole a chave temporária que foi gerada para você.</small></div></div>'+
-  '<label>Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required placeholder="Cole aqui o código de ativação"><span class="field-help">Uso único. Depois da ativação, você não precisará dela novamente.</span></label>'+
+  '<section class="setup-step" data-setup-step="1"><div class="setup-step-head"><span class="setup-step-number">1</span><div><b>Informe o código de ativação</b><small>Cole a chave temporária que foi gerada para você. Ela será conferida ao concluir a ativação.</small></div></div>'+
+  '<label>Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required placeholder="Cole aqui o código de ativação"><span class="field-help">Uso único. O sistema valida a chave quando você concluir a ativação.</span></label>'+
   '<div class="setup-actions"><button class="btn btn-primary" type="button" data-setup-next>Continuar '+IC('arrow',15)+'</button><button class="btn btn-ghost" type="button" data-bootstrap-back>Voltar ao login</button></div></section>'+
   '<section class="setup-step" data-setup-step="2" hidden><div class="setup-step-head"><span class="setup-step-number">2</span><div><b>Crie sua conta de administrador</b><small>Agora escolha os dados que usará para entrar na plataforma.</small></div></div>'+
   '<div class="auth-fields" data-setup-fields>'+
