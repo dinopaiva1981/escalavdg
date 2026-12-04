@@ -1693,14 +1693,12 @@ tfoot td small{font-size:10.5px}
     <div class="card xc"><div class="thumb xl" id="th4"></div><div><h3>Relatório geral de demandas</h3><p>Planilha ou PDF com os apontamentos do período, separados por pessoa e projeto.</p><div class="btns"><button class="btn btn-primary" data-x="hx">Planilha geral (.xlsx)</button><button class="btn btn-ghost" data-x="hp">PDF no padrão visual</button></div></div></div>
     <div class="card xc"><div class="thumb" id="th3"></div><div><h3>PDF do mês</h3><p>A3 horizontal com indicadores, plantões de fim de semana, feriados e férias do mês.</p><div class="btns"><button class="btn btn-primary" data-x="pm">Baixar PDF</button></div></div></div>
   </div>
-  <div class="sect-t gonly">Sincronização</div>
+  <div class="sect-t gonly">Sincronização e backup</div>
   <div class="xgrid gonly">
     <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-save"></use></svg></div><div style="flex:1;min-width:0"><h3>Dados atualizados em tempo real</h3><p>A escala, as pessoas, as férias e os ajustes são sincronizados automaticamente pelo banco compartilhado. Os apontamentos e projetos também são atualizados em tempo real. Não é necessário publicar manualmente as alterações de conteúdo.</p><p class="hint">A publicação pelo GitHub Pages é reservada às atualizações do código da plataforma e acontece automaticamente após a integração de uma versão aprovada.</p><div id="syncStatus" class="hint"></div></div></div>
-  </div>
-  <div id="masterBackupTools" hidden>
-    <div class="sect-t">Backup e versões</div>
-    <div class="xgrid">
-      <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-save"></use></svg></div><div><h3>Backup da escala</h3><p>Baixe ou restaure pessoas, grupos, jornadas, férias e ajustes manuais em um arquivo .json. Disponível somente para o Admin Master.</p><div class="btns"><button class="btn btn-ghost" data-x="bk">Baixar backup</button><button class="btn btn-ghost" data-x="vers">Versões salvas</button><label class="btn btn-ghost">Restaurar<input type="file" accept=".json,application/json" hidden="" id="restoreIn"></label></div></div></div>
+    <div id="masterBackupTools" class="card xc" hidden>
+      <div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-save"></use></svg></div>
+      <div><h3>Backup da escala</h3><p>Baixe ou restaure pessoas, grupos, jornadas, férias e ajustes manuais em um arquivo .json. Disponível somente para o Admin Master.</p><div class="btns"><button class="btn btn-ghost" data-x="bk">Baixar backup</button><button class="btn btn-ghost" data-x="vers">Versões salvas</button><label class="btn btn-ghost">Restaurar<input type="file" accept=".json,application/json" hidden="" id="restoreIn"></label></div></div>
     </div>
   </div>
   <div class="sect-t gonly">Ajustes manuais</div>
