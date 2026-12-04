@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head>
-<meta charset="utf-8">
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Escala 5×2 · Videografismo</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -997,8 +996,7 @@ main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
  .hours-filterbar label,.hours-filterbar .input{width:100%}
  .hours-filterbar #hoursFilterMeta{margin-left:0}
  .hours-admin-head{align-items:flex-start;flex-direction:column}
- .hours-report .toolbar{align-items:flex-start;flex-direction:column}
- .hours-entry-row{align-items:flex-start;flex-wrap:wrap}
+ .hours-report .toolbar{align-items:flex-start;flex-direction:column} .hours-entry-row{align-items:flex-start;flex-wrap:wrap}
  .hours-entry-row .hours-actions{width:100%;justify-content:flex-end}
 }
 
@@ -1428,6 +1426,92 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
  .admin-grid>.card{padding:16px}.admin-credentials{margin:0 14px 14px}
 }
 @media(prefers-reduced-motion:reduce){.login-shell:before,.login-shell:after,.login-orbit:before,.login-orbit:after,.orbit-core,.lg-card>*,.lg-brand .logo,.lg-form .btn-primary:after,.hours-auth-box:before,.admin-credentials{animation:none!important}}
+
+/* ============ Auditoria visual · refinamentos transversais ============
+   1) contraste AA  2) escala tipográfica mínima  3) foco/teclado  4) conforto (toque, movimento, seleção)  5) acabamento */
+:root{--r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:22px;--h-sm:32px;--h-md:36px;--h-lg:44px;--fa:#868697;--F-tx:#878797}
+html[data-theme=light]{--fa:#6c6c73;--F-tx:#66666d;--T-tx:#147b3b;--P-tx:#ba3e0c;--HO-tx:#0e7490}
+html{scrollbar-gutter:stable;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{text-rendering:optimizeLegibility;background-image:radial-gradient(1100px 520px at 92% -12%,rgba(139,92,246,.07),transparent 62%),radial-gradient(820px 460px at -6% -4%,rgba(200,255,77,.04),transparent 62%);background-attachment:fixed;background-repeat:no-repeat}
+html[data-theme=light] body{background-image:radial-gradient(1100px 520px at 92% -12%,rgba(124,58,237,.05),transparent 62%),radial-gradient(820px 460px at -6% -4%,rgba(132,204,22,.07),transparent 62%)}
+h1,h2,h3{text-wrap:balance}p,.hint,.rule{text-wrap:pretty}
+td,th,.num,.kpi .num,.c,.hours-table .h-time{font-variant-numeric:tabular-nums}
+::selection{background:color-mix(in srgb,var(--ac) 38%,transparent);color:var(--tx)}
+input,textarea{caret-color:var(--ac-ink)}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--ac-ink)}
+::placeholder{color:var(--fa);opacity:1}
+:where(button,a,summary,select,textarea,input,[role=button],[tabindex]):focus-visible{outline:2px solid var(--ac-ink);outline-offset:2px;border-radius:inherit}
+.c:focus-visible{outline-offset:-2px}
+.input:focus-visible,.lg-form .input:focus-visible{outline:0}
+:where(button,.btn):disabled,.btn[disabled]{opacity:.5;cursor:not-allowed;filter:saturate(.7)}
+.card{transition:border-color .2s,box-shadow .2s}
+.hours-form .input,.admin-grid .hours-form .input{height:var(--h-lg);min-height:var(--h-lg)}
+.hours-form textarea.input{height:auto;min-height:96px}
+@media(pointer:coarse){.btn,.btn-sm{min-height:40px}.input,select.input{min-height:42px}.seg button{min-height:34px}.tab{min-height:40px}.hours-actions button{min-height:36px}}
+@media(max-width:640px){.lg-form .input,.hours-form .input,.hours-filterbar .input,.hours-auth-fields .input,.admin-grid .input{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* escala tipográfica: nenhum texto de interface abaixo de 10,5px (micro-rótulos) e rótulos de 11px */
+.tab .badge{font-size:11px}
+.crawl-label{font-size:11px}
+.now-c .lbl{font-size:11px}
+.ava i{font-size:10.5px}
+.sw{font-size:10.5px}
+.grid thead th .wd{font-size:10.5px}
+.grid thead .namecol{font-size:11px}
+.grid thead .tot{font-size:10.5px}
+.pname .m{font-size:11px}
+.c{font-size:11px}
+.c.hh{font-size:11px}
+.c .f{font-size:10.5px}
+tr.grow .gl{font-size:11px}
+tfoot td small{font-size:10.5px}
+.hob-s kbd{font-size:10.5px}
+.plantao-rule-label small{font-size:10.5px}
+.jr-l small{font-size:11px}
+.chip .chho{font-size:11px}
+.cov-b em{font-size:10.5px}
+.cp-origin{font-size:11px}
+.cp-t th{font-size:11px}
+.cp-day em i{font-size:11px}
+.opt kbd{font-size:11px}
+.pop-st{font-size:11px}
+.cand .av{font-size:11px}
+.cand small{font-size:11px}
+.cand em{font-size:10.5px}
+.pop-tip{font-size:11px}
+.hed-t span{font-size:11px}
+.me-n span,.me-k span,.me-now span{font-size:11px}
+.md .w{font-size:10.5px}
+.md em{font-size:11px}
+.md i{font-size:10px}
+.dk-s span{font-size:10.5px}
+.lv{font-size:11px}
+.ill .i-tt{font-size:10px}
+.day .htag{font-size:11px}
+.day .plist span{font-size:11px}
+.vlabels{font-size:10.5px}
+.fld label{font-size:11px}
+.tl-row.grp .who{font-size:11px}
+.list th{font-size:11px}
+.now .lbl{font-size:11px}
+.wknav em{font-size:11px}
+.grid.wkm thead th .wd{font-size:11px}
+.grid thead th .mo{font-size:10.5px}
+.rel-l em{font-size:11px}
+.grid:not(.wkm) thead th .wd{font-size:11px}
+.grid:not(.wkm) thead .tot{font-size:11px}
+.grid:not(.wkm) tfoot td small{font-size:10.5px}
+.grid:not(.wkm) tbody tr.prow .c .f{font-size:11px}
+.grid:not(.wkm) tbody tr.prow .c{font-size:11px}
+.hours-table th{font-size:11px}
+.hours-project-row .inactive{font-size:10.5px}
+.hours-closure-title small{font-size:10.5px}
+.lg-form .auth-divider{font-size:10.5px}
+.lg-footnote{font-size:11px}
+.setup-card .field-help{font-size:11px}
+.hours-kpi-note{font-size:11px}
+#hoursWorkspace>.kpis .kpi .k{font-size:11px}
+.hours-filterbar label{font-size:11px}
 </style>
 </head>
 <body>
@@ -1613,7 +1697,7 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
   <div id="masterBackupTools" hidden>
     <div class="sect-t">Backup e versões</div>
     <div class="xgrid">
-      <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-save"></use></svg></div><div><h3>Backup completo do sistema</h3><p>Inclui escala compartilhada, projetos, apontamentos, fechamentos, perfis de acesso e histórico de auditoria. Senhas, tokens e códigos de login não são exportados.</p><div class="btns"><button class="btn btn-primary" data-x="sysbk">Gerar backup completo</button><button class="btn btn-ghost" data-x="syslist">Atualizar lista</button><button class="btn btn-ghost" data-x="bk">Backup local da escala</button><button class="btn btn-ghost" data-x="vers">Versões deste navegador</button><label class="btn btn-ghost">Restaurar escala local<input type="file" accept=".json,application/json" hidden="" id="restoreIn"></label></div><div id="systemBackupList" class="hint" style="margin-top:12px">Backups em nuvem: carregue a lista para consultar os arquivos disponíveis.</div><p class="hint">Retenção automática: 30 diários, 12 mensais e 5 anuais. Armazenamento privado, acesso exclusivo ao Admin Master. O download valida a integridade SHA-256 antes de entregar o arquivo; a restauração registra a operação na auditoria.</p></div></div>
+      <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-save"></use></svg></div><div><h3>Backup da escala</h3><p>Baixe ou restaure pessoas, grupos, jornadas, férias e ajustes manuais em um arquivo .json. Disponível somente para o Admin Master.</p><div class="btns"><button class="btn btn-ghost" data-x="bk">Baixar backup</button><button class="btn btn-ghost" data-x="vers">Versões salvas</button><label class="btn btn-ghost">Restaurar<input type="file" accept=".json,application/json" hidden="" id="restoreIn"></label></div></div></div>
     </div>
   </div>
   <div class="sect-t gonly">Ajustes manuais</div>
@@ -1911,8 +1995,7 @@ function renderLegend(){document.getElementById('legend').innerHTML=`<span><i cl
 function renderGrid(){
  const y=V.y,m=V.m,nd=dim(y,m),WEEK=GVIEW==='semana',days=WEEK?[...Array(7)].map((_,i)=>addD(pISO(wkStart()),i)):[...Array(nd)].map((_,i)=>D(y,m,i+1)),[c0,c1]=curWeek(),td=todayISO(),q=V.q.trim().toLowerCase(),m0=D(y,m,1),dnum=d=>Math.round((d-m0)/864e5)+1;
  const isCW=d=>{const s=iso(d);return s>=c0&&s<=c1};
- const rows=active().filter(p=>(V.grp==='Todos'||grpM(p)===V.grp)&&p.name.toLowerCase().includes(q));
- const showEmpty=V.grp==='Todos'&&!q&&active().length>0,cols=days.length+(WEEK?1:4);
+ const rows=active().filter(p=>(V.grp==='Todos'||grpM(p)===V.grp)&&p.name.toLowerCase().includes(q)); const showEmpty=V.grp==='Todos'&&!q&&active().length>0,cols=days.length+(WEEK?1:4);
  let h=`<colgroup><col class="cname">${days.map(()=>'<col>').join('')}${WEEK?'':'<col style="width:44px"><col style="width:44px"><col style="width:44px">'}</colgroup>`;
  h+=`<thead><tr><th class="namecol">Colaborador</th>${days.map(d=>{const hl=holOn(d),c=[d.getDay()%6===0?'we':'',hl?'hol':'',isCW(d)?'cw':'',iso(d)===td?'today':'',iso(d)<td?'past':'',d.getDay()===1&&d>days[0]?'wk':''].join(' ');return`<th class="${c}${LOCK(d)?' lkd':''}" title="${esc(WDL[d.getDay()]+', '+d.toLocaleDateString('pt-BR')+(hl?' · Feriado: '+hl.name+' ('+hl.scope+')':'')+(isCW(d)?' · semana atual':''))}">${hl?'<span class="hb">★</span>':''}<span class="wd">${WD[d.getDay()]}</span><span class="dn">${pad(d.getDate())}</span>${WEEK&&d.getMonth()!==m?`<span class="mo">${MONTHS[d.getMonth()].slice(0,3).toLowerCase()}</span>`:''}</th>`}).join('')}${WEEK?'':`<th class="tot first" title="Dias de trabalho (inclui plantões)">TRAB</th><th class="tot" title="Folgas e férias">FOLG</th><th class="tot" title="Plantões">PLT</th>`}</tr></thead><tbody>`;
  let ri=0;const HOLS=days.map(d=>holOn(d));
@@ -2757,12 +2840,6 @@ function printFallback(kind){if(kind==='y')return toast('O PDF anual não está 
  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Escala ${V.y}</title><style>@page{size:A3 landscape;margin:10mm}body{font:9px Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}section{page-break-after:always}h1{font-size:20px}table{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed}th{font-size:7px;color:#666}td{text-align:center;padding:4px 0;border-radius:3px;font-weight:bold}td:first-child,th:first-child{width:110px;text-align:left}.t{background:#dcf5e5;color:#15803d}.f{background:#efede7;color:#8a8a93}.p{background:#ffe2bf;color:#c2410c}.e{background:#7c3aed;color:#fff}.c{background:#fce7f3;color:#be185d}</style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 async function busy(btn,fn){if(btn)btn.classList.add('busy');try{await new Promise(r=>setTimeout(r,30));await fn()}catch(e){console.error(e);toast('Não foi possível gerar o arquivo')}finally{btn&&btn.classList.remove('busy')}}
-async function systemBackupRequest(body){if(!isAdminMaster()||!hoursSigned())throw new Error('Entre como Admin Master para acessar os backups.');const r=await HRS.client.functions.invoke('system-backup',{body});if(r.error)throw r.error;return r.data}
-async function systemBackupCreate(){try{const r=await systemBackupRequest({action:'create',category:'daily'});toast('Backup completo criado e armazenado com sucesso');await systemBackupList();return r}catch(e){console.error(e);toast('Falha ao criar backup completo: '+(e.message||'erro'));}}
-async function systemBackupList(){const box=document.getElementById('systemBackupList');if(!box||!isAdminMaster())return;box.textContent='Carregando backups…';try{const r=await systemBackupRequest({action:'list'});const rows=r.backups||[];box.innerHTML=rows.length?'<div class="vlist">'+rows.map(b=>'<div class="vitem"><div><b>'+esc(new Date(b.created_at).toLocaleString('pt-BR'))+' · '+esc(b.category)+'</b><span>'+esc((b.file_size_bytes/1024).toFixed(1))+' KB · SHA-256 '+esc(String(b.checksum_sha256).slice(0,12))+'…</span></div><div class="btns"><button class="btn btn-sm btn-ghost" data-sbdownload="'+esc(b.id)+'">Baixar</button><button class="btn btn-sm btn-danger" data-sbrestore="'+esc(b.id)+'">Restaurar</button></div></div>').join('')+'</div>':'Nenhum backup em nuvem ainda.';}catch(e){box.textContent='Não foi possível consultar os backups: '+(e.message||'erro')}}
-async function systemBackupDownload(id){try{const {data:{session}}=await HRS.client.auth.getSession();if(!session)throw new Error('Sessão expirada');const c=hoursCfg();const res=await fetch(c.url+'/functions/v1/system-backup',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'download',backupId:id})});if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error||'Download recusado')}const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-sistema-'+id+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Download do backup completo iniciado')}catch(e){toast('Falha no download: '+(e.message||'erro'))}}
-async function systemBackupRestore(id){if(!confirm('A restauração substituirá os apontamentos e os dados compartilhados pelos dados deste backup. As identidades de autenticação não são recriadas. Deseja continuar?'))return;try{const r=await systemBackupRequest({action:'restore',backupId:id});toast('Restauração concluída. Recarregue a plataforma para sincronizar os dados.');console.log(r);await systemBackupList()}catch(e){toast('Falha na restauração: '+(e.message||'erro'))}}
-document.addEventListener('click',e=>{const d=e.target.closest('[data-sbdownload]');if(d){systemBackupDownload(d.dataset.sbdownload);return}const r=e.target.closest('[data-sbrestore]');if(r)systemBackupRestore(r.dataset.sbrestore)});
 function backup(){if(!isAdminMaster())return toast('Disponível apenas para Admin Master.');download(new Blob([JSON.stringify({v:6,people:S.people,ov:S.ov,cfg:S.cfg,comp:S.comp,seedV:S.seedV,kt:S.kt},null,1)],{type:'application/json'}),`escala5x2_backup_${todayISO()}.json`);toast('Backup baixado')}
 function restore(f){if(!isAdminMaster())return toast('Disponível apenas para Admin Master.');if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.people)throw 0;if(RO())return toast('Disponível apenas para o gestor.');snapshot('antes de restaurar backup',true);if(o.v>=5)commit(()=>{S={people:o.people.map(normPerson),ov:o.ov||{},cfg:Object.assign({plS:'',plE:''},o.cfg||{}),comp:normComp(o.comp||COMP_PUB),seedV:o.seedV||2,kt:S.kt};migrate();dedupe()},'Backup restaurado');else{localStorage.setItem('escala5x2-v3',t);[SK,'escala5x2-v5'].forEach(k=>localStorage.removeItem(k));hist.push(JSON.stringify(S));S={people:seedPeople(),ov:{}};load();save();renderAll();toast('Backup da versão anterior importado')}}catch(e){toast('Arquivo de backup inválido')}})}
 let rsArm=0;
@@ -2917,8 +2994,7 @@ async function hoursLoadProjects(){
 async function hoursLoadEntries(){
  if(!hoursSigned())return[];
  const b=hoursMonthBounds(HRS.month);
- let q=HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,created_by,projects(name)')
-  .gte('work_date',b.from).lte('work_date',b.to).order('work_date',{ascending:false}).order('start_time',{ascending:true,nullsFirst:false});
+ let q=HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,created_by,projects(name)')  .gte('work_date',b.from).lte('work_date',b.to).order('work_date',{ascending:false}).order('start_time',{ascending:true,nullsFirst:false});
  if(HRS.projectFilter)q=q.eq('project_id',HRS.projectFilter);
  if(hoursManager()&&HRS.personFilter)q=q.eq('person_id',HRS.personFilter);
  const r=await q;if(r.error)throw r.error;HRS.entries=r.data||[];return HRS.entries
@@ -3341,7 +3417,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ============ navegação ============ */
-function renderAll(){const pt=document.querySelector('[data-tab="pessoas"]');if(pt)pt.classList.toggle('hours-mgr-visible',hoursManager()||canManageSchedule());renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas'){renderHoursPage();renderHoursProjects()}if(V.tab==='pessoas')renderHoursProjects();if(V.tab==='ferias')renderVac();if(V.tab==='exportar')renderExport();if(V.tab==='admin'){renderAdminMaster();if(isAdminMaster()&&!HRS.adminAccounts.length)adminRefreshAccounts();if(isAdminMaster())systemBackupList()}}
+function renderAll(){const pt=document.querySelector('[data-tab="pessoas"]');if(pt)pt.classList.toggle('hours-mgr-visible',hoursManager()||canManageSchedule());renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas'){renderHoursPage();renderHoursProjects()}if(V.tab==='pessoas')renderHoursProjects();if(V.tab==='ferias')renderVac();if(V.tab==='exportar')renderExport();if(V.tab==='admin'){renderAdminMaster();if(isAdminMaster()&&!HRS.adminAccounts.length)adminRefreshAccounts()}}
 function go(tab){if(tab==='admin'&&!isAdminMaster())tab='escala';if(tab==='horas'&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours())tab='escala';if(tab==='pessoas'&&RO()&&!hoursManager()&&!canManageSchedule())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function nav(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.day=null;V.wk=null;V.dir=n;V.enter=true;closePop();save(1);renderAll()}
 function goToday(){V.wk=null;const t=new Date(),ch=V.y!==t.getFullYear()||V.m!==t.getMonth();V.dir=(t.getFullYear()*12+t.getMonth())>=(V.y*12+V.m)?1:-1;V.y=t.getFullYear();V.m=t.getMonth();V.day=V.tab==='calendario'?t.getDate():V.day;V.enter=ch;if(V.tab!=='escala'&&V.tab!=='calendario'){V.tab='';go('escala')}else{save(1);renderAll()}
@@ -3371,7 +3447,7 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-admin
  if(t.closest('[data-meswap]'))return setMe(null);
  const pp=t.closest('[data-pp]');if(pp)return busy(pp,()=>pdfPersonExport(pp.dataset.pp));
  const x=t.closest('[data-x]');if(x){const a=x.dataset.x;
-  if((a==='xm'||a==='xy')&&RO())return toast('Disponível apenas para o gestor.');if(a==='xm')return busy(x,xlsxMonth);if(a==='xy')return busy(x,xlsxYear);if(a==='hx')return busy(x,xlsxHoursReport);if(a==='hp')return busy(x,pdfHoursReport);if(a==='pm')return busy(x,()=>pdfExport('m'));if(a==='py')return toast('O PDF anual não está disponível. Baixe o PDF do mês em visualização.');if(a==='pv')return busy(x,()=>pdfExport('v'));if(['bk','vers'].includes(a)&&!isAdminMaster())return toast('Disponível apenas para Admin Master.');if(RO()&&['cm','rs','pub','pw','ghpub','ghcfg'].includes(a))return toast('Disponível apenas para o gestor.');if(a==='bk')return backup();if(a==='sysbk')return busy(x,systemBackupCreate);if(a==='syslist')return systemBackupList();if(a==='vers')return openVersions();if(a==='pub')return publishTeam();if(a==='ghcfg')return openGh();if(a==='ghpub')return ghPublishUI(x);
+  if((a==='xm'||a==='xy')&&RO())return toast('Disponível apenas para o gestor.');if(a==='xm')return busy(x,xlsxMonth);if(a==='xy')return busy(x,xlsxYear);if(a==='hx')return busy(x,xlsxHoursReport);if(a==='hp')return busy(x,pdfHoursReport);if(a==='pm')return busy(x,()=>pdfExport('m'));if(a==='py')return toast('O PDF anual não está disponível. Baixe o PDF do mês em visualização.');if(a==='pv')return busy(x,()=>pdfExport('v'));if(['bk','vers'].includes(a)&&!isAdminMaster())return toast('Disponível apenas para Admin Master.');if(RO()&&['cm','rs','pub','pw','ghpub','ghcfg'].includes(a))return toast('Disponível apenas para o gestor.');if(a==='bk')return backup();if(a==='vers')return openVersions();if(a==='pub')return publishTeam();if(a==='ghcfg')return openGh();if(a==='ghpub')return ghPublishUI(x);
   if(a==='cm'){const pre=`${V.y}-${pad(V.m+1)}`,ks=Object.keys(S.ov).filter(k=>k.slice(k.indexOf('|')+1).startsWith(pre));if(!ks.length)return toast('Nenhum ajuste manual neste mês');return commit(()=>ks.forEach(k=>delete S.ov[k]),`${plural(ks.length,'ajuste removido','ajustes removidos')}`)}
   if(a==='rs'){if(!rsArm){rsArm=1;setTimeout(()=>rsArm=0,4000);return toast('Clique de novo em até 4 s para restaurar a base (apaga férias, jornadas, grupos e ajustes)')}rsArm=0;snapshot('antes de restaurar base',true);return commit(()=>{S={people:seedPeople(),ov:{},cfg:{plS:'',plE:''},seedV:3};V.sel=null},'Base restaurada')}}
  if(!t.closest('#pop')&&popT)closePop()});
@@ -3462,18 +3538,18 @@ function applyRole(){
  closePop();renderTips();renderAll();moveInd();if(RO()&&authenticated)setTimeout(showPendingShiftNotice,80);
 }
 async function logout(){await hoursSignOut()}
-function loginShell(card,eyebrow='ACESSO À PLATAFORMA',headline='Sua rotina criativa, em sintonia.',description='Uma visão clara da escala e do trabalho do time, em um só lugar.'){
+function loginShell(card,eyebrow='ACESSO DA EQUIPE',headline='Time alinhado, <span>escala em dia.</span>',description='Plantões, folgas, férias e apontamentos num só lugar. Todo mundo sabe quando entra, quando descansa e quem cobre quem.'){
  return '<div class="login-shell">'+
   '<section class="login-story" aria-label="Apresentação da plataforma"><div class="login-overline">'+eyebrow+'</div>'+
   '<h1>'+headline+'</h1><p>'+description+'</p>'+
-  '<div class="login-points"><span>'+IC('grid')+' Escala organizada</span><span>'+IC('cal')+' Apontamentos</span><span>'+IC('users')+' Time conectado</span></div>'+
+  '<div class="login-points"><span>'+IC('grid')+' Escala 5×2</span><span>'+IC('cal')+' Plantões e férias</span><span>'+IC('users')+' Time em sintonia</span></div>'+
   '<div class="login-orbit" aria-hidden="true"><div class="orbit-core"><b>5×2</b></div>'+
   '<span class="orbit-node n1">'+IC('grid')+'</span><span class="orbit-node n2">'+IC('cal')+'</span><span class="orbit-node n3">'+IC('users')+'</span><span class="orbit-node n4">'+IC('lock')+'</span></div></section>'+
   '<div class="login-card-wrap">'+card+'</div></div>';
 }
 function openAuth(mode){
  const el=document.getElementById('login');if(!el)return;el.hidden=false;document.body.classList.add('auth-locked');
- const brand='<div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Um espaço de trabalho para o time criativo</small></div></div>';
+ const brand='<div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Escala, plantões e horas do time criativo</small></div></div>';
  if(mode==='bootstrap'){
   const card='<div class="lg-card setup-card">'+brand+
   '<div class="lg-intro"><h2>Vamos configurar seu acesso.</h2><p>Configure seu acesso de administrador principal em duas etapas.</p></div>'+
@@ -3491,10 +3567,10 @@ function openAuth(mode){
   '<label class="wide">Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="6" autocomplete="new-password" required disabled placeholder="Repita sua senha"><span class="field-help">Digite exatamente a mesma senha.</span></label></div>'+
   '<span id="loginMessage" class="lg-err"></span><div class="setup-actions"><button class="btn btn-ghost" type="button" data-setup-prev>Voltar</button><button class="btn btn-primary" type="submit">Ativar Admin Master '+IC('arrow',15)+'</button></div></section></form>'+
   '<div class="lg-footnote">'+IC('lock')+' Configuração protegida · acesso de administrador</div></div>';
-  el.innerHTML=loginShell(card,'CONFIGURAÇÃO SEGURA','O controle começa <span>aqui.</span>','Configure o acesso principal da plataforma. Esta etapa acontece apenas uma vez.');
+  el.innerHTML=loginShell(card,'CONFIGURAÇÃO SEGURA','Configure uma vez, <span>a equipe agradece.</span>','Ative o acesso de administrador principal. Esta etapa acontece apenas uma vez.');
   return;
  }
- const card='<div class="lg-card">'+brand+'<div class="lg-intro"><h2>Bom ter você por aqui.</h2><p>Entre para acompanhar sua escala, registrar horas e manter o trabalho em movimento.</p></div>'+
+ const card='<div class="lg-card">'+brand+'<div class="lg-intro"><h2>A escala do time, em um só lugar.</h2><p>Acesse com seu código individual e senha para consultar sua escala, acompanhar plantões e registrar demandas e horas.</p></div>'+
  '<form id="mainAuthForm" class="lg-form"><label>Código de acesso<input class="input" type="text" id="hoursLoginCode" autocomplete="username" autocapitalize="characters" required placeholder="Digite seu código individual"></label>'+
  '<label>Senha<span class="password-control"><input class="input" type="password" id="hoursLoginPassword" autocomplete="current-password" required placeholder="Digite sua senha"><button class="password-toggle" type="button" data-password-toggle="hoursLoginPassword" aria-label="Mostrar senha" title="Mostrar senha"><svg class="i" style="width:17px;height:17px"><use href="#i-eye"></use></svg></button></span></label>'+
  '<span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Entrar na plataforma '+IC('arrow',15)+'</button>'+
