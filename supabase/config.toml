@@ -1,0 +1,2 @@
+[functions.system-backup]
+verify_jwt = false
