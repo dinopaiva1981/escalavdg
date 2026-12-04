@@ -3372,13 +3372,38 @@ function renderAdminMaster(){
 }
 async function createAdminAccount(e){
  e.preventDefault();if(!isAdminMaster())return;
- const name=String(document.getElementById('adminName')?.value||'').trim(),person=String(document.getElementById('adminPerson')?.value||'')||null,role=document.getElementById('adminRole')?.value||'collaborator',code=String(document.getElementById('adminCode')?.value||'').trim();
+ const name=String(document.getElementById('adminName')?.value||'').trim(),person=String(document.getElementById('adminPerson')?.value||'')||null,role=document.getElementById('adminRole')?.value||'collaborator',code=String(document.getElementById('adminCode')?.value||'').trim().toUpperCase();
  const canSchedule=role==='manager'&&!!document.getElementById('adminCanSchedule')?.checked,canHours=role==='manager'&&!!document.getElementById('adminCanHours')?.checked;
  if(role==='collaborator'&&!person)return toast('Escolha a pessoa vinculada ao colaborador.');
  if(role==='manager'&&!canSchedule&&!canHours)return toast('Conceda pelo menos uma permissão ao gestor.');
+ if(!/^[A-Z0-9_-]{5,32}$/.test(code))return toast('Defina um código de 5 a 32 caracteres, usando letras, números, hífen ou sublinhado.');
  const btn=e.target.querySelector('button[type="submit"]');if(btn)btn.classList.add('busy');
  try{const d=await adminApi({action:'create',display_name:name,person_id:person,role,login_code:code||null,can_manage_schedule:canSchedule,can_manage_hours:canHours});e.target.reset();await adminRefreshAccounts();adminCredentialCard('Conta criada',d.credentials,'Entregue o código e a senha temporária ao usuário. O código não será exibido novamente.');toast('Conta criada.')}
  catch(err){toast(err.message||'Não foi possível criar a conta.')}finally{if(btn)btn.classList.remove('busy')}
+}
+function suggestedAccessCode(value){
+ return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32);
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='adminName'){const code=document.getElementById('adminCode');if(code&&!code.dataset.manual)code.value=suggestedAccessCode(e.target.value)}
+ if(e.target.id==='adminCode'){e.target.dataset.manual='1';e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='adminPerson'){const code=document.getElementById('adminCode'),name=document.getElementById('adminName');if(code&&!code.dataset.manual&&e.target.selectedOptions[0]?.textContent){const v=suggestedAccessCode(e.target.selectedOptions[0].textContent);code.value=v;if(name&&!name.value.trim())name.value=e.target.selectedOptions[0].textContent.trim()}}
+});
+function openAdminCodeEdit(id){
+ if(!isAdminMaster())return;const a=(HRS.adminAccounts||[]).find(x=>x.auth_user_id===id);if(!a||a.role==='admin_master')return;
+ document.getElementById('modal').className='modal hours-modal';
+ document.getElementById('modal').innerHTML='<h2>Alterar código de acesso</h2><p class="lead">Conta: '+hEsc(a.display_name)+'. O novo código passa a valer imediatamente; a senha permanece a mesma.</p>'+
+ '<form id="adminCodeForm" class="hours-form"><input type="hidden" id="adminCodeUserId" value="'+hEsc(id)+'"><label>Novo código<input class="input" id="adminCodeNew" minlength="5" maxlength="32" required autocomplete="off" placeholder="Ex.: '+hEsc(suggestedAccessCode(a.display_name))+'"></label><p class="hint">Use de 5 a 32 caracteres: letras, números, hífen ou sublinhado. O código não diferencia maiúsculas de minúsculas.</p><div class="mfoot"><button type="button" class="btn btn-ghost" data-mv="cancel">Cancelar</button><button class="btn btn-primary" type="submit">Salvar novo código</button></div></form>';
+ document.getElementById('mbg').classList.add('on');
+}
+async function saveAdminCode(e){
+ e.preventDefault();if(!isAdminMaster())return;const id=document.getElementById('adminCodeUserId').value,code=String(document.getElementById('adminCodeNew').value||'').trim().toUpperCase();
+ if(!/^[A-Z0-9_-]{5,32}$/.test(code))return toast('Use de 5 a 32 caracteres, letras, números, hífen ou sublinhado.');
+ const btn=e.target.querySelector('button[type="submit"]');if(btn)btn.classList.add('busy');
+ try{const d=await adminApi({action:'change_code',auth_user_id:id,login_code:code});document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');adminCredentialCard('Código de acesso atualizado',{login_code:d.login_code},'Entregue o novo código ao usuário. A senha atual continua válida.');toast('Código atualizado com sucesso.')}
+ catch(err){toast(err.message||'Não foi possível alterar o código.')}finally{if(btn)btn.classList.remove('busy')}
 }
 function openAdminEdit(id){
  if(!isAdminMaster())return;const a=(HRS.adminAccounts||[]).find(x=>x.auth_user_id===id);if(!a||a.role==='admin_master')return;
@@ -3406,12 +3431,13 @@ async function adminAccountAction(action,id,active){
 }
 document.addEventListener('change',e=>{if(e.target.id==='heDate'){const pid=hoursManager()?(document.getElementById('hePerson')?.value||HRS.profile?.person_id):HRS.profile?.person_id;renderHoursDayEntries(e.target.value,pid)}if(e.target.id==='hePerson'){renderHoursDayEntries(document.getElementById('heDate')?.value,e.target.value)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-password-toggle]');if(!t)return;const input=document.getElementById(t.dataset.passwordToggle);if(!input)return;const show=input.type==='password';input.type=show?'text':'password';t.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');t.title=show?'Ocultar senha':'Mostrar senha'});
-document.addEventListener('submit',e=>{if(e.target.id==='adminAccountForm')createAdminAccount(e);if(e.target.id==='adminPermissionsForm')saveAdminPermissions(e);if(e.target.id==='passwordChangeForm')changeOwnPassword(e)});
+document.addEventListener('submit',e=>{if(e.target.id==='adminAccountForm')createAdminAccount(e);if(e.target.id==='adminPermissionsForm')saveAdminPermissions(e);if(e.target.id==='adminCodeForm')saveAdminCode(e);if(e.target.id==='passwordChangeForm')changeOwnPassword(e)});
 document.addEventListener('change',e=>{if(e.target.id==='adminRole'){const box=document.getElementById('adminPermissionFields');if(box)box.hidden=e.target.value!=='manager'}});
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-open-auth]'))return openAuth();
  if(e.target.closest('[data-admin-refresh]'))return adminRefreshAccounts();
  const edit=e.target.closest('[data-admin-edit]');if(edit)return openAdminEdit(edit.dataset.adminEdit);
+ const code=e.target.closest('[data-admin-code]');if(code)return openAdminCodeEdit(code.dataset.adminCode);
  const reset=e.target.closest('[data-admin-reset]');if(reset)return adminAccountAction('reset_password',reset.dataset.adminReset);
  const active=e.target.closest('[data-admin-active]');if(active)return adminAccountAction('active',active.dataset.adminActive,active.dataset.active==='1');
  if(e.target.closest('[data-admin-credential-close]')){const el=document.getElementById('adminCredentials');if(el)el.hidden=true}
