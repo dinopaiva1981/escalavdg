@@ -3141,7 +3141,8 @@ function openAuth(mode){
  const el=document.getElementById('login');if(!el)return;el.hidden=false;document.body.classList.add('auth-locked');
  const brand='<div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Um espaço de trabalho para o time criativo</small></div></div>';
  if(mode==='bootstrap'){
-  const card='<div class="lg-card setup-card">'+brand+'<div class="lg-intro"><h2>Vamos configurar seu acesso.</h2><p>Você será o administrador principal da plataforma. Faça esta configuração uma única vez.</p></div>'+\n  '<div class="setup-explainer">'+IC('info')+'<span>Você precisa de um <b>código de configuração</b> fornecido para esta ativação. Os demais dados são criados por você. Não use o código de configuração como seu login.</span></div>'+
+  const card='<div class="lg-card setup-card">'+brand+'<div class="lg-intro"><h2>Vamos configurar seu acesso.</h2><p>Você será o administrador principal da plataforma. Faça esta configuração uma única vez.</p></div>'+
+  '<div class="setup-explainer">'+IC('info')+'<span>Você precisa de um <b>código de configuração</b> fornecido para esta ativação. Os demais dados são criados por você. Não use o código de configuração como seu login.</span></div>'+
   '<form id="masterBootstrapForm" class="lg-form"><div class="setup-section-label">1 · Código de ativação</div>'+
   '<div class="auth-fields"><label class="wide">Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required placeholder="Cole aqui o código recebido"><span class="field-help">É uma chave temporária, de uso único. Você não precisa criá-la.</span></label>'+
   '<div class="setup-section-label wide">2 · Seus dados de administrador</div>'+
