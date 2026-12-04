@@ -3142,12 +3142,13 @@ function openAuth(mode){
  const brand='<div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Um espaço de trabalho para o time criativo</small></div></div>';
  if(mode==='bootstrap'){
   const card='<div class="lg-card setup-card">'+brand+'<div class="lg-intro"><h2>Vamos configurar seu acesso.</h2><p>Você será o administrador principal da plataforma. Faça esta configuração uma única vez.</p></div>'+\n  '<div class="setup-explainer">'+IC('info')+'<span>Você precisa de um <b>código de configuração</b> fornecido para esta ativação. Os demais dados são criados por você. Não use o código de configuração como seu login.</span></div>'+
-  '<form id="masterBootstrapForm" class="lg-form"><p class="hint">O código inicial é de uso único. Crie um código individual e uma senha forte.</p>'+
-  '<div class="auth-fields"><label class="wide">Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required placeholder="Cole seu código de uso único"></label>'+
-  '<label class="wide">Seu nome<input class="input" type="text" id="bootstrapName" maxlength="100" required placeholder="Nome completo"></label>'+
-  '<label>Seu código de acesso<input class="input" type="text" id="bootstrapCode" minlength="5" maxlength="32" required placeholder="Código individual"></label>'+
-  '<label>Sua senha<input class="input" type="password" id="bootstrapPassword" minlength="12" autocomplete="new-password" required placeholder="Mínimo de 12 caracteres"></label>'+
-  '<label class="wide">Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="12" autocomplete="new-password" required placeholder="Repita sua senha"></label></div>'+
+  '<form id="masterBootstrapForm" class="lg-form"><div class="setup-section-label">1 · Código de ativação</div>'+
+  '<div class="auth-fields"><label class="wide">Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required placeholder="Cole aqui o código recebido"><span class="field-help">É uma chave temporária, de uso único. Você não precisa criá-la.</span></label>'+
+  '<div class="setup-section-label wide">2 · Seus dados de administrador</div>'+
+  '<label class="wide">Seu nome<input class="input" type="text" id="bootstrapName" maxlength="100" required placeholder="Como deseja ser identificado"><span class="field-help">Nome que aparecerá nos registros de administração.</span></label>'+
+  '<label>Seu código de acesso<input class="input" type="text" id="bootstrapCode" minlength="5" maxlength="32" required placeholder="Ex.: DINO01"><span class="field-help">Você escolhe. Mínimo de 5 caracteres; será usado em todos os logins.</span></label>'+
+  '<label>Sua senha<input class="input" type="password" id="bootstrapPassword" minlength="12" autocomplete="new-password" required placeholder="Crie uma senha forte"><span class="field-help">Você escolhe. Mínimo de 12 caracteres.</span></label>'+
+  '<label class="wide">Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="12" autocomplete="new-password" required placeholder="Digite a mesma senha novamente"><span class="field-help">A confirmação precisa ser idêntica à senha acima.</span></label></div>'+
   '<span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Ativar Admin Master '+IC('arrow',15)+'</button><button class="btn btn-ghost" type="button" data-bootstrap-back>Voltar ao login</button></form>'+
   '<div class="lg-footnote">'+IC('lock')+' Configuração protegida · acesso de administrador</div></div>';
   el.innerHTML=loginShell(card,'CONFIGURAÇÃO SEGURA','O controle começa <span>aqui.</span>','Configure o acesso principal da plataforma. Esta etapa acontece apenas uma vez.');
