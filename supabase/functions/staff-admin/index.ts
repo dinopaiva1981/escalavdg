@@ -24,10 +24,10 @@ const sha256 = async (value: string) => {
 const normalizeCode = (value: unknown) => String(value || "").trim().toLowerCase();
 const validCode = (value: string) => /^[a-zA-Z0-9_-]{5,32}$/.test(value);
 // Código curto e fácil de ditar: 6 caracteres, sem I/O/0/1 para evitar confusão.
-const makeCode = () => {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const raw = crypto.getRandomValues(new Uint8Array(6));
-  return Array.from(raw, (b) => alphabet[b & 31]).join("");
+const codeFromName = (name: string) => {
+  const base = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32);
+  return base.length >= 5 ? base : (base + "-01").slice(0, 32);
 };
 const makePassword = () => {
   const raw = crypto.getRandomValues(new Uint8Array(32));
@@ -54,14 +54,13 @@ async function createAccount(body: Record<string, unknown>) {
   const canSchedule = roleChoice === "manager" && body.can_manage_schedule === true;
   const canHours = roleChoice === "manager" && body.can_manage_hours === true;
   const personId = body.person_id == null || body.person_id === "" ? null : String(body.person_id).slice(0, 80);
-  let code = String(body.login_code || "").trim();
-  if (!code) code = makeCode();
+  const code = String(body.login_code || "").trim();
   const codeHash = await sha256(normalizeCode(code));
   const email = internalEmail(codeHash);
   const tempPassword = makePassword();
 
   if (displayName.length < 2) return reply({ error: "Informe o nome do usuário." }, 400);
-  if (!validCode(code)) return reply({ error: "O código deve ter de 5 a 32 caracteres, usando letras, números, hífen ou sublinhado." }, 400);
+  if (!validCode(code)) return reply({ error: "Defina um código de 5 a 32 caracteres, usando letras, números, hífen ou sublinhado." }, 400);
   if (roleChoice === "manager" && !canSchedule && !canHours) return reply({ error: "Um gestor precisa receber pelo menos uma das duas permissões." }, 400);
   if (roleChoice === "collaborator" && !personId) return reply({ error: "Vincule o colaborador a uma pessoa cadastrada." }, 400);
 
@@ -113,6 +112,27 @@ async function route(req: Request, body: Record<string, unknown>) {
   if (target.error || !target.data) return reply({ error: "Usuário não encontrado." }, 404);
   if (target.data.role === "admin_master") return reply({ error: "A conta Admin Master não pode ser alterada por este painel." }, 403);
 
+  if (action === "change_code") {
+    const code = String(body.login_code || "").trim();
+    if (!validCode(code)) return reply({ error: "O código deve ter de 5 a 32 caracteres, usando letras, números, hífen ou sublinhado." }, 400);
+    const codeHash = await sha256(normalizeCode(code));
+    const email = internalEmail(codeHash);
+    const collision = await admin.from("staff_login_aliases").select("auth_user_id").eq("code_hash", codeHash).maybeSingle();
+    if (collision.error) return reply({ error: "Não foi possível validar o código." }, 500);
+    if (collision.data && collision.data.auth_user_id !== targetId) return reply({ error: "Esse código já está em uso por outra conta. Escolha outro." }, 409);
+    const alias = await admin.from("staff_login_aliases").select("code_hash,synthetic_email").eq("auth_user_id", targetId).maybeSingle();
+    if (alias.error || !alias.data) return reply({ error: "Código atual não encontrado para esta conta." }, 404);
+    if (alias.data.code_hash === codeHash) return reply({ ok: true, login_code: code });
+    const authUpdate = await admin.auth.admin.updateUserById(targetId, { email, email_confirm: true });
+    if (authUpdate.error) return reply({ error: "Não foi possível atualizar o identificador de acesso." }, 409);
+    const aliasUpdate = await admin.from("staff_login_aliases").update({ code_hash: codeHash, synthetic_email: email })
+      .eq("auth_user_id", targetId);
+    if (aliasUpdate.error) {
+      await admin.auth.admin.updateUserById(targetId, { email: alias.data.synthetic_email, email_confirm: true });
+      return reply({ error: "Não foi possível salvar o novo código. O código anterior foi mantido." }, 500);
+    }
+    return reply({ ok: true, login_code: code });
+  }
   if (action === "permissions") {
     const canSchedule = body.can_manage_schedule === true;
     const canHours = body.can_manage_hours === true;
