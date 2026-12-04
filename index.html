@@ -1115,6 +1115,44 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
  .login,.login-story,.login-card-wrap,.lg-card,.login-orbit:before,.login-orbit:after,.orbit-node{animation:none!important;transition:none!important}
 }
 
+
+/* Admin Master setup: guided two-step flow */
+.login-shell:has(.setup-card){max-width:1180px;grid-template-columns:minmax(0,.82fr) minmax(520px,1fr);gap:clamp(28px,4vw,64px)}
+.login-card-wrap:has(.setup-card){max-width:620px}
+.setup-card{padding:clamp(26px,3vw,38px)}
+.setup-card .lg-brand{margin-bottom:22px}
+.setup-card .lg-intro{margin-bottom:18px}
+.setup-card .setup-explainer{margin-bottom:22px}
+.setup-step{display:grid;gap:16px}
+.setup-step[hidden]{display:none!important}
+.setup-step-head{display:flex;align-items:center;gap:12px;margin:2px 0 4px}
+.setup-step-number{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:var(--ac);color:#17200b;font-size:12px;font-weight:850}
+.setup-step-head b{display:block;color:var(--tx);font-size:13px}
+.setup-step-head small{display:block;margin-top:3px;color:var(--mu);font-size:11px;line-height:1.45}
+.setup-card .auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.setup-card .auth-fields label{min-width:0}
+.setup-card .auth-fields .wide{grid-column:1/-1}
+.setup-card .auth-fields .input{width:100%;height:48px;min-width:0}
+.setup-card .field-help{display:block;margin-top:5px;color:var(--fa);font-size:10.5px;font-weight:450;line-height:1.45}
+.setup-actions{display:flex;gap:10px;margin-top:4px}
+.setup-actions .btn{flex:1;min-height:48px;border-radius:13px}
+.setup-progress{display:flex;gap:6px;margin:0 0 18px}
+.setup-progress span{height:4px;flex:1;border-radius:99px;background:var(--ln)}
+.setup-progress span.active{background:var(--ac)}
+.login-shell:has(.setup-card) .login-story h1{font-size:clamp(36px,4.5vw,58px)}
+.login-shell:has(.setup-card) .login-orbit{width:min(310px,75%);margin-top:22px}
+@media(max-width:850px){
+ .login-shell:has(.setup-card){width:min(620px,100%);grid-template-columns:1fr;gap:10px}
+ .login-shell:has(.setup-card) .login-story{display:none}
+ .login-card-wrap:has(.setup-card){max-width:620px}
+}
+@media(max-width:560px){
+ .setup-card{padding:22px 18px}
+ .setup-card .auth-fields{grid-template-columns:1fr}
+ .setup-card .auth-fields .wide{grid-column:auto}
+ .setup-actions{flex-direction:column}
+}
+
 </style>
 </head>
 <body>
@@ -3141,16 +3179,21 @@ function openAuth(mode){
  const el=document.getElementById('login');if(!el)return;el.hidden=false;document.body.classList.add('auth-locked');
  const brand='<div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Um espaço de trabalho para o time criativo</small></div></div>';
  if(mode==='bootstrap'){
-  const card='<div class="lg-card setup-card">'+brand+'<div class="lg-intro"><h2>Vamos configurar seu acesso.</h2><p>Você será o administrador principal da plataforma. Faça esta configuração uma única vez.</p></div>'+
-  '<div class="setup-explainer">'+IC('info')+'<span>Você precisa de um <b>código de configuração</b> fornecido para esta ativação. Os demais dados são criados por você. Não use o código de configuração como seu login.</span></div>'+
-  '<form id="masterBootstrapForm" class="lg-form"><div class="setup-section-label">1 · Código de ativação</div>'+
-  '<div class="auth-fields"><label class="wide">Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required placeholder="Cole aqui o código recebido"><span class="field-help">É uma chave temporária, de uso único. Você não precisa criá-la.</span></label>'+
-  '<div class="setup-section-label wide">2 · Seus dados de administrador</div>'+
-  '<label class="wide">Seu nome<input class="input" type="text" id="bootstrapName" maxlength="100" required placeholder="Como deseja ser identificado"><span class="field-help">Nome que aparecerá nos registros de administração.</span></label>'+
-  '<label>Seu código de acesso<input class="input" type="text" id="bootstrapCode" minlength="5" maxlength="32" required placeholder="Ex.: DINO01"><span class="field-help">Você escolhe. Mínimo de 5 caracteres; será usado em todos os logins.</span></label>'+
-  '<label>Sua senha<input class="input" type="password" id="bootstrapPassword" minlength="12" autocomplete="new-password" required placeholder="Crie uma senha forte"><span class="field-help">Você escolhe. Mínimo de 12 caracteres.</span></label>'+
-  '<label class="wide">Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="12" autocomplete="new-password" required placeholder="Digite a mesma senha novamente"><span class="field-help">A confirmação precisa ser idêntica à senha acima.</span></label></div>'+
-  '<span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Ativar Admin Master '+IC('arrow',15)+'</button><button class="btn btn-ghost" type="button" data-bootstrap-back>Voltar ao login</button></form>'+
+  const card='<div class="lg-card setup-card">'+brand+
+  '<div class="lg-intro"><h2>Vamos configurar seu acesso.</h2><p>Você será o administrador principal da plataforma. Esta configuração acontece uma única vez.</p></div>'+
+  '<div class="setup-explainer">'+IC('info')+'<span>O código de configuração é uma chave temporária fornecida para ativar a conta. Você não cria esse código. Seu login e sua senha serão definidos na próxima etapa.</span></div>'+
+  '<div class="setup-progress" aria-label="Etapas da configuração"><span class="active" data-progress="1"></span><span data-progress="2"></span></div>'+
+  '<form id="masterBootstrapForm" class="lg-form">'+
+  '<section class="setup-step" data-setup-step="1"><div class="setup-step-head"><span class="setup-step-number">1</span><div><b>Validar código de ativação</b><small>Use o código temporário recebido pelo responsável pela configuração.</small></div></div>'+
+  '<label>Código de configuração<input class="input" type="password" id="bootstrapToken" autocomplete="off" required placeholder="Cole aqui o código de ativação"><span class="field-help">É de uso único e não será seu código de login.</span></label>'+
+  '<div class="setup-actions"><button class="btn btn-primary" type="button" data-setup-next>Continuar '+IC('arrow',15)+'</button><button class="btn btn-ghost" type="button" data-bootstrap-back>Voltar ao login</button></div></section>'+
+  '<section class="setup-step" data-setup-step="2" hidden><div class="setup-step-head"><span class="setup-step-number">2</span><div><b>Crie sua conta de administrador</b><small>Agora escolha os dados que usará para entrar na plataforma.</small></div></div>'+
+  '<div class="auth-fields" data-setup-fields>'+
+  '<label class="wide">Seu nome<input class="input" type="text" id="bootstrapName" maxlength="100" required disabled placeholder="Como deseja ser identificado"><span class="field-help">Nome exibido nos registros de administração.</span></label>'+
+  '<label>Seu código de acesso<input class="input" type="text" id="bootstrapCode" minlength="5" maxlength="32" required disabled autocomplete="username" placeholder="Ex.: DINO01"><span class="field-help">Você cria. Mínimo de 5 caracteres. Será seu login permanente.</span></label>'+
+  '<label>Sua senha<input class="input" type="password" id="bootstrapPassword" minlength="12" autocomplete="new-password" required disabled placeholder="Crie uma senha forte"><span class="field-help">Você cria. Mínimo de 12 caracteres.</span></label>'+
+  '<label class="wide">Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="12" autocomplete="new-password" required disabled placeholder="Repita sua senha"><span class="field-help">Digite exatamente a mesma senha.</span></label></div>'+
+  '<span id="loginMessage" class="lg-err"></span><div class="setup-actions"><button class="btn btn-ghost" type="button" data-setup-prev>Voltar</button><button class="btn btn-primary" type="submit">Ativar Admin Master '+IC('arrow',15)+'</button></div></section></form>'+
   '<div class="lg-footnote">'+IC('lock')+' Configuração protegida · acesso de administrador</div></div>';
   el.innerHTML=loginShell(card,'CONFIGURAÇÃO SEGURA','O controle começa <span>aqui.</span>','Configure o acesso principal da plataforma. Esta etapa acontece apenas uma vez.');
   return;
@@ -3171,6 +3214,23 @@ document.getElementById('login').addEventListener('submit',e=>{
 document.getElementById('login').addEventListener('click',e=>{
  if(e.target.closest('[data-bootstrap-open]')){e.preventDefault();openAuth('bootstrap')}
  if(e.target.closest('[data-bootstrap-back]')){e.preventDefault();openAuth()}
+ if(e.target.closest('[data-setup-next]')){
+  e.preventDefault();const token=document.getElementById('bootstrapToken');
+  if(!token||!token.value.trim()){token?.focus();return}
+  document.querySelector('[data-setup-step="1"]').hidden=true;
+  document.querySelector('[data-setup-step="2"]').hidden=false;
+  document.querySelectorAll('[data-setup-fields] input').forEach(x=>x.disabled=false);
+  document.querySelector('[data-progress="1"]').classList.add('active');
+  document.querySelector('[data-progress="2"]').classList.add('active');
+  document.getElementById('bootstrapName')?.focus();
+ }
+ if(e.target.closest('[data-setup-prev]')){
+  e.preventDefault();document.querySelector('[data-setup-step="2"]').hidden=true;
+  document.querySelector('[data-setup-step="1"]').hidden=false;
+  document.querySelectorAll('[data-setup-fields] input').forEach(x=>x.disabled=true);
+  document.querySelector('[data-progress="2"]').classList.remove('active');
+  document.getElementById('bootstrapToken')?.focus();
+ }
 });
 async function pubData(){const full=!!S.cfg.pubFull,names={},abono={};
  const people=S.people.map(p=>{const q=Object.assign({},p);if(q.abono&&Object.values(q.abono).some(Boolean))abono[p.id]=q.abono;delete q.abono;const pn=pubName(p,full);if(pn!==p.name)names[p.id]=p.name;q.name=pn;return q});
