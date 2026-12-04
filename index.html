@@ -1515,6 +1515,55 @@ tfoot td small{font-size:10.5px}
 .hours-kpi-note{font-size:11px}
 #hoursWorkspace>.kpis .kpi .k{font-size:11px}
 .hours-filterbar label{font-size:11px}
+ 
+/* Refinamento de leitura e controles de apontamentos */
+#q{width:clamp(280px,28vw,420px);min-width:280px;height:48px;font-size:15px}
+.vhead .btns{gap:12px}
+.vhead .btns .btn{min-height:44px;padding-inline:18px}
+.hours-filterbar{gap:18px;padding:18px 20px;align-items:end}
+.hours-filterbar label{min-width:190px;font-size:12px;gap:8px}
+.hours-filterbar .input{min-width:190px;min-height:46px;font-size:14px}
+.hours-filterbar #hoursFilterMeta{font-size:13px;padding:0 2px 10px}
+.hours-report .toolbar{gap:16px;padding:16px 20px}
+.hours-report .toolbar h2{font-size:18px}
+.hours-report .toolbar .btns{gap:10px}
+.hours-table{font-size:14px;min-width:760px}
+.hours-table th{padding:15px 16px;font-size:11.5px;letter-spacing:.055em}
+.hours-table td{padding:15px 16px;line-height:1.55;vertical-align:top}
+.hours-table .h-task{max-width:460px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.6}
+.hours-table .h-project{white-space:normal;overflow-wrap:anywhere}
+.hours-actions{gap:8px;flex-wrap:wrap}
+.hours-actions button{height:34px;padding:0 11px;font-size:12px}
+.search:has(#q){flex:0 1 auto;min-width:280px}
+.search:has(#q) .input{width:clamp(280px,28vw,420px);min-width:280px;height:48px}
+.hours-month-field{position:relative}
+.hours-month-picker{position:relative;min-width:230px}
+.hours-month-trigger{width:100%;height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;border:1px solid var(--ln);border-radius:13px;background:var(--s2);color:var(--tx);font-size:14px;font-weight:650;text-align:left;transition:border-color .18s,background .18s,box-shadow .18s}
+.hours-month-trigger:hover,.hours-month-trigger[aria-expanded=true]{border-color:var(--vio);background:var(--s3);box-shadow:0 0 0 3px var(--vio-soft)}
+.hours-month-trigger .i{width:18px;height:18px;color:var(--mu)}
+.hours-month-picker>#hoursMonth{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.hours-month-popover{position:absolute;z-index:80;top:calc(100% + 10px);left:0;width:300px;padding:16px;border:1px solid var(--ln2);border-radius:20px;background:var(--s1);box-shadow:0 22px 65px rgba(0,0,0,.42);animation:monthPopIn .18s var(--ease)}
+@keyframes monthPopIn{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hours-month-pophead{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 13px;border-bottom:1px solid var(--ln)}
+.hours-month-pophead strong{font:800 17px var(--disp);letter-spacing:-.03em}
+.hours-month-pophead button,.hours-month-foot button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--tx);font-size:23px;line-height:1}
+.hours-month-pophead button:hover,.hours-month-foot button:hover{background:var(--s2)}
+.hours-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:14px 0}
+.hours-month-option{height:44px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--tx);font-size:13px;font-weight:650;transition:background .15s,border-color .15s,transform .15s}
+.hours-month-option:hover{background:var(--s2);border-color:var(--ln2);transform:translateY(-1px)}
+.hours-month-option[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--ac-on);box-shadow:0 5px 16px rgba(200,255,77,.18)}
+.hours-month-option.is-current:not([aria-pressed=true]){border-color:var(--vio-ln);color:var(--vio-tx)}
+.hours-month-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ln);padding-top:10px}
+.hours-month-foot button{width:auto;height:32px;padding:0 10px;border-radius:9px;font-size:12px;font-weight:700;color:var(--mu)}
+@media(max-width:760px){
+ #q,.search:has(#q),.search:has(#q) .input{width:100%;min-width:0;max-width:none}
+ .hours-filterbar{align-items:stretch}
+ .hours-filterbar label,.hours-month-picker{width:100%;min-width:0}
+ .hours-month-popover{width:min(300px,calc(100vw - 56px))}
+ .vhead .btns{width:100%;display:flex;gap:10px}
+ .vhead .btns .btn{flex:1}
+}
+
 </style>
 </head>
 <body>
@@ -1650,7 +1699,17 @@ tfoot td small{font-size:10.5px}
     <div class="kpis" id="hoursKpis"></div>
     <div id="hoursClosurePanel"></div>
     <div class="card vcard hours-filterbar">
-      <label>Mês<input class="input" type="month" id="hoursMonth"></label>
+      <label class="hours-month-field">Mês
+      <div class="hours-month-picker" id="hoursMonthPicker">
+        <button type="button" class="hours-month-trigger" id="hoursMonthTrigger" aria-haspopup="dialog" aria-expanded="false"><span id="hoursMonthLabel">Selecionar mês</span><svg class="i"><use href="#i-cal"></use></svg></button>
+        <div class="hours-month-popover" id="hoursMonthPopover" role="dialog" aria-label="Selecionar mês" hidden>
+          <div class="hours-month-pophead"><button type="button" data-month-year="-1" aria-label="Ano anterior">‹</button><strong id="hoursMonthYear"></strong><button type="button" data-month-year="1" aria-label="Próximo ano">›</button></div>
+          <div class="hours-month-grid" id="hoursMonthGrid"></div>
+          <div class="hours-month-foot"><button type="button" data-month-today>Este mês</button><button type="button" data-month-close>Fechar</button></div>
+        </div>
+        <input class="input" type="month" id="hoursMonth" aria-label="Mês selecionado" tabindex="-1">
+      </div>
+    </label>
       <label>Projeto<select class="input" id="hoursProjectFilter"><option value="">Todos os projetos</option></select></label>
       <label id="hoursPersonFilterWrap" hidden>Colaborador<select class="input" id="hoursPersonFilter"><option value="">Toda a equipe</option></select></label>
       <span id="hoursFilterMeta"></span>
@@ -3088,6 +3147,26 @@ async function hoursSubmitClosure(e){
 }
 function hoursPersonName(id){const p=S.people.find(x=>x.id===id);return p?p.name:'Pessoa removida'}
 function hoursProjectName(id){const p=HRS.projects.find(x=>x.id===id);return p?p.name:'Projeto indisponível'}
+function renderHoursMonthPicker(year,selectedMonth){
+ const grid=document.getElementById('hoursMonthGrid'),yearLabel=document.getElementById('hoursMonthYear');
+ if(!grid||!yearLabel)return;
+ const viewYear=Number(document.getElementById('hoursMonthPicker')?.dataset.viewYear||year);
+ document.getElementById('hoursMonthPicker').dataset.viewYear=String(viewYear);
+ yearLabel.textContent=String(viewYear);
+ const names=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
+ const now=new Date(),currentYear=now.getFullYear(),currentMonth=now.getMonth();
+ grid.innerHTML=names.map((name,i)=>'<button type="button" class="hours-month-option'+(viewYear===currentYear&&i===currentMonth?' is-current':'')+'" data-month-pick="'+(i+1)+'" aria-pressed="'+(viewYear===year&&i===selectedMonth)+'">'+name+'</button>').join('');
+}
+function hoursMonthPickerClose(){
+ const pop=document.getElementById('hoursMonthPopover'),trigger=document.getElementById('hoursMonthTrigger');
+ if(pop)pop.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false');
+}
+function hoursMonthPickerOpen(){
+ const pop=document.getElementById('hoursMonthPopover'),trigger=document.getElementById('hoursMonthTrigger'),picker=document.getElementById('hoursMonthPicker');
+ if(!pop||!trigger||!picker)return;
+ const [y,m]=(HRS.month||todayISO().slice(0,7)).split('-').map(Number);
+ picker.dataset.viewYear=String(y);renderHoursMonthPicker(y,m-1);pop.hidden=false;trigger.setAttribute('aria-expanded','true');
+}
 function renderHoursPage(loaded){
  const workspace=document.getElementById('hoursWorkspace');if(!workspace)return;
  if(!hoursSigned()){const info=document.getElementById('hoursSessionInfo');if(info)info.textContent='';const prompt=document.getElementById('hoursAuthPrompt');if(prompt)prompt.hidden=false;hoursLoginPrompt();return}
@@ -3095,6 +3174,9 @@ function renderHoursPage(loaded){
  const manager=hoursManager();const sessionInfo=document.getElementById('hoursSessionInfo');if(sessionInfo)sessionInfo.textContent=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':(HRS.profile.display_name||hoursPersonName(HRS.profile.person_id));
  const pageDescription=document.getElementById('hoursPageDescription');if(pageDescription)pageDescription.textContent=manager?'Gerencie projetos, registre e ajuste apontamentos da equipe, filtre e exporte relatórios e feche ou reabra competências.':'Registre suas atividades por projeto e acompanhe seus próprios apontamentos.';
  const mo=document.getElementById('hoursMonth');if(mo&&mo.value!==HRS.month)mo.value=HRS.month;
+ const monthParts=(HRS.month||todayISO().slice(0,7)).split('-').map(Number),monthYear=monthParts[0]||new Date().getFullYear(),monthIndex=(monthParts[1]||1)-1;
+ const monthLabel=document.getElementById('hoursMonthLabel');if(monthLabel)monthLabel.textContent=new Date(monthYear,monthIndex,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ renderHoursMonthPicker(monthYear,monthIndex);
  const pf=document.getElementById('hoursProjectFilter');if(pf){const keep=HRS.projectFilter;pf.innerHTML='<option value="">Todos os projetos</option>'+HRS.projects.filter(x=>x.active).map(x=>'<option value="'+x.id+'">'+hEsc(x.name)+'</option>').join('');pf.value=keep}
  const pw=document.getElementById('hoursPersonFilterWrap');if(pw)pw.hidden=!hoursManager();
  const pe=document.getElementById('hoursPersonFilter');if(pe){const keep=HRS.personFilter;pe.innerHTML='<option value="">Toda a equipe</option>'+S.people.filter(x=>x.active!==false).map(x=>'<option value="'+x.id+'">'+hEsc(x.name)+'</option>').join('');pe.value=keep}
@@ -3249,15 +3331,22 @@ async function xlsxHoursReport(){
  if(!hoursSigned())return toast('Entre para exportar os apontamentos.');
  await refreshHours(false);if(!hoursSigned())return;
  const rows=hoursExportRows().sort((a,b)=>a.work_date.localeCompare(b.work_date)||String(a.start_time||'').localeCompare(String(b.start_time||'')));
- const X=XL.book(),sh=X.sheet('Horas e demandas',{tab:'C8FF4D',freeze:{x:0,y:5},zoom:105});
- [16,24,26,54,14,14,14].forEach((w,i)=>sh.cols[i+1]=w);
- const dark=X.st({fill:XC.dark,f:{b:1,sz:9,c:XC.lime}}),muted=X.st({f:{sz:9,c:XC.mu},bd:{b:['thin',XC.ln]}}),normal=X.st({f:{sz:9,c:XC.ink},bd:{b:['thin',XC.ln]},al:{v:'center'}});
- sh.hts[1]=22;sh.set(1,1,'VIDEOGRAFISMO  ·  '+hoursExportScopeLabel().toUpperCase(),dark);sh.merge(1,1,1,7);sh.box(1,1,1,7,dark);
- sh.hts[2]=30;sh.set(2,1,'Apontamentos · '+HRS.month,dark);sh.merge(2,1,2,7);sh.box(2,1,2,7,dark);
- sh.hts[3]=20;sh.set(3,1,'Gerado em '+new Date().toLocaleString('pt-BR')+' · '+rows.length+' registros',muted);sh.merge(3,1,3,7);
- ['Data','Colaborador','Projeto','Demanda / atividade','Início','Fim','Duração'].forEach((v,i)=>sh.set(5,i+1,v,X.st({fill:XC.bg3,f:{b:1,sz:8.5,c:XC.mu},bd:{b:['medium',XC.ln2]},al:{wrap:true}})));
- let rr=6;rows.forEach(e=>{sh.hts[rr]=23;const vals=[hoursDateLabel(e.work_date),hoursPersonName(e.person_id),e.projects&&e.projects.name||hoursProjectName(e.project_id),e.task,e.start_time?e.start_time.slice(0,5):'—',e.end_time?e.end_time.slice(0,5):'—',hoursDurationText(hoursDuration(e.start_time,e.end_time))];vals.forEach((v,i)=>sh.set(rr,i+1,v,[0,4,5,6].includes(i)?muted:normal));rr++});
- if(!rows.length){sh.set(6,1,'Nenhum apontamento no período.');sh.merge(6,1,6,7)}
+ const X=XL.book(),sh=X.sheet('Horas e demandas',{tab:'C8FF4D',freeze:{x:0,y:5},zoom:115});
+ [16,28,30,68,13,13,16].forEach((w,i)=>sh.cols[i+1]=w);
+ const dark=X.st({fill:XC.dark,f:{b:1,sz:11,c:XC.lime},al:{v:'center',wrap:true}}),
+ muted=X.st({f:{sz:10.5,c:XC.mu},bd:{b:['thin',XC.ln]},al:{v:'center',wrap:true,ind:1}}),
+ normal=X.st({f:{sz:11,c:XC.ink},bd:{b:['thin',XC.ln]},al:{v:'center',wrap:true,ind:1}});
+ sh.hts[1]=28;sh.set(1,1,'VIDEOGRAFISMO  ·  '+hoursExportScopeLabel().toUpperCase(),dark);sh.merge(1,1,1,7);sh.box(1,1,1,7,dark);
+ sh.hts[2]=38;sh.set(2,1,'Apontamentos · '+HRS.month,dark);sh.merge(2,1,2,7);sh.box(2,1,2,7,dark);
+ sh.hts[3]=26;sh.set(3,1,'Gerado em '+new Date().toLocaleString('pt-BR')+' · '+rows.length+' registros',muted);sh.merge(3,1,3,7);
+ ['Data','Colaborador','Projeto','Demanda / atividade','Início','Fim','Duração'].forEach((v,i)=>sh.set(5,i+1,v,X.st({fill:XC.bg3,f:{b:1,sz:10.5,c:XC.mu},bd:{b:['medium',XC.ln2]},al:{v:'center',wrap:true,ind:1}})));
+ let rr=6;rows.forEach(e=>{
+  const vals=[hoursDateLabel(e.work_date),hoursPersonName(e.person_id),e.projects&&e.projects.name||hoursProjectName(e.project_id),e.task,e.start_time?e.start_time.slice(0,5):'—',e.end_time?e.end_time.slice(0,5):'—',hoursDurationText(hoursDuration(e.start_time,e.end_time))];
+  const taskLines=Math.max(1,...[vals[1],vals[2],vals[3]].map(v=>String(v||'').split(/\\s+/).reduce((n,w)=>n+Math.max(1,Math.ceil(w.length/24)),0)));
+  sh.hts[rr]=Math.min(96,Math.max(34,taskLines*18+10));
+  vals.forEach((v,i)=>sh.set(rr,i+1,v,[0,4,5,6].includes(i)?muted:normal));rr++;
+ });
+ if(!rows.length){sh.hts[6]=34;sh.set(6,1,'Nenhum apontamento no período.',normal);sh.merge(6,1,6,7)}
  download(X.build(),(hoursManager()?'Relatorio_Geral_Horas_Demandas_':'Meus_Apontamentos_')+HRS.month+'.xlsx');toast(hoursManager()?'Planilha geral exportada':'Seus apontamentos foram exportados')
 }
 async function pdfHoursReport(){
@@ -3265,18 +3354,46 @@ async function pdfHoursReport(){
  await refreshHours(false);if(!hoursSigned())return;
  const rows=hoursExportRows().sort((a,b)=>a.work_date.localeCompare(b.work_date)||String(a.start_time||'').localeCompare(String(b.start_time||'')));
  let K;try{K=await pdfKit()}catch(e){return toast('O gerador de PDF precisa de internet para carregar.')}
- const total=rows.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0),perPage=24,pages=Math.max(1,Math.ceil(rows.length/perPage));
- for(let p=0;p<pages;p++){
+ const total=rows.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0),prepared=rows.map(e=>{
+  const person=hoursPersonName(e.person_id),project=e.projects&&e.projects.name||hoursProjectName(e.project_id),task=String(e.task||'—');
+  const lines=[K.wrap(person,8.6,46,true),K.wrap(project,8.6,63,false),K.wrap(task,8.6,161,false)];
+  return{e,person,project,task,lines,height:Math.max(15,Math.max(...lines.map(x=>x.length))*4.8+6)};
+ });
+ const chunks=[];let chunk=[],used=0;prepared.forEach(row=>{if(chunk.length&&used+row.height>202){chunks.push(chunk);chunk=[];used=0}chunk.push(row);used+=row.height});if(chunk.length||!chunks.length)chunks.push(chunk);
+ for(let p=0;p<chunks.length;p++){
   K.page();pdfBand(K,{kicker:'VIDEOGRAFISMO  ·  HORAS E DEMANDAS',title:hoursManager()?'Relatório geral':'Meus apontamentos',sub:'Período '+HRS.month+' · '+new Date().toLocaleDateString('pt-BR'),kpis:[['Registros',rows.length,'no período'],['Tempo',hoursDurationText(total),'informado'],['Projetos',new Set(rows.map(e=>e.project_id)).size,'com lançamentos'],['Pessoas',new Set(rows.map(e=>e.person_id)).size,'na equipe']]});
-  const chunk=rows.slice(p*perPage,(p+1)*perPage),y0=51;
-  K.rect(10,y0,400,10,PDC.bg3,2);
-  [['DATA',10],['COLABORADOR',39],['PROJETO',92],['DEMANDA / ATIVIDADE',165],['HORÁRIO',337],['DURAÇÃO',402]].forEach(([t,x])=>K.text(t,x,y0+6.6,{size:6.5,bold:1,color:PDC.mu}));
-  chunk.forEach((e,i)=>{const y=y0+12+i*8.5;K.rect(10,y-1,400,8.1,i%2?PDC.bg2:PDC.w,1);K.text(hoursDateLabel(e.work_date),10,y+4.2,{size:7,color:PDC.ink});K.text(hoursPersonName(e.person_id),39,y+4.2,{size:7,bold:1,color:PDC.ink,maxW:50});K.text(e.projects&&e.projects.name||hoursProjectName(e.project_id),92,y+4.2,{size:7,color:PDC.ink,maxW:69});K.text(e.task,165,y+4.2,{size:7,color:PDC.mu,maxW:164});K.text(e.start_time&&e.end_time?e.start_time.slice(0,5)+'–'+e.end_time.slice(0,5):'—',337,y+4.2,{size:7,color:PDC.ink});K.text(hoursDurationText(hoursDuration(e.start_time,e.end_time)),402,y+4.2,{size:7,bold:1,color:PDC.ink,align:'right'})});
-  K.text('Somente intervalos informados entram no total de tempo. Apontamentos sem horário permanecem no relatório.',10,276,{size:7,color:PDC.mu})
+  const y0=51;K.rect(10,y0,400,11,PDC.bg3,2);
+  const heads=hoursManager()? [['DATA',10],['COLABORADOR',38],['PROJETO',89],['DEMANDA / ATIVIDADE',158],['HORÁRIO',326],['DURAÇÃO',410]]:[['DATA',10],['PROJETO',42],['DEMANDA / ATIVIDADE',116],['HORÁRIO',326],['DURAÇÃO',410]];
+  heads.forEach(([t,x])=>K.text(t,x,y0+7.3,{size:8,bold:1,color:PDC.mu,align:x===410?'right':'left'}));
+  let y=y0+14;chunks[p].forEach((row,i)=>{
+   const {e,lines,height}=row;K.rect(10,y,400,height-1,i%2?PDC.bg2:PDC.w,1);
+   const base=y+5.3,lineH=4.8;
+   K.text(hoursDateLabel(e.work_date),10,base+3,{size:8.5,color:PDC.ink});
+   let taskX=158,taskW=161;
+   if(hoursManager()){
+    lines[0].forEach((line,j)=>K.text(line,38,base+3+j*lineH,{size:8.5,bold:1,color:PDC.ink,maxW:46}));
+    lines[1].forEach((line,j)=>K.text(line,89,base+3+j*lineH,{size:8.5,color:PDC.ink,maxW:63}));
+   }else{
+    taskX=116;taskW=203;
+    lines[1].forEach((line,j)=>K.text(line,42,base+3+j*lineH,{size:8.5,color:PDC.ink,maxW:68}));
+   }
+   lines[2].forEach((line,j)=>K.text(line,taskX,base+3+j*lineH,{size:8.5,color:PDC.mu,maxW:taskW}));
+   K.text(e.start_time&&e.end_time?e.start_time.slice(0,5)+'–'+e.end_time.slice(0,5):'—',326,base+3,{size:8.5,color:PDC.ink});
+   K.text(hoursDurationText(hoursDuration(e.start_time,e.end_time)),410,base+3,{size:8.5,bold:1,color:PDC.ink,align:'right'});
+   y+=height;
+  });
+  K.text('Somente intervalos informados entram no total de tempo. Apontamentos sem horário permanecem no relatório.',10,276,{size:8,color:PDC.mu,maxW:390});
  }
  await pdfFooter(K);download(new Blob([await K.bytes()],{type:'application/pdf'}),(hoursManager()?'Relatorio_Geral_Horas_Demandas_':'Meus_Apontamentos_')+HRS.month+'.pdf');toast(hoursManager()?'PDF geral exportado':'Seus apontamentos foram exportados')
 }
+
 document.addEventListener('click',e=>{
+ if(e.target.closest('#hoursMonthTrigger')){const pop=document.getElementById('hoursMonthPopover');return pop?.hidden?hoursMonthPickerOpen():hoursMonthPickerClose()}
+ const yearStep=e.target.closest('[data-month-year]');if(yearStep){const picker=document.getElementById('hoursMonthPicker'),y=Number(picker?.dataset.viewYear||new Date().getFullYear())+Number(yearStep.dataset.monthYear);if(picker)picker.dataset.viewYear=String(y);const [sy,sm]=(HRS.month||todayISO().slice(0,7)).split('-').map(Number);renderHoursMonthPicker(y,sm-1);return}
+ const monthPick=e.target.closest('[data-month-pick]');if(monthPick){const picker=document.getElementById('hoursMonthPicker'),year=Number(picker?.dataset.viewYear||new Date().getFullYear()),month=String(Number(monthPick.dataset.monthPick)).padStart(2,'0'),input=document.getElementById('hoursMonth');if(input){input.value=year+'-'+month;input.dispatchEvent(new Event('change',{bubbles:true}))}hoursMonthPickerClose();return}
+ if(e.target.closest('[data-month-today]')){const input=document.getElementById('hoursMonth');if(input){input.value=todayISO().slice(0,7);input.dispatchEvent(new Event('change',{bubbles:true}))}hoursMonthPickerClose();return}
+ if(e.target.closest('[data-month-close]'))return hoursMonthPickerClose();
+ if(!e.target.closest('#hoursMonthPicker'))hoursMonthPickerClose();
  const l=e.target.closest('[data-hours-login]');if(l){e.preventDefault();return hoursAuthenticate(l.dataset.hoursLogin)}
  if(e.target.closest('[data-hours-new]'))return openHoursEntry(todayISO());
  if(e.target.closest('[data-hours-refresh]'))return refreshHours(true);
