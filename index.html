@@ -436,7 +436,7 @@ button.lg-opt{align-items:center}button.lg-opt:hover{border-color:var(--ln2);bac
 .ghs a{color:var(--ac-ink);font-weight:700;word-break:break-all}.ghs .btn{height:22px;margin-left:4px}.ghs.link{margin-bottom:12px}
 .ghf{display:grid;gap:12px;margin-top:16px}.ghf label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--mu)}.ghrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ghhelp{font-size:12.5px;color:var(--mu);background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.ghhelp summary{cursor:pointer;font-weight:700;color:var(--tx)}.ghhelp ol{margin:8px 0;padding-left:18px;line-height:1.55}.ghhelp p{margin:6px 0 0;color:var(--warn-tx)}
-.tab.dirty:after{content:'';position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--warn-tx);box-shadow:0 0 0 2px var(--s2)}
+
 .updbar{position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--s1);border:1px solid color-mix(in srgb,var(--ac-ink) 45%,var(--ln));box-shadow:var(--shadow);font-size:13px;font-weight:650;animation:toastIn .45s var(--spring)}.updbar .i{color:var(--ac-ink)}
 .lg-colab{border-color:color-mix(in srgb,var(--ac-ink) 40%,var(--ln))}
 .vlist{display:grid;gap:6px;margin-top:16px;max-height:52vh;overflow:auto}.vitem{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--ln)}.vitem div{flex:1;min-width:0}.vitem b{display:block;font-size:13px}.vitem span{font-size:11.5px;color:var(--mu)}
@@ -1198,6 +1198,101 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
 @media(max-width:760px){.admin-tools span{display:none}.admin-tools{padding-inline:10px;min-width:36px}}
 @media(max-width:560px){.bar-right{gap:5px}.admin-tools{min-width:34px}}
 
+
+/* Access and time-entry UI refinement — preserve the platform design tokens */
+.password-control{position:relative;display:block;width:100%;min-width:0}
+.password-control>.input{width:100%;padding-right:46px}
+.password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:var(--mu);cursor:pointer}
+.password-toggle:hover{background:var(--s3);color:var(--tx)}
+.password-toggle:focus-visible{outline:2px solid var(--ac-ink);outline-offset:2px}
+#v-horas .vhead{align-items:flex-end;gap:18px;margin-bottom:18px}
+#v-horas .vhead>div:first-child{display:grid;gap:5px;min-width:0}
+#hoursSessionInfo{display:inline-flex;align-items:center;margin-top:2px;font-size:11px}
+#hoursWorkspace{display:grid;gap:14px;min-width:0}
+#hoursWorkspace>.hours-project-manager,#hoursWorkspace>.hours-report{margin:0}
+#hoursWorkspace>.hours-project-manager{overflow:hidden}
+#hoursWorkspace>.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+#hoursWorkspace>.kpis .kpi{min-height:88px;padding:14px 16px}
+#hoursWorkspace>.kpis .kpi .num{font-size:26px}
+#hoursWorkspace>.kpis.hours-kpis-collaborator{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px}
+.hours-kpi-note{display:block;margin-top:3px;color:var(--fa);font-size:10.5px;line-height:1.35}
+#hoursWorkspace .hours-closure-card{margin:0}
+#hoursWorkspace .hours-filterbar{margin:0;display:grid;grid-template-columns:minmax(150px,.7fr) minmax(180px,1fr) minmax(180px,1fr) auto;align-items:end;gap:12px;padding:14px 16px}
+#hoursWorkspace .hours-filterbar label{min-width:0}
+#hoursWorkspace .hours-filterbar .input{width:100%;min-width:0}
+#hoursWorkspace .hours-filterbar #hoursFilterMeta{align-self:center;margin:0 0 2px auto;white-space:nowrap}
+#hoursWorkspace .hours-report{min-width:0}
+#hoursWorkspace .hours-report>.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;border-bottom:1px solid var(--ln)}
+#hoursWorkspace .hours-report>.toolbar h2{margin:0;font-size:15px}
+#hoursWorkspace .hours-report>.toolbar .btns{display:flex;flex-wrap:wrap;gap:7px}
+#hoursWorkspace .hours-table{min-width:720px}
+#hoursWorkspace .hours-table td{line-height:1.45}
+#hoursWorkspace .hours-table .h-task{white-space:normal;min-width:220px}
+#hoursWorkspace .hours-table .hours-actions{justify-content:flex-end}
+#hoursWorkspace .hours-empty{padding:28px 18px;text-align:center;color:var(--mu)}
+#hoursAuthPrompt{max-width:720px;margin:18px auto}
+#hoursAuthPrompt[hidden]{display:none!important}
+#v-admin .vhead{align-items:center;margin-bottom:2px}
+#v-admin .vhead>div:first-child{min-width:0}
+#v-admin .vhead .badge{white-space:nowrap}
+.admin-grid{grid-template-columns:minmax(300px,.86fr) minmax(0,1.6fr);align-items:start;gap:14px}
+.admin-grid>.card{min-width:0;padding:18px}
+.admin-grid>.card h2{margin:0 0 7px;font-size:15px}
+.admin-grid>.card>p.hint{margin:0 0 14px;line-height:1.5}
+.admin-grid .hours-form{gap:13px;margin-top:14px}
+.admin-grid .hours-form label{gap:6px}
+.admin-grid .hours-form .input{min-height:42px}
+.admin-grid .hours-form>button[type=submit]{width:100%;margin-top:3px}
+.admin-grid>.card:last-child{padding:0;overflow:hidden}
+.admin-grid>.card:last-child>.toolbar{padding:15px 18px;margin:0;border-bottom:1px solid var(--ln)}
+.admin-table-wrap{width:100%;overflow-x:auto}
+.admin-table-wrap .hours-table{min-width:660px}
+.admin-table-wrap .hours-table td{vertical-align:middle}
+.admin-table-wrap .hours-actions{justify-content:flex-end;flex-wrap:wrap}
+.admin-credentials{margin:14px;padding:14px}
+.admin-credential-head{align-items:center}
+.admin-credential-line{gap:8px}
+.admin-credential-line span{min-width:112px}
+.admin-credential-line code{flex:1;min-width:0;overflow-wrap:anywhere}
+.admin-credential-line button{flex:none}
+#adminPermissionFields{margin-top:2px}
+#adminPermissionFields .hint{margin:0;line-height:1.45}
+.tab.dirty:after{display:none!important}
+@media(max-width:980px){
+ .admin-grid{grid-template-columns:minmax(0,1fr)}
+ #hoursWorkspace>.hours-filterbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hoursWorkspace>.hours-filterbar #hoursFilterMeta{grid-column:1/-1;margin:0}
+}
+@media(max-width:760px){
+ #v-horas .vhead{align-items:flex-start;flex-direction:column}
+ #v-horas .vhead>.btns{width:100%;justify-content:flex-start}
+ #hoursWorkspace>.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hoursWorkspace>.kpis.hours-kpis-collaborator{max-width:none}
+ #hoursWorkspace .hours-closure-card{grid-template-columns:1fr}
+ #hoursWorkspace .hours-closure-actions{justify-content:flex-start}
+ #hoursWorkspace .hours-filterbar{grid-template-columns:1fr 1fr}
+ #hoursWorkspace .hours-report>.toolbar{align-items:flex-start;flex-direction:column}
+ #hoursWorkspace .hours-report>.toolbar .btns{width:100%}
+ #hoursWorkspace .hours-report>.toolbar .btns button{flex:1}
+ .admin-grid>.card{padding:15px}
+}
+@media(max-width:560px){
+ #hoursWorkspace{gap:11px}
+ #hoursWorkspace>.kpis{gap:8px}
+ #hoursWorkspace>.kpis .kpi{padding:12px;min-height:82px}
+ #hoursWorkspace>.kpis .kpi .num{font-size:23px}
+ #hoursWorkspace>.hours-filterbar{grid-template-columns:1fr}
+ #hoursWorkspace>.hours-filterbar #hoursFilterMeta{grid-column:auto}
+ #hoursWorkspace .hours-admin-head{align-items:flex-start;flex-direction:column}
+ #hoursWorkspace .hours-admin-head>.btn{width:100%}
+ #v-admin .vhead{align-items:flex-start;flex-direction:column}
+ #v-admin .vhead .badge{white-space:normal}
+ .admin-credential-line{align-items:flex-start;flex-direction:column}
+ .admin-credential-line span{min-width:0}
+ .admin-credential-line button{margin-left:0;width:100%}
+ .admin-credentials{margin:10px;padding:12px}
+}
+
 </style>
 </head>
 <body>
@@ -1235,13 +1330,13 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
       <button class="tab on" data-tab="escala"><svg class="i"><use href="#i-grid"></use></svg><span>Escala</span><em class="badge" id="tabBadge" hidden=""></em></button>
       <button class="tab" data-tab="calendario"><svg class="i"><use href="#i-cal"></use></svg><span>Calendário</span></button>
       <button class="tab gonly" data-tab="pessoas"><svg class="i"><use href="#i-users"></use></svg><span>Pessoas</span></button>
-      <button class="tab" data-tab="horas"><svg class="i"><use href="#i-cal"></use></svg><span>Horas</span></button>
+      <button class="tab" data-tab="horas"><svg class="i"><use href="#i-cal"></use></svg><span>Apontamentos</span></button>
       
       <button class="tab" data-tab="ferias"><svg class="i"><use href="#i-sun"></use></svg><span>Férias</span></button>
       <button class="tab" data-tab="exportar"><svg class="i"><use href="#i-dl"></use></svg><span>Exportar</span></button>
     </nav>
     <div class="bar-right">
-      <button class="btn btn-ghost btn-sm admin-tools" id="adminTools" type="button" data-admin-open hidden><svg class="i"><use href="#i-users"></use></svg><span>Administração</span></button>
+      <button class="btn btn-ghost btn-sm admin-tools" id="adminTools" type="button" data-admin-open hidden><svg class="i"><use href="#i-users"></use></svg><span>Gestão de Acessos</span></button>
       <button class="rolechip" id="roleChip" type="button"></button>
       <span class="saved" id="saved">Salvo neste navegador</span>
       <button class="btn btn-ghost btn-icon" id="helpBtn" title="Como usar a plataforma" aria-label="Como usar">?</button>
@@ -1326,8 +1421,8 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
 </section>
 
 <section class="view" id="v-horas">
-  <div class="vhead"><div><h1>Horas e demandas</h1><p>Registre em quais projetos a equipe dedicou energia e acompanhe a distribuição do trabalho.</p><span id="hoursSessionInfo" class="hint"></span></div><div class="btns"><button class="btn btn-ghost" data-hours-refresh>Atualizar</button><button class="btn btn-primary" data-hours-new>+ Novo apontamento</button></div></div>
-  <div id="hoursAuthPrompt" class="card rule"></div>
+  <div class="vhead"><div><h1>Apontamentos</h1><p id="hoursPageDescription">Registre suas atividades e acompanhe o trabalho realizado.</p><span id="hoursSessionInfo" class="hint"></span></div><div class="btns"><button class="btn btn-ghost" data-hours-refresh>Atualizar</button><button class="btn btn-primary" data-hours-new>+ Novo apontamento</button></div></div>
+  <div id="hoursAuthPrompt" class="card rule" hidden></div>
   <div id="hoursWorkspace" hidden>
     <div class="card vcard hours-project-manager" id="hoursProjectManagerHours" hidden></div>
     <div class="kpis" id="hoursKpis"></div>
@@ -1667,7 +1762,7 @@ const el=document.getElementById('kpis');el.hidden=RO()&&!released(D(y,m,1));el.
   ['Plantões no mês',pl,`${we} dias de fim de semana`,'','var(--P-tx)'],
   ['Feriados',hol,hol?'marcados em vermelho':'nenhum no mês','','var(--H-tx)'],
   ['De férias no mês',fe.size,fe.size?[...fe].map(id=>S.people.find(p=>p.id===id).name).join(', '):'ninguém','','var(--vio)']]);countUp(el);
- const b=document.getElementById('tabBadge');b.hidden=!al||RO();b.textContent=al;const gc=ghCfg();document.querySelector('[data-tab=exportar]').classList.toggle('dirty',isDirty())}
+ const b=document.getElementById('tabBadge');b.hidden=!al||RO();b.textContent=al;const gc=ghCfg();document.querySelector('[data-tab=exportar]')?.classList.remove('dirty')}
 function renderHealth(){const al=issues(V.y,V.m),el=document.getElementById('health'),open=el.querySelector('details[open]');if(!active().length){el.innerHTML=`<div class="health warn"><div class="row">${IC('alert')}Todas as pessoas estão inativas — reative alguém em Pessoas para montar a escala.</div></div>`;return}
  const hw=holWork(V.y,V.m).filter(x=>x.ps.length),info=hw.length?`<div class="health info"><div class="row">${IC('star')}<span>${hw.map(x=>`<b>${pad(x.dt.getDate())}/${pad(x.dt.getMonth()+1)} ${esc(x.h.name)}</b>: ${x.ps.length===active().length?'a equipe toda trabalha':esc(x.ps.map(p=>p.name).join(', '))+(x.ps.length===1?' trabalha':' trabalham')} no feriado`).join(' · ')} — combine as folgas compensadas (FC).</span>${RO()?'':'<button type="button" class="btn btn-sm btn-ghost" data-comp style="margin-left:auto;flex:none">Planejar compensação</button>'}</div></div>`:'';
  if(!al.length){el.innerHTML=`<div class="health"><div class="row">${IC('check')}Escala consistente: 5×2 em todas as semanas e 3 plantonistas em cada sábado e domingo.</div></div>`+info;return}
@@ -2622,7 +2717,7 @@ async function hoursAuthenticate(){
 async function bootstrapAdmin(e){
  e.preventDefault();
  const token=String(document.getElementById('bootstrapToken')?.value||'').trim(),code=String(document.getElementById('bootstrapCode')?.value||'').trim(),name=String(document.getElementById('bootstrapName')?.value||'').trim(),password=String(document.getElementById('bootstrapPassword')?.value||''),confirm=String(document.getElementById('bootstrapPasswordConfirm')?.value||'');
- if(password.length<12)return hoursAuthMessage('A senha do Admin Master precisa ter pelo menos 12 caracteres.',true);
+ if(password.length<6)return hoursAuthMessage('A senha precisa ter pelo menos 6 caracteres.',true);
  if(password!==confirm)return hoursAuthMessage('As senhas não coincidem.',true);
  const btn=e.target.querySelector('button[type="submit"]');if(btn)btn.classList.add('busy');
  try{
@@ -2637,15 +2732,15 @@ function showPasswordChange(){
  const el=document.getElementById('login');el.hidden=false;document.body.classList.add('auth-locked');
  const card='<div class="lg-card"><div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Proteção da sua conta</small></div></div>'+
  '<div class="lg-intro"><h2>Crie sua senha pessoal</h2><p>Troque a senha temporária para continuar com segurança.</p></div>'+
- '<form id="passwordChangeForm" class="lg-form"><label>Nova senha<input class="input" type="password" id="newPassword" minlength="12" autocomplete="new-password" required placeholder="Mínimo de 12 caracteres"></label>'+
- '<label>Confirme a nova senha<input class="input" type="password" id="newPasswordConfirm" minlength="12" autocomplete="new-password" required placeholder="Repita sua nova senha"></label>'+
+ '<form id="passwordChangeForm" class="lg-form"><label>Nova senha<span class="password-control"><input class="input" type="password" id="newPassword" minlength="6" autocomplete="new-password" required placeholder="Mínimo de 6 caracteres"><button class="password-toggle" type="button" data-password-toggle="newPassword" aria-label="Mostrar senha" title="Mostrar senha"><svg class="i" style="width:17px;height:17px"><use href="#i-eye"></use></svg></button></span></label>'+
+ '<label>Confirme a nova senha<span class="password-control"><input class="input" type="password" id="newPasswordConfirm" minlength="6" autocomplete="new-password" required placeholder="Repita sua nova senha"><button class="password-toggle" type="button" data-password-toggle="newPasswordConfirm" aria-label="Mostrar senha" title="Mostrar senha"><svg class="i" style="width:17px;height:17px"><use href="#i-eye"></use></svg></button></span></label>'+
  '<span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Salvar nova senha '+IC('arrow',15)+'</button></form>'+
  '<div class="lg-footnote">'+IC('lock')+' Sua senha é pessoal e intransferível</div></div>';
  el.innerHTML=loginShell(card,'SEGURANÇA DA CONTA','Acesso protegido, <span>sempre.</span>','Só falta definir sua senha pessoal para entrar na plataforma.');
 }
 async function changeOwnPassword(e){
  e.preventDefault();const pass=String(document.getElementById('newPassword')?.value||''),confirm=String(document.getElementById('newPasswordConfirm')?.value||'');
- if(pass.length<12)return hoursAuthMessage('Use pelo menos 12 caracteres.',true);
+ if(pass.length<6)return hoursAuthMessage('Use pelo menos 6 caracteres.',true);
  if(pass!==confirm)return hoursAuthMessage('As senhas não coincidem.',true);
  const btn=e.target.querySelector('button[type="submit"]');if(btn)btn.classList.add('busy');
  try{
@@ -2663,7 +2758,7 @@ async function hoursSignOut(){
 }
 function hoursLoginPrompt(){
  const prompt=document.getElementById('hoursAuthPrompt');if(!prompt)return;
- prompt.innerHTML='<div class="hours-auth-box"><h3>Horas e demandas</h3><p>Entre na plataforma com seu código individual e senha para registrar horas e consultar os relatórios liberados pelo seu perfil.</p>'+
+ prompt.innerHTML='<div class="hours-auth-box"><h3>Apontamentos</h3><p>Entre com seu código individual e senha para registrar suas atividades e consultar os dados liberados pelo seu perfil.</p>'+
  (HRS.error?'<div class="hours-status warn">'+hEsc(HRS.error)+'</div>':'')+
  '<div class="hours-auth-actions"><button type="button" class="btn btn-primary" data-open-auth>Entrar na plataforma</button></div></div>';
  const w=document.getElementById('hoursWorkspace');if(w)w.hidden=true;
@@ -2772,27 +2867,28 @@ function hoursPersonName(id){const p=S.people.find(x=>x.id===id);return p?p.name
 function hoursProjectName(id){const p=HRS.projects.find(x=>x.id===id);return p?p.name:'Projeto indisponível'}
 function renderHoursPage(loaded){
  const workspace=document.getElementById('hoursWorkspace');if(!workspace)return;
- if(!hoursSigned()){const info=document.getElementById('hoursSessionInfo');if(info)info.textContent='';hoursLoginPrompt();return}
- document.getElementById('hoursAuthPrompt').innerHTML='';workspace.hidden=false;
- const sessionInfo=document.getElementById('hoursSessionInfo');if(sessionInfo)sessionInfo.textContent=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':(HRS.profile.display_name||hoursPersonName(HRS.profile.person_id));
+ if(!hoursSigned()){const info=document.getElementById('hoursSessionInfo');if(info)info.textContent='';const prompt=document.getElementById('hoursAuthPrompt');if(prompt)prompt.hidden=false;hoursLoginPrompt();return}
+ const prompt=document.getElementById('hoursAuthPrompt');if(prompt){prompt.hidden=true;prompt.innerHTML=''}workspace.hidden=false;
+ const manager=hoursManager();const sessionInfo=document.getElementById('hoursSessionInfo');if(sessionInfo)sessionInfo.textContent=isAdminMaster()?'Admin Master':canManageSchedule()&&canManageHours()?'Gestor completo':canManageSchedule()?'Gestor de Escala':canManageHours()?'Gestor de Horas':(HRS.profile.display_name||hoursPersonName(HRS.profile.person_id));
+ const pageDescription=document.getElementById('hoursPageDescription');if(pageDescription)pageDescription.textContent=manager?'Gerencie projetos, registre e ajuste apontamentos da equipe, filtre e exporte relatórios e feche ou reabra competências.':'Registre suas atividades por projeto e acompanhe seus próprios apontamentos.';
  const mo=document.getElementById('hoursMonth');if(mo&&mo.value!==HRS.month)mo.value=HRS.month;
  const pf=document.getElementById('hoursProjectFilter');if(pf){const keep=HRS.projectFilter;pf.innerHTML='<option value="">Todos os projetos</option>'+HRS.projects.filter(x=>x.active).map(x=>'<option value="'+x.id+'">'+hEsc(x.name)+'</option>').join('');pf.value=keep}
  const pw=document.getElementById('hoursPersonFilterWrap');if(pw)pw.hidden=!hoursManager();
  const pe=document.getElementById('hoursPersonFilter');if(pe){const keep=HRS.personFilter;pe.innerHTML='<option value="">Toda a equipe</option>'+S.people.filter(x=>x.active!==false).map(x=>'<option value="'+x.id+'">'+hEsc(x.name)+'</option>').join('');pe.value=keep}
  const entries=HRS.entries||[],total=entries.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0),people=new Set(entries.map(e=>e.person_id)).size,projects=new Set(entries.map(e=>e.project_id)).size;
  const kpi=(lab,val,hint)=>'<div class="kpi"><b class="num">'+val+'</b><span class="k">'+lab+'</span><small class="hours-kpi-note">'+hint+'</small></div>';
- document.getElementById('hoursKpis').innerHTML=kpi('Apontamentos',entries.length,'registros no período')+kpi('Tempo informado',hoursDurationText(total),'somente intervalos preenchidos')+kpi('Projetos',projects,'com apontamentos')+kpi('Pessoas com apontamentos',people,'no período selecionado');
+ document.getElementById('hoursKpis').innerHTML=manager?(kpi('Apontamentos',entries.length,'registros no período')+kpi('Tempo informado',hoursDurationText(total),'intervalos informados')+kpi('Projetos',projects,'com apontamentos')+kpi('Pessoas',people,'com registros no período')):(kpi('Meus apontamentos',entries.length,'registros no período')+kpi('Tempo informado',hoursDurationText(total),'intervalos preenchidos'));
+ document.getElementById('hoursKpis').classList.toggle('hours-kpis-collaborator',!manager);
  hoursRenderClosure();
  document.getElementById('hoursFilterMeta').textContent=HRS.loading?'Atualizando…':entries.length+' registros';
- const body=entries.length?entries.map(e=>'<tr><td>'+hoursDateLabel(e.work_date)+'</td><td class="h-person">'+hEsc(hoursPersonName(e.person_id))+'</td><td class="h-project">'+hEsc(e.projects&&e.projects.name||hoursProjectName(e.project_id))+'</td><td class="h-task">'+hEsc(e.task)+'</td><td class="h-time">'+(e.start_time&&e.end_time?e.start_time.slice(0,5)+'–'+e.end_time.slice(0,5):'Horário não informado')+'</td><td class="h-time">'+hoursDurationText(hoursDuration(e.start_time,e.end_time))+'</td><td><div class="hours-actions">'+
-  ((!hoursIsClosed())&&(hoursManager()||e.person_id===HRS.profile.person_id)?'<button type="button" data-hours-edit="'+e.id+'" data-hours-date="'+e.work_date+'">Editar</button><button type="button" data-hours-delete="'+e.id+'">Excluir</button>':'')+
-  '</div></td></tr>').join(''):'<tr><td colspan="7" class="hours-empty">Nenhum apontamento neste período. Clique em “Novo apontamento” para registrar uma demanda.</td></tr>';
- document.getElementById('hoursEntries').innerHTML='<div class="hours-table-wrap"><table class="hours-table"><thead><tr><th>Data</th><th>Colaborador</th><th>Projeto</th><th>Demanda / atividade</th><th>Período</th><th>Duração</th><th></th></tr></thead><tbody>'+body+'</tbody></table></div>';
+ const personHead=manager?'<th>Colaborador</th>':'';
+ const bodyRows=entries.length?entries.map(e=>'<tr><td>'+hoursDateLabel(e.work_date)+'</td>'+(manager?'<td class="h-person">'+hEsc(hoursPersonName(e.person_id))+'</td>':'')+'<td class="h-project">'+hEsc(e.projects&&e.projects.name||hoursProjectName(e.project_id))+'</td><td class="h-task">'+hEsc(e.task)+'</td><td class="h-time">'+(e.start_time&&e.end_time?e.start_time.slice(0,5)+'–'+e.end_time.slice(0,5):'Horário não informado')+'</td><td class="h-time">'+hoursDurationText(hoursDuration(e.start_time,e.end_time))+'</td><td><div class="hours-actions">'+((!hoursIsClosed())&&(manager||e.person_id===HRS.profile.person_id)?'<button type="button" data-hours-edit="'+e.id+'" data-hours-date="'+e.work_date+'">Editar</button><button type="button" data-hours-delete="'+e.id+'">Excluir</button>':'')+'</div></td></tr>').join(''):'<tr><td colspan="'+(manager?7:6)+'" class="hours-empty">Nenhum apontamento neste período. Use “Novo apontamento” para registrar uma atividade.</td></tr>';
+ document.getElementById('hoursEntries').innerHTML='<div class="hours-table-wrap"><table class="hours-table"><thead><tr><th>Data</th>'+personHead+'<th>Projeto</th><th>Demanda / atividade</th><th>Período</th><th>Duração</th><th></th></tr></thead><tbody>'+bodyRows+'</tbody></table></div>';
  const access=document.getElementById('hoursAccessManager');if(access){access.hidden=!hoursManager();if(hoursManager())renderHoursAccess()}
  if(!loaded&&HRS.entries.length===0&&!HRS.loading)refreshHours(false)
 }
 async function openHoursEntry(date,id){
- if(!hoursSigned()){HRS.pendingDate=date||todayISO();go('horas');toast('Entre com seu e-mail para registrar a demanda deste dia');return}
+ if(!hoursSigned()){HRS.pendingDate=date||todayISO();go('horas');toast('Entre com seu código e senha para registrar esta atividade.');return}
  const manager=hoursManager(),personId=HRS.profile.person_id;let record=null;
  if(id){const found=await HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,projects(name)').eq('id',id).maybeSingle();if(found.error||!found.data)return toast(found.error&&found.error.message||'Apontamento não encontrado.');record=found.data}
  const entryDate=record?record.work_date:(date||todayISO());
@@ -2805,13 +2901,13 @@ async function openHoursEntry(date,id){
  document.getElementById('modal').className='modal hours-modal';
  document.getElementById('modal').innerHTML='<h2>'+(record?'Editar apontamento':'Registrar demanda')+'</h2><p class="lead">'+hoursDateLabel(d)+' · '+(manager?(record?hoursPersonName(record.person_id):'Escolha o colaborador'):'Seu registro de trabalho')+'</p>'+
  (manager?'<div class="hours-form"><label>Colaborador<select class="input" id="hePerson">'+S.people.filter(p=>p.active!==false).map(p=>'<option value="'+p.id+'" '+(record&&record.person_id===p.id?'selected':'')+'>'+hEsc(p.name)+'</option>').join('')+'</select></label></div>':'')+
- '<form class="hours-form" id="hoursEntryForm"><input type="hidden" id="heDate" value="'+hEsc(d)+'"><input type="hidden" id="heId" value="'+hEsc(record?record.id:'')+'">'+
+ '<form class="hours-form" id="hoursEntryForm"><label>Data do trabalho<input class="input" type="date" id="heDate" value="'+hEsc(d)+'" required></label><input type="hidden" id="heId" value="'+hEsc(record?record.id:'')+'">'+
  '<label>Projeto<select class="input" id="heProject" required><option value="">Selecione um projeto</option>'+active.map(p=>'<option value="'+p.id+'" '+(record&&record.project_id===p.id?'selected':'')+'>'+hEsc(p.name)+(p.active?'':' · inativo')+'</option>').join('')+'</select></label>'+
  '<label>Demanda ou atividade<input class="input" id="heTask" maxlength="180" required placeholder="Ex.: edição do vídeo institucional, direção de arte..." value="'+hEsc(record?record.task:'')+'"></label>'+
  '<div class="hours-two"><label>Início (opcional)<input class="input" id="heStart" type="time" value="'+hEsc(record&&record.start_time?record.start_time.slice(0,5):'')+'"></label><label>Fim (opcional)<input class="input" id="heEnd" type="time" value="'+hEsc(record&&record.end_time?record.end_time.slice(0,5):'')+'"></label></div>'+
- '<div class="hours-help">O período pode ficar em branco. Quando informado, início e fim devem ser preenchidos juntos. Intervalos da mesma pessoa não podem se sobrepor.</div>'+
+ '<div class="hours-help">Informe o projeto e descreva o que foi feito. O horário é opcional; se preencher, informe início e fim. O sistema impede sobreposição de horários da mesma pessoa.</div>'+
  '<div class="mfoot"><button type="button" class="btn btn-ghost" data-mv="cancel">Cancelar</button><button class="btn btn-primary" type="submit">'+(record?'Salvar alterações':'Adicionar apontamento')+'</button></div></form>'+
- '<div id="hoursDayEntries" class="hours-entry-list"><div class="hours-help">Carregando outros registros deste dia…</div></div>';
+ '<div id="hoursDayEntries" class="hours-entry-list"><div class="hours-help">Carregando outros apontamentos desta data…</div></div>';
  document.getElementById('mbg').classList.add('on');
  if(manager&&document.getElementById('hePerson'))document.getElementById('hePerson').value=record?record.person_id:(ME&&S.people.find(p=>p.id===ME)?ME:(S.people.find(p=>p.active!==false)?.id||''));
  await renderHoursDayEntries(d,record?record.person_id:personId)
@@ -2839,7 +2935,7 @@ async function submitHoursEntry(e){
  const payload={person_id,project_id,work_date:date,task,start_time:start,end_time:end};
  const q=id?HRS.client.from('time_entries').update(payload).eq('id',id):HRS.client.from('time_entries').insert(payload);
  const r=await q;if(r.error){toast(r.error.message||'Não foi possível salvar o apontamento.');return}
- toast(id?'Apontamento atualizado':'Demanda registrada');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');await refreshHours(false)
+ toast(id?'Apontamento atualizado':'Apontamento registrado');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');await refreshHours(false)
 }
 async function deleteHoursEntry(id){
  let q=HRS.client.from('time_entries').select('id,person_id,work_date').eq('id',id).maybeSingle(),got=await q;
@@ -2872,7 +2968,7 @@ async function toggleHoursProject(id){
 function renderHoursProjects(){
  const el=document.getElementById('hoursProjectManager'),elHours=document.getElementById('hoursProjectManagerHours'),targets=[el,elHours].filter(Boolean);
  if(!targets.length)return;
- if(!hoursManager()){targets.forEach(x=>{x.hidden=x.id==='hoursProjectManagerHours';x.innerHTML=x.id==='hoursProjectManager'?'<div class="hours-admin-head"><div><h2>Projetos e demandas</h2><div class="hint">O catálogo é administrado pela conta gestora de horas. Entre na área Horas e demandas para autenticar o perfil com permissão de gestão.</div></div><button type="button" class="btn btn-ghost" data-tab-go="horas">Abrir Horas e demandas</button></div>':''});return}
+ if(!hoursManager()){targets.forEach(x=>{x.hidden=true;x.innerHTML=''});return}
  const rows=HRS.projects.map(p=>'<div class="hours-project-row"><div class="hpr-main"><b>'+hEsc(p.name)+'</b><small>'+hEsc(p.description||'Sem descrição')+'</small></div>'+(p.active?'':'<span class="inactive">Inativo</span>')+
  '<div class="hours-actions"><button type="button" data-hours-project-edit="'+p.id+'">Editar</button><button type="button" data-hours-project-toggle="'+p.id+'">'+(p.active?'Desativar':'Reativar')+'</button></div></div>').join('');
  const markup='<div class="hours-admin-head"><div><h2>Catálogo de projetos</h2><div class="hint">Gerencie os projetos disponíveis no seletor de demandas.</div></div><button type="button" class="btn btn-primary" data-hours-project-add>+ Novo projeto</button></div><div class="hours-project-list">'+(rows||'<div class="hours-empty">Nenhum projeto cadastrado. Crie o primeiro projeto para liberar o registro de demandas.</div>')+'</div>';
@@ -3030,18 +3126,18 @@ function renderAdminMaster(){
  const el=document.getElementById('adminMasterPanel');if(!el)return;el.hidden=!isAdminMaster();if(!isAdminMaster())return;
  const rows=(HRS.adminAccounts||[]).map(a=>{
   const role=a.role==='admin_master'?'Admin Master':a.role==='manager'?'Gestor':'Colaborador';
-  const perms=a.role==='admin_master'?'Controle integral':[a.can_manage_schedule?'Escala':'',a.can_manage_hours?'Horas e demandas':''].filter(Boolean).join(' · ')||'Sem permissões administrativas';
+  const perms=a.role==='admin_master'?'Controle integral':[a.can_manage_schedule?'Escala':'',a.can_manage_hours?'Apontamentos':''].filter(Boolean).join(' · ')||'Sem permissões administrativas';
   const person=hoursPersonName(a.person_id);
   return '<tr><td><b>'+hEsc(a.display_name)+'</b><small class="admin-account-meta">'+hEsc(role)+' · '+hEsc(person==='Pessoa removida'?'Sem vínculo':person)+'</small></td><td>'+hEsc(perms)+'</td><td><span class="hours-state '+(a.is_active?'open':'closed')+'">'+(a.is_active?'Ativo':'Bloqueado')+'</span></td><td><div class="hours-actions">'+(a.role==='admin_master'?'<span class="hint">Conta protegida</span>':'<button type="button" data-admin-edit="'+hEsc(a.auth_user_id)+'">Permissões</button><button type="button" data-admin-reset="'+hEsc(a.auth_user_id)+'">Redefinir senha</button><button type="button" data-admin-active="'+hEsc(a.auth_user_id)+'" data-active="'+(a.is_active?'1':'0')+'">'+(a.is_active?'Bloquear':'Reativar')+'</button>')+'</div></td></tr>';
  }).join('');
- el.innerHTML='<div class="vhead"><div><h1>Administração de acessos</h1><p>Crie contas, atribua permissões e acompanhe o acesso de cada pessoa.</p></div><span class="badge">Admin Master · Controle integral</span></div>'+
- '<div class="admin-grid"><div class="card vcard"><h2>Criar acesso</h2><p class="hint">O sistema gera uma senha temporária, que o usuário deverá trocar no primeiro acesso.</p>'+
+ el.innerHTML='<div class="vhead"><div><h1>Gestão de Acessos</h1><p>Crie contas, atribua permissões e acompanhe o acesso de cada pessoa.</p></div><span class="badge">Admin Master · Controle integral</span></div>'+
+ '<div class="admin-grid"><div class="card vcard"><h2>Criar conta</h2><p class="hint">O sistema gera uma senha temporária, que o usuário deverá trocar no primeiro acesso.</p>'+
  '<form id="adminAccountForm" class="hours-form"><label>Nome<input class="input" id="adminName" maxlength="100" required placeholder="Nome da pessoa"></label>'+
  '<label>Vínculo em Pessoas<select class="input" id="adminPerson"><option value="">Sem vínculo com uma pessoa</option>'+S.people.filter(p=>p.active!==false).map(p=>'<option value="'+hEsc(p.id)+'">'+hEsc(p.name)+'</option>').join('')+'</select></label>'+
  '<label>Tipo de acesso<select class="input" id="adminRole"><option value="collaborator">Colaborador · acesso individual</option><option value="manager">Gestor · permissões selecionáveis</option></select><small class="hint">Colaborador precisa estar vinculado a uma pessoa cadastrada. Gestor recebe uma ou as duas permissões abaixo.</small></label>'+
- '<div id="adminPermissionFields" class="admin-permission-fields" hidden><label class="admin-check"><input type="checkbox" id="adminCanSchedule"> Gestão de Escala</label><label class="admin-check"><input type="checkbox" id="adminCanHours"> Gestão de Horas e Demandas</label><p class="hint">Marque Gestão de Escala, Gestão de Horas e Demandas, ou ambas. O gestor verá somente as áreas autorizadas.</p></div>'+
+ '<div id="adminPermissionFields" class="admin-permission-fields" hidden><label class="admin-check"><input type="checkbox" id="adminCanSchedule"> Gestão de Escala</label><label class="admin-check"><input type="checkbox" id="adminCanHours"> Gestão de Apontamentos</label><p class="hint">Marque Gestão de Escala, Gestão de Apontamentos, ou ambas. O gestor verá somente as áreas autorizadas.</p></div>'+
  '<label>Código de acesso (opcional)<input class="input" id="adminCode" minlength="5" maxlength="32" placeholder="Gerar automaticamente"></label><button class="btn btn-primary" type="submit">Criar conta</button></form></div>'+
- '<div class="card vcard"><div class="toolbar"><h2>Usuários e permissões</h2><button class="btn btn-ghost btn-sm" type="button" data-admin-refresh>Atualizar</button></div>'+
+ '<div class="card vcard"><div class="toolbar"><h2>Contas da equipe</h2><button class="btn btn-ghost btn-sm" type="button" data-admin-refresh>Atualizar</button></div>'+
  '<div class="admin-table-wrap"><table class="hours-table"><thead><tr><th>Usuário</th><th>Permissões</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+rows+'</tbody></table></div><div id="adminCredentials" class="admin-credentials" hidden></div></div></div>';
 }
 async function createAdminAccount(e){
@@ -3060,7 +3156,7 @@ function openAdminEdit(id){
  document.getElementById('modal').innerHTML='<h2>Permissões de '+hEsc(a.display_name)+'</h2><p class="lead">As permissões são independentes. Retirar as duas transforma a conta em colaborador.</p>'+
  '<form id="adminPermissionsForm" class="hours-form"><input type="hidden" id="adminEditId" value="'+hEsc(id)+'"><label>Nome<input class="input" id="adminEditName" maxlength="100" required value="'+hEsc(a.display_name)+'"></label>'+
  '<label>Vínculo em Pessoas<select class="input" id="adminEditPerson"><option value="">Sem vínculo</option>'+S.people.filter(p=>p.active!==false).map(p=>'<option value="'+hEsc(p.id)+'" '+(p.id===a.person_id?'selected':'')+'>'+hEsc(p.name)+'</option>').join('')+'</select></label>'+
- '<label class="admin-check"><input type="checkbox" id="adminEditSchedule" '+(a.can_manage_schedule?'checked':'')+'> Gestão de Escala</label><label class="admin-check"><input type="checkbox" id="adminEditHours" '+(a.can_manage_hours?'checked':'')+'> Gestão de Horas e Demandas</label>'+
+ '<label class="admin-check"><input type="checkbox" id="adminEditSchedule" '+(a.can_manage_schedule?'checked':'')+'> Gestão de Escala</label><label class="admin-check"><input type="checkbox" id="adminEditHours" '+(a.can_manage_hours?'checked':'')+'> Gestão de Apontamentos</label>'+
  '<div class="mfoot"><button type="button" class="btn btn-ghost" data-mv="cancel">Cancelar</button><button class="btn btn-primary" type="submit">Salvar permissões</button></div></form>';
  document.getElementById('mbg').classList.add('on');
 }
@@ -3078,6 +3174,8 @@ async function adminAccountAction(action,id,active){
   else if(action==='reset_password'){const d=await adminApi({action:'reset_password',auth_user_id:id});adminCredentialCard('Senha temporária redefinida',{temporary_password:d.temporary_password},'O código de acesso permanece o mesmo. O usuário deverá trocar a senha ao entrar.')}
  }catch(err){toast(err.message||'Não foi possível executar a ação.')}
 }
+document.addEventListener('change',e=>{if(e.target.id==='heDate'){const pid=hoursManager()?(document.getElementById('hePerson')?.value||HRS.profile?.person_id):HRS.profile?.person_id;renderHoursDayEntries(e.target.value,pid)}if(e.target.id==='hePerson'){renderHoursDayEntries(document.getElementById('heDate')?.value,e.target.value)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-password-toggle]');if(!t)return;const input=document.getElementById(t.dataset.passwordToggle);if(!input)return;const show=input.type==='password';input.type=show?'text':'password';t.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');t.title=show?'Ocultar senha':'Mostrar senha'});
 document.addEventListener('submit',e=>{if(e.target.id==='adminAccountForm')createAdminAccount(e);if(e.target.id==='adminPermissionsForm')saveAdminPermissions(e);if(e.target.id==='passwordChangeForm')changeOwnPassword(e)});
 document.addEventListener('change',e=>{if(e.target.id==='adminRole'){const box=document.getElementById('adminPermissionFields');if(box)box.hidden=e.target.value!=='manager'}});
 document.addEventListener('click',e=>{
@@ -3091,7 +3189,7 @@ document.addEventListener('click',e=>{
 
 /* ============ navegação ============ */
 function renderAll(){const pt=document.querySelector('[data-tab="pessoas"]');if(pt)pt.classList.toggle('hours-mgr-visible',hoursManager()||canManageSchedule());renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas'){renderHoursPage();renderHoursProjects()}if(V.tab==='pessoas')renderHoursProjects();if(V.tab==='ferias')renderVac();if(V.tab==='exportar')renderExport();if(V.tab==='admin'){renderAdminMaster();if(isAdminMaster()&&!HRS.adminAccounts.length)adminRefreshAccounts()}}
-function go(tab){if(tab==='admin'&&!isAdminMaster())tab='escala';if(tab==='pessoas'&&RO()&&!hoursManager()&&!canManageSchedule())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+function go(tab){if(tab==='admin'&&!isAdminMaster())tab='escala';if(tab==='horas'&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours())tab='escala';if(tab==='pessoas'&&RO()&&!hoursManager()&&!canManageSchedule())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function nav(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.day=null;V.wk=null;V.dir=n;V.enter=true;closePop();save(1);renderAll()}
 function goToday(){V.wk=null;const t=new Date(),ch=V.y!==t.getFullYear()||V.m!==t.getMonth();V.dir=(t.getFullYear()*12+t.getMonth())>=(V.y*12+V.m)?1:-1;V.y=t.getFullYear();V.m=t.getMonth();V.day=V.tab==='calendario'?t.getDate():V.day;V.enter=ch;if(V.tab!=='escala'&&V.tab!=='calendario'){V.tab='';go('escala')}else{save(1);renderAll()}
  if(V.tab==='escala')requestAnimationFrame(()=>{const th=document.querySelector('#grid thead th.today'),w=document.getElementById('tw');if(th&&w)w.scrollLeft=Math.max(0,th.offsetLeft-w.clientWidth/2)})}
@@ -3201,6 +3299,7 @@ function pubLabel(){return SSV.updatedAt?'sincronizado '+new Date(SSV.updatedAt)
 function applyRole(){
  const authenticated=hoursSigned();document.body.classList.toggle('ro',RO());document.body.classList.toggle('auth-locked',!authenticated);
  const adminTools=document.getElementById('adminTools');if(adminTools)adminTools.hidden=!isAdminMaster();
+ const hoursTab=document.querySelector('[data-tab="horas"]');if(hoursTab)hoursTab.hidden=!!(authenticated&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours());
  if(RO()&&!hoursManager()&&!canManageSchedule()&&V.tab==='pessoas'){V.tab='';go('escala')}
  const saved=document.getElementById('saved');if(saved)saved.hidden=RO();
  const chip=document.getElementById('roleChip');
@@ -3213,7 +3312,7 @@ function loginShell(card,eyebrow='ACESSO À PLATAFORMA',headline='Sua rotina cri
  return '<div class="login-shell">'+
   '<section class="login-story" aria-label="Apresentação da plataforma"><div class="login-overline">'+eyebrow+'</div>'+
   '<h1>'+headline+'</h1><p>'+description+'</p>'+
-  '<div class="login-points"><span>'+IC('grid')+' Escala organizada</span><span>'+IC('cal')+' Horas e demandas</span><span>'+IC('users')+' Time conectado</span></div>'+
+  '<div class="login-points"><span>'+IC('grid')+' Escala organizada</span><span>'+IC('cal')+' Apontamentos</span><span>'+IC('users')+' Time conectado</span></div>'+
   '<div class="login-orbit" aria-hidden="true"><div class="orbit-core"><b>5×2</b></div>'+
   '<span class="orbit-node n1">'+IC('grid')+'</span><span class="orbit-node n2">'+IC('cal')+'</span><span class="orbit-node n3">'+IC('users')+'</span><span class="orbit-node n4">'+IC('lock')+'</span></div></section>'+
   '<div class="login-card-wrap">'+card+'</div></div>';
@@ -3234,8 +3333,8 @@ function openAuth(mode){
   '<div class="auth-fields" data-setup-fields>'+
   '<label class="wide">Seu nome<input class="input" type="text" id="bootstrapName" maxlength="100" required disabled placeholder="Como deseja ser identificado"><span class="field-help">Nome exibido nos registros de administração.</span></label>'+
   '<label>Seu código de acesso<input class="input" type="text" id="bootstrapCode" minlength="5" maxlength="32" required disabled autocomplete="username" placeholder="Ex.: DINO01"><span class="field-help">Você cria. Mínimo de 5 caracteres. Será seu login permanente.</span></label>'+
-  '<label>Sua senha<input class="input" type="password" id="bootstrapPassword" minlength="12" autocomplete="new-password" required disabled placeholder="Crie uma senha forte"><span class="field-help">Você cria. Mínimo de 12 caracteres.</span></label>'+
-  '<label class="wide">Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="12" autocomplete="new-password" required disabled placeholder="Repita sua senha"><span class="field-help">Digite exatamente a mesma senha.</span></label></div>'+
+  '<label>Sua senha<input class="input" type="password" id="bootstrapPassword" minlength="6" autocomplete="new-password" required disabled placeholder="Mínimo de 6 caracteres"><span class="field-help">Você cria. Mínimo de 6 caracteres.</span></label>'+
+  '<label class="wide">Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="6" autocomplete="new-password" required disabled placeholder="Repita sua senha"><span class="field-help">Digite exatamente a mesma senha.</span></label></div>'+
   '<span id="loginMessage" class="lg-err"></span><div class="setup-actions"><button class="btn btn-ghost" type="button" data-setup-prev>Voltar</button><button class="btn btn-primary" type="submit">Ativar Admin Master '+IC('arrow',15)+'</button></div></section></form>'+
   '<div class="lg-footnote">'+IC('lock')+' Configuração protegida · acesso de administrador</div></div>';
   el.innerHTML=loginShell(card,'CONFIGURAÇÃO SEGURA','O controle começa <span>aqui.</span>','Configure o acesso principal da plataforma. Esta etapa acontece apenas uma vez.');
@@ -3243,9 +3342,9 @@ function openAuth(mode){
  }
  const card='<div class="lg-card">'+brand+'<div class="lg-intro"><h2>Bom ter você por aqui.</h2><p>Entre para acompanhar sua escala, registrar horas e manter o trabalho em movimento.</p></div>'+
  '<form id="mainAuthForm" class="lg-form"><label>Código de acesso<input class="input" type="text" id="hoursLoginCode" autocomplete="username" autocapitalize="characters" required placeholder="Digite seu código individual"></label>'+
- '<label>Senha<input class="input" type="password" id="hoursLoginPassword" autocomplete="current-password" required placeholder="Digite sua senha"></label>'+
+ '<label>Senha<span class="password-control"><input class="input" type="password" id="hoursLoginPassword" autocomplete="current-password" required placeholder="Digite sua senha"><button class="password-toggle" type="button" data-password-toggle="hoursLoginPassword" aria-label="Mostrar senha" title="Mostrar senha"><svg class="i" style="width:17px;height:17px"><use href="#i-eye"></use></svg></button></span></label>'+
  '<span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Entrar na plataforma '+IC('arrow',15)+'</button>'+
- '<div class="auth-divider">primeiro acesso</div><button class="btn btn-ghost" type="button" data-bootstrap-open>Configurar Admin Master</button></form>'+
+ '</form>'+
  '<div class="lg-footnote">'+IC('lock')+' Ambiente de acesso restrito à equipe</div></div>';
  el.innerHTML=loginShell(card);
 }
@@ -3255,7 +3354,6 @@ document.getElementById('login').addEventListener('submit',e=>{
  if(e.target.id==='passwordChangeForm')changeOwnPassword(e);
 });
 document.getElementById('login').addEventListener('click',e=>{
- if(e.target.closest('[data-bootstrap-open]')){e.preventDefault();openAuth('bootstrap')}
  if(e.target.closest('[data-bootstrap-back]')){e.preventDefault();openAuth()}
  if(e.target.closest('[data-setup-next]')){
   e.preventDefault();const token=document.getElementById('bootstrapToken');
@@ -3403,10 +3501,10 @@ const ONB={colab:[
  ['legend','Como ler a escala','O número na célula é o horário de entrada. Laranja é plantão, turquesa com casinha é home office, cinza é folga, roxo é férias e a coluna vermelha marca feriado. Clique em um dia para ver os detalhes.'],
  ['take','Leve com você','Baixe o PDF do mês que está em visualização. A escala de outros meses aparece quando o gestor os libera. Você também pode adicionar plantões e férias à agenda do celular.']],
  gestor:[
- ['grid','Painel do gestor','Você edita a escala, as pessoas, as jornadas e as férias. Tudo é salvo no seu navegador como rascunho até você publicar.'],
+ ['grid','Painel do gestor','Você edita a escala, as pessoas, as jornadas e as férias. As alterações da escala são salvas e sincronizadas automaticamente com a equipe.'],
  ['edit','Edite qualquer dia','Clique numa célula para trocar o status, definir um horário especial ou ver quem pode cobrir um plantão. Só aquele dia muda.'],
  ['people','Pessoas, jornadas e férias','Em Pessoas você cadastra jornada, horário do plantão e férias por ano. Arraste um card ou uma linha para mudar a pessoa de grupo.'],
- ['publish','Publique para todos','Em Exportar → Publicar agora, a escala vai para o link da equipe. Um ponto laranja na aba Exportar avisa quando há algo não publicado.'],
+ ['sync','Sincronização automática','As alterações da escala, pessoas e férias são salvas e sincronizadas automaticamente com a equipe. Não existe publicação manual dos dados. Use Exportar para gerar relatórios e arquivos.'],
  ['keys','Atalhos que poupam tempo','Shift+clique edita um intervalo, as setas navegam pela grade, T/F/P aplicam o status e Ctrl+Z desfaz. O botão ? reabre este guia.']]};
 let OB={i:0,role:'colab'};
 function onbKey(){return'esc-onb-'+(RO()?'colab-v2':'gestor-v1')}

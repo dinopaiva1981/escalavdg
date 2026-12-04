@@ -60,8 +60,8 @@ async function bootstrap(body: Record<string, unknown>) {
   const code = String(body.login_code || "").trim();
   const password = String(body.password || "");
   const displayName = String(body.display_name || "").trim().slice(0, 100);
-  if (token.length < 48 || !isValidCode(code) || password.length < 12 || password.length > 200 || displayName.length < 2) {
-    return reply({ error: "Confira o código de configuração, o código de acesso, o nome e use uma senha com pelo menos 12 caracteres." }, 400);
+  if (token.length < 48 || !isValidCode(code) || password.length < 6 || password.length > 200 || displayName.length < 2) {
+    return reply({ error: "Confira o código de configuração, o código de acesso, o nome e use uma senha com pelo menos 6 caracteres." }, 400);
   }
 
   const tokenHash = await sha256(token);
