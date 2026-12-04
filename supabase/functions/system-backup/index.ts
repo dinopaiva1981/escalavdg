@@ -13,7 +13,7 @@ async function adminActor(req:Request){
  return{id:user.id,name:p.display_name||"Admin Master"};
 }
 async function backup(category:"daily"|"monthly"|"yearly",actor:{id:string|null,name:string}){
- const tables=["scale_state","projects","time_entries","period_closures","period_closure_status","period_closure_events","staff_profiles"] as const;
+ const tables=["scale_state","projects","time_entries","period_closures","period_closure_status","period_closure_events","staff_profiles","system_backup_audit"] as const;
  const data:Record<string,unknown[]>={};
  for(const table of tables){const {data:rows,error}=await db.from(table).select("*");if(error)throw new Error("Falha ao ler "+table+": "+error.message);data[table]=rows||[];}
  const payload={format:"greencave-system-backup",version:1,category,created_at:new Date().toISOString(),created_by:actor,includes:tables,excludes:["auth.users","staff_login_aliases","admin_bootstrap","passwords","access_tokens","refresh_tokens","service_role_key"],data};
@@ -44,7 +44,7 @@ Deno.serve(async(req:Request)=>{
    const {data:file,error:fe}=await db.storage.from(bucket).download(item.storage_path);if(fe||!file)throw new Error("Arquivo de backup indisponível");
    const bytes=new Uint8Array(await file.arrayBuffer()),digest=await crypto.subtle.digest("SHA-256",bytes),sum=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");if(sum!==item.checksum_sha256)throw new Error("Integridade do backup inválida (SHA-256)");
    if(action==="download"){await db.from("system_backup_audit").insert({action:"downloaded",backup_id:id,actor_user_id:actor.id,actor_name:actor.name});return new Response(bytes,{headers:{...cors,"Content-Type":"application/json",'Content-Disposition':'attachment; filename="backup-sistema-'+item.category+'-'+id+'.json"',"X-Backup-SHA256":sum}});}
-   const payload=JSON.parse(new TextDecoder().decode(bytes)),expected=["scale_state","projects","time_entries","period_closures","period_closure_status","period_closure_events","staff_profiles"];
+   const payload=JSON.parse(new TextDecoder().decode(bytes)),expected=["scale_state","projects","time_entries","period_closures","period_closure_status","period_closure_events","staff_profiles","system_backup_audit"];
    if(payload.format!=="greencave-system-backup"||payload.version!==1||!payload.data||expected.some(k=>!Array.isArray(payload.data[k])))return json({error:"Estrutura do arquivo inválida"},400);
    const {data:restored,error:re}=await db.rpc("restore_system_backup",{p_payload:payload,p_actor:actor.id});if(re)throw new Error("Restauração transacional falhou: "+re.message);return json({restored,backupId:id,checksum:sum});
   }
