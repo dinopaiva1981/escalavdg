@@ -1028,7 +1028,7 @@ main{max-width:2160px;padding:26px clamp(16px,2vw,40px) 82px}
 
 body.ro .tab.hours-mgr-visible{display:flex!important}
 
-.admin-master-panel{display:grid;gap:16px}.admin-grid{display:grid;grid-template-columns:minmax(260px,.72fr) minmax(0,1.5fr);gap:16px}.admin-grid h2{margin:0 0 8px;font-size:15px}.admin-permission-fields{display:grid;gap:9px;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--s2)}.admin-check{display:flex!important;align-items:center;gap:9px;font-weight:700!important;color:var(--tx)!important}.admin-check input{width:16px;height:16px;accent-color:var(--a)}.admin-table-wrap{overflow:auto}.admin-account-meta{display:block;margin-top:3px;color:var(--mu);font-size:11px}.admin-credentials{margin-top:14px;padding:14px;border:1px solid var(--ln);border-radius:12px;background:var(--s2)}.admin-credential-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.admin-credential-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ln)}.admin-credential-line span{color:var(--mu);min-width:120px}.admin-credential-line code{font-size:13px;overflow-wrap:anywhere}.admin-credential-line button{margin-left:auto}.auth-locked main,.auth-locked header,.auth-locked #dock{visibility:hidden!important}.auth-locked .login{z-index:10000}@media(max-width:900px){.admin-grid{grid-template-columns:1fr}}
+.admin-master-panel{display:grid;gap:16px}.admin-grid{display:grid;grid-template-columns:minmax(260px,.72fr) minmax(0,1.5fr);gap:16px}.admin-grid h2{margin:0 0 8px;font-size:15px}.admin-permission-fields{display:grid;gap:9px;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--s2)}.admin-check{display:flex!important;align-items:center;gap:9px;font-weight:700!important;color:var(--tx)!important}.admin-check input{width:16px;height:16px;accent-color:var(--a)}.admin-table-wrap{overflow:auto}.admin-account-meta{display:block;margin-top:3px;color:var(--mu);font-size:11px}.admin-credentials{margin-top:14px;padding:14px;border:1px solid var(--ln);border-radius:12px;background:var(--s2)}.admin-credential-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.admin-credential-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ln)}.admin-credential-line span{color:var(--mu);min-width:120px}.admin-credential-line code{font-size:13px;overflow-wrap:anywhere}.admin-credential-line button{margin-left:auto}.auth-locked main,.auth-locked header,.auth-locked #dock{visibility:hidden!important}.auth-locked .login{z-index:10000}.auth-checking .login{display:none!important}.auth-checking:after{content:'Verificando seu acesso…';position:fixed;inset:0;display:grid;place-items:center;padding-top:42px;color:var(--mu);font-size:13px;letter-spacing:.02em;z-index:10001;pointer-events:none}@media(max-width:900px){.admin-grid{grid-template-columns:1fr}}
 
 /* ============ login experience refresh ============ */
 .login{
@@ -2964,21 +2964,21 @@ async function hoursLoadProfile(session){
  }catch(e){
   HRS.profile=null;HRS.error=e.message||'Falha ao verificar o acesso.';
   if(HRS.client)try{await HRS.client.auth.signOut()}catch(x){}
-  document.body.classList.add('auth-locked');openAuth();return null;
+  document.body.classList.remove('auth-checking');document.body.classList.add('auth-locked');openAuth();return null;
  }
 }
 async function completeAuthenticatedFlow(session){
  const p=await hoursLoadProfile(session);if(!p)return;
- if(p.must_change_password){showPasswordChange();return}
- await scaleLoad();document.getElementById('login').hidden=true;document.body.classList.remove('auth-locked');
+ if(p.must_change_password){document.body.classList.remove('auth-checking');showPasswordChange();return}
+ await scaleLoad();document.getElementById('login').hidden=true;document.body.classList.remove('auth-checking','auth-locked');
  applyRole();await refreshHours(false);renderAll();
 }
 async function hoursInit(){
  try{
   const c=await hoursClient(),ss=await c.auth.getSession();if(ss.error)throw ss.error;
   if(ss.data&&ss.data.session)await completeAuthenticatedFlow(ss.data.session);
-  else{document.body.classList.add('auth-locked');openAuth()}
- }catch(e){HRS.error=e.message||'Não foi possível conectar ao sistema.';document.body.classList.add('auth-locked');openAuth()}
+  else{document.body.classList.remove('auth-checking');document.body.classList.add('auth-locked');openAuth()}
+ }catch(e){HRS.error=e.message||'Não foi possível conectar ao sistema.';document.body.classList.remove('auth-checking');document.body.classList.add('auth-locked');openAuth()}
 }
 function hoursAuthMessage(msg,warn){
  const el=document.getElementById('loginMessage')||document.getElementById('hoursAuthMessage');
@@ -3012,7 +3012,7 @@ async function bootstrapAdmin(e){
  finally{if(btn)btn.classList.remove('busy')}
 }
 function showPasswordChange(){
- const el=document.getElementById('login');el.hidden=false;document.body.classList.add('auth-locked');
+ const el=document.getElementById('login');el.hidden=false;document.body.classList.remove('auth-checking');document.body.classList.add('auth-locked');
  const card='<div class="lg-card"><div class="lg-brand"><div class="logo">5×2</div><div><b>Escala 5×2 · Videografismo</b><small>Proteção da sua conta</small></div></div>'+
  '<div class="lg-intro"><h2>Crie sua senha pessoal</h2><p>Troque a senha temporária para continuar com segurança.</p></div>'+
  '<form id="passwordChangeForm" class="lg-form"><label>Nova senha<span class="password-control"><input class="input" type="password" id="newPassword" minlength="6" autocomplete="new-password" required placeholder="Mínimo de 6 caracteres"><button class="password-toggle" type="button" data-password-toggle="newPassword" aria-label="Mostrar senha" title="Mostrar senha"><svg class="i" style="width:17px;height:17px"><use href="#i-eye"></use></svg></button></span></label>'+
@@ -3898,7 +3898,7 @@ document.getElementById('onb').addEventListener('keydown',e=>{const n=ONB[OB.rol
 document.getElementById('helpBtn').addEventListener('click',()=>openOnb(true));
 /* ============ secure startup ============ */
 ROLE='colab';fromPub();renderLegend();setThemeIcon();applyRole();
-document.body.classList.add('auth-locked');openAuth();setTimeout(()=>hoursInit(),0);
+document.body.classList.add('auth-locked','auth-checking');setTimeout(()=>hoursInit(),0);
 document.getElementById('roleChip').addEventListener('click',()=>{if(hoursSigned())logout();else openAuth()});
 document.getElementById('onb').hidden=true;
 document.fonts&&document.fonts.ready.then(moveInd);document.fonts&&document.fonts.ready.then(moveInd);
