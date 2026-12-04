@@ -2935,7 +2935,7 @@ async function submitHoursEntry(e){
  const payload={person_id,project_id,work_date:date,task,start_time:start,end_time:end};
  const q=id?HRS.client.from('time_entries').update(payload).eq('id',id):HRS.client.from('time_entries').insert(payload);
  const r=await q;if(r.error){toast(r.error.message||'Não foi possível salvar o apontamento.');return}
- toast(id?'Apontamento atualizado':'Demanda registrada');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');await refreshHours(false)
+ toast(id?'Apontamento atualizado':'Apontamento registrado');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');await refreshHours(false)
 }
 async function deleteHoursEntry(id){
  let q=HRS.client.from('time_entries').select('id,person_id,work_date').eq('id',id).maybeSingle(),got=await q;
