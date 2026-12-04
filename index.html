@@ -436,7 +436,7 @@ button.lg-opt{align-items:center}button.lg-opt:hover{border-color:var(--ln2);bac
 .ghs a{color:var(--ac-ink);font-weight:700;word-break:break-all}.ghs .btn{height:22px;margin-left:4px}.ghs.link{margin-bottom:12px}
 .ghf{display:grid;gap:12px;margin-top:16px}.ghf label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--mu)}.ghrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ghhelp{font-size:12.5px;color:var(--mu);background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.ghhelp summary{cursor:pointer;font-weight:700;color:var(--tx)}.ghhelp ol{margin:8px 0;padding-left:18px;line-height:1.55}.ghhelp p{margin:6px 0 0;color:var(--warn-tx)}
-.tab.dirty:after{content:'';position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--warn-tx);box-shadow:0 0 0 2px var(--s2)}
+
 .updbar{position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--s1);border:1px solid color-mix(in srgb,var(--ac-ink) 45%,var(--ln));box-shadow:var(--shadow);font-size:13px;font-weight:650;animation:toastIn .45s var(--spring)}.updbar .i{color:var(--ac-ink)}
 .lg-colab{border-color:color-mix(in srgb,var(--ac-ink) 40%,var(--ln))}
 .vlist{display:grid;gap:6px;margin-top:16px;max-height:52vh;overflow:auto}.vitem{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--ln)}.vitem div{flex:1;min-width:0}.vitem b{display:block;font-size:13px}.vitem span{font-size:11.5px;color:var(--mu)}
@@ -3332,8 +3332,8 @@ function openAuth(mode){
   '<div class="auth-fields" data-setup-fields>'+
   '<label class="wide">Seu nome<input class="input" type="text" id="bootstrapName" maxlength="100" required disabled placeholder="Como deseja ser identificado"><span class="field-help">Nome exibido nos registros de administração.</span></label>'+
   '<label>Seu código de acesso<input class="input" type="text" id="bootstrapCode" minlength="5" maxlength="32" required disabled autocomplete="username" placeholder="Ex.: DINO01"><span class="field-help">Você cria. Mínimo de 5 caracteres. Será seu login permanente.</span></label>'+
-  '<label>Sua senha<input class="input" type="password" id="bootstrapPassword" minlength="12" autocomplete="new-password" required disabled placeholder="Crie uma senha forte"><span class="field-help">Você cria. Mínimo de 12 caracteres.</span></label>'+
-  '<label class="wide">Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="12" autocomplete="new-password" required disabled placeholder="Repita sua senha"><span class="field-help">Digite exatamente a mesma senha.</span></label></div>'+
+  '<label>Sua senha<input class="input" type="password" id="bootstrapPassword" minlength="6" autocomplete="new-password" required disabled placeholder="Mínimo de 6 caracteres"><span class="field-help">Você cria. Mínimo de 6 caracteres.</span></label>'+
+  '<label class="wide">Confirme sua senha<input class="input" type="password" id="bootstrapPasswordConfirm" minlength="6" autocomplete="new-password" required disabled placeholder="Repita sua senha"><span class="field-help">Digite exatamente a mesma senha.</span></label></div>'+
   '<span id="loginMessage" class="lg-err"></span><div class="setup-actions"><button class="btn btn-ghost" type="button" data-setup-prev>Voltar</button><button class="btn btn-primary" type="submit">Ativar Admin Master '+IC('arrow',15)+'</button></div></section></form>'+
   '<div class="lg-footnote">'+IC('lock')+' Configuração protegida · acesso de administrador</div></div>';
   el.innerHTML=loginShell(card,'CONFIGURAÇÃO SEGURA','O controle começa <span>aqui.</span>','Configure o acesso principal da plataforma. Esta etapa acontece apenas uma vez.');
@@ -3353,7 +3353,6 @@ document.getElementById('login').addEventListener('submit',e=>{
  if(e.target.id==='passwordChangeForm')changeOwnPassword(e);
 });
 document.getElementById('login').addEventListener('click',e=>{
- if(e.target.closest('[data-bootstrap-open]')){e.preventDefault();openAuth('bootstrap')}
  if(e.target.closest('[data-bootstrap-back]')){e.preventDefault();openAuth()}
  if(e.target.closest('[data-setup-next]')){
   e.preventDefault();const token=document.getElementById('bootstrapToken');
