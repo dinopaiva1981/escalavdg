@@ -3304,6 +3304,7 @@ function pubLabel(){return SSV.updatedAt?'sincronizado '+new Date(SSV.updatedAt)
 function applyRole(){
  const authenticated=hoursSigned();document.body.classList.toggle('ro',RO());document.body.classList.toggle('auth-locked',!authenticated);
  const adminTools=document.getElementById('adminTools');if(adminTools)adminTools.hidden=!isAdminMaster();
+ const backupTools=document.getElementById('masterBackupTools');if(backupTools)backupTools.hidden=!isAdminMaster();
  const hoursTab=document.querySelector('[data-tab="horas"]');if(hoursTab)hoursTab.hidden=!!(authenticated&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours());
  if(RO()&&!hoursManager()&&!canManageSchedule()&&V.tab==='pessoas'){V.tab='';go('escala')}
  const saved=document.getElementById('saved');if(saved)saved.hidden=RO();
