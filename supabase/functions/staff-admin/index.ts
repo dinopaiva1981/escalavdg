@@ -23,9 +23,11 @@ const sha256 = async (value: string) => {
 };
 const normalizeCode = (value: unknown) => String(value || "").trim().toLowerCase();
 const validCode = (value: string) => /^[a-zA-Z0-9_-]{5,32}$/.test(value);
+// Código curto e fácil de ditar: 6 caracteres, sem I/O/0/1 para evitar confusão.
 const makeCode = () => {
-  const raw = crypto.getRandomValues(new Uint8Array(8));
-  return "VDG-" + Array.from(raw, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const raw = crypto.getRandomValues(new Uint8Array(6));
+  return Array.from(raw, (b) => alphabet[b & 31]).join("");
 };
 const makePassword = () => {
   const raw = crypto.getRandomValues(new Uint8Array(32));
