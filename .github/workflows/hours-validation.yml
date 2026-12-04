@@ -9,6 +9,7 @@ on:
       - '.github/workflows/hours-validation.yml'
   push:
     branches:
+      - main
       - feat/gestao-horas-demandas
       - feat/admin-setup-wizard
       - feat/access-hours-ux
