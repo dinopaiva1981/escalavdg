@@ -2968,7 +2968,7 @@ async function toggleHoursProject(id){
 function renderHoursProjects(){
  const el=document.getElementById('hoursProjectManager'),elHours=document.getElementById('hoursProjectManagerHours'),targets=[el,elHours].filter(Boolean);
  if(!targets.length)return;
- if(!hoursManager()){targets.forEach(x=>{x.hidden=x.id==='hoursProjectManagerHours';x.innerHTML=x.id==='hoursProjectManager'?'<div class="hours-admin-head"><div><h2>Projetos e demandas</h2><div class="hint">O catálogo é administrado pela conta gestora de horas. Entre na área Horas e demandas para autenticar o perfil com permissão de gestão.</div></div><button type="button" class="btn btn-ghost" data-tab-go="horas">Abrir Horas e demandas</button></div>':''});return}
+ if(!hoursManager()){targets.forEach(x=>{x.hidden=true;x.innerHTML=''});return}
  const rows=HRS.projects.map(p=>'<div class="hours-project-row"><div class="hpr-main"><b>'+hEsc(p.name)+'</b><small>'+hEsc(p.description||'Sem descrição')+'</small></div>'+(p.active?'':'<span class="inactive">Inativo</span>')+
  '<div class="hours-actions"><button type="button" data-hours-project-edit="'+p.id+'">Editar</button><button type="button" data-hours-project-toggle="'+p.id+'">'+(p.active?'Desativar':'Reativar')+'</button></div></div>').join('');
  const markup='<div class="hours-admin-head"><div><h2>Catálogo de projetos</h2><div class="hint">Gerencie os projetos disponíveis no seletor de demandas.</div></div><button type="button" class="btn btn-primary" data-hours-project-add>+ Novo projeto</button></div><div class="hours-project-list">'+(rows||'<div class="hours-empty">Nenhum projeto cadastrado. Crie o primeiro projeto para liberar o registro de demandas.</div>')+'</div>';
@@ -3312,7 +3312,7 @@ function loginShell(card,eyebrow='ACESSO À PLATAFORMA',headline='Sua rotina cri
  return '<div class="login-shell">'+
   '<section class="login-story" aria-label="Apresentação da plataforma"><div class="login-overline">'+eyebrow+'</div>'+
   '<h1>'+headline+'</h1><p>'+description+'</p>'+
-  '<div class="login-points"><span>'+IC('grid')+' Escala organizada</span><span>'+IC('cal')+' Horas e demandas</span><span>'+IC('users')+' Time conectado</span></div>'+
+  '<div class="login-points"><span>'+IC('grid')+' Escala organizada</span><span>'+IC('cal')+' Apontamentos</span><span>'+IC('users')+' Time conectado</span></div>'+
   '<div class="login-orbit" aria-hidden="true"><div class="orbit-core"><b>5×2</b></div>'+
   '<span class="orbit-node n1">'+IC('grid')+'</span><span class="orbit-node n2">'+IC('cal')+'</span><span class="orbit-node n3">'+IC('users')+'</span><span class="orbit-node n4">'+IC('lock')+'</span></div></section>'+
   '<div class="login-card-wrap">'+card+'</div></div>';
@@ -3501,10 +3501,10 @@ const ONB={colab:[
  ['legend','Como ler a escala','O número na célula é o horário de entrada. Laranja é plantão, turquesa com casinha é home office, cinza é folga, roxo é férias e a coluna vermelha marca feriado. Clique em um dia para ver os detalhes.'],
  ['take','Leve com você','Baixe o PDF do mês que está em visualização. A escala de outros meses aparece quando o gestor os libera. Você também pode adicionar plantões e férias à agenda do celular.']],
  gestor:[
- ['grid','Painel do gestor','Você edita a escala, as pessoas, as jornadas e as férias. Tudo é salvo no seu navegador como rascunho até você publicar.'],
+ ['grid','Painel do gestor','Você edita a escala, as pessoas, as jornadas e as férias. As alterações da escala são salvas e sincronizadas automaticamente com a equipe.'],
  ['edit','Edite qualquer dia','Clique numa célula para trocar o status, definir um horário especial ou ver quem pode cobrir um plantão. Só aquele dia muda.'],
  ['people','Pessoas, jornadas e férias','Em Pessoas você cadastra jornada, horário do plantão e férias por ano. Arraste um card ou uma linha para mudar a pessoa de grupo.'],
- ['publish','Publique para todos','Em Exportar → Publicar agora, a escala vai para o link da equipe. Um ponto laranja na aba Exportar avisa quando há algo não publicado.'],
+ ['sync','Sincronização automática','As alterações da escala, pessoas e férias são salvas e sincronizadas automaticamente com a equipe. Não existe publicação manual dos dados. Use Exportar para gerar relatórios e arquivos.'],
  ['keys','Atalhos que poupam tempo','Shift+clique edita um intervalo, as setas navegam pela grade, T/F/P aplicam o status e Ctrl+Z desfaz. O botão ? reabre este guia.']]};
 let OB={i:0,role:'colab'};
 function onbKey(){return'esc-onb-'+(RO()?'colab-v2':'gestor-v1')}
