@@ -635,7 +635,7 @@ html[data-theme=light] .mbg{background:rgba(40,40,50,.28)}
 .fld label{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
 .fld .input{height:34px;font-size:13px;padding:0 10px;width:100%}
 .fsub{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fa);margin-top:6px;padding-top:10px;border-top:1px dashed var(--ln)}
-.req-hours-toggle{grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--panel2);cursor:pointer}.req-hours-toggle input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--lime);flex:0 0 auto}.req-hours-toggle span{display:grid;gap:3px;min-width:0}.req-hours-toggle b{font-size:12px;color:var(--tx)}.req-hours-toggle small{font-size:11px;line-height:1.4;color:var(--mu)}.req-hours-toggle input:disabled{opacity:.55;cursor:not-allowed}.req-hours-toggle:has(input:disabled){cursor:default}
+.req-hours-card{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;margin:0 14px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--panel2);cursor:pointer}.req-hours-card input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--lime);flex:0 0 auto}.req-hours-card span{display:grid;gap:3px;min-width:0}.req-hours-card b{font-size:12px;color:var(--tx)}.req-hours-card small{font-size:11px;line-height:1.4;color:var(--mu)}.req-hours-card input:disabled{opacity:.55;cursor:not-allowed}.req-hours-card:has(input:disabled){cursor:default}
 .pc-actions{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
 
 /* vacations */
@@ -2459,6 +2459,7 @@ function renderPeople(){renderSeg('pgrpSeg',V.pgrp,'pgrp');setLabel('pyLabel','F
   return`<article class="card pc${p.active===false?' off':''}" data-pid="${p.id}" style="--g:var(--g${p.group});--x:${ci}">
   <div class="pc-h"><span class="av">${esc(initials(p.name))}</span><div style="min-width:0"><h3>${esc(p.name)}</h3><p>Grupo ${p.group}${p.role?' · '+esc(p.role):''}</p></div><div class="st">${tag}<span class="grip" data-drag="${p.id}" title="Arraste para outro grupo" aria-label="Mover ${esc(p.name)}">${IC('grip',16)}</span></div></div>
   ${note?`<div class="mvnote">${note}</div>`:''}
+  <label class="req-hours-card"><input type="checkbox" data-requires-hours="${p.id}" ${p.requiresHours!==false?'checked':''} ${RO()?'disabled':''}><span><b>Exige apontamento</b><small>${p.requiresHours!==false?'Este colaborador deve registrar os dias de trabalho.':'Este colaborador está dispensado dos apontamentos obrigatórios.'}</small></span></label>
   <section class="pc-v" aria-label="Férias de ${esc(p.name)}">
    <div class="pc-v-h"><strong>${IC('sun',14)}Férias de ${VY}</strong><span class="tot">${tot}<small>${RO()?' dias':` / ${tg} dias`}</small></span></div>
    <div class="meter${tot>tg&&!RO()?' over':''}"><i style="width:${Math.min(100,tot/tg*100)}%"></i></div>
@@ -2482,7 +2483,6 @@ function renderPeople(){renderSeg('pgrpSeg',V.pgrp,'pgrp');setLabel('pyLabel','F
    <div class="fld"><label>Nome</label><input class="input" value="${esc(p.name)}" data-pf="name" data-pid2="${p.id}"></div>
    <div class="fld"><label>Grupo</label><select class="input" data-pf="group" data-pid2="${p.id}">${GROUPS.map(g=>`<option ${p.group===g?'selected':''}>${g}</option>`).join('')}</select></div>
    <div class="fld full"><label>Função</label><input class="input" placeholder="Ex.: Videografista" value="${esc(p.role)}" data-pf="role" data-pid2="${p.id}"></div>
-   <label class="req-hours-toggle"><input type="checkbox" data-requires-hours="${p.id}" ${p.requiresHours!==false?'checked':''} ${RO()?'disabled':''}><span><b>Exige apontamento</b><small>${p.requiresHours!==false?'Este colaborador deve registrar os dias de trabalho.':'Este colaborador está dispensado dos apontamentos obrigatórios.'}</small></span></label>
    <div class="fsub">Pausa de segunda a sexta</div>
    ${[['bS','Início da pausa'],['bE','Fim da pausa']].map(([k,l])=>`<div class="fld"><label>${l}</label><input class="input" type="time" value="${p[k]||''}" data-pf="${k}" data-pid2="${p.id}"></div>`).join('')}
    ${p.group==='E'?'':'<div class="fsub">Pausa no plantão</div>'}
@@ -3205,6 +3205,7 @@ async function hoursCheckDailyReminder(){
   while(true){const q=await HRS.client.from('time_entries').select('work_date').eq('person_id',person.id).gte('work_date',from).lt('work_date',today).range(offset,offset+999);if(q.error)throw q.error;dates.push(...(q.data||[]).map(x=>x.work_date));if(!q.data||q.data.length<1000)break;offset+=1000;if(offset>=10000)break}
   const recorded=new Set(dates),pending=[];let d=pISO(from),end=pISO(today);
   while(d<end){const key=iso(d);if(!LOCK(d)&&WORK(status(person,d))&&!recorded.has(key))pending.push(key);d=addD(d,1)}
+  const latestPerson=S.people.find(x=>x.id===HRS.profile.person_id);if(!latestPerson||latestPerson.requiresHours===false){HRS.dailyPending=[];renderDailyReminder([]);renderHoursPending();return}
   HRS.dailyPending=pending;renderDailyReminder(pending);renderHoursPending();if(V.tab==='horas'){const k=document.getElementById('hoursKpis');if(k&&k.lastElementChild&&!hoursManager())renderHoursPage(true)}
  }catch(e){console.warn('Lembrete diário não pôde ser verificado:',e)}
  finally{HRS.reminderChecking=false}
