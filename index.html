@@ -635,6 +635,7 @@ html[data-theme=light] .mbg{background:rgba(40,40,50,.28)}
 .fld label{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
 .fld .input{height:34px;font-size:13px;padding:0 10px;width:100%}
 .fsub{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fa);margin-top:6px;padding-top:10px;border-top:1px dashed var(--ln)}
+.req-hours-toggle{grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--panel2);cursor:pointer}.req-hours-toggle input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--lime);flex:0 0 auto}.req-hours-toggle span{display:grid;gap:3px;min-width:0}.req-hours-toggle b{font-size:12px;color:var(--tx)}.req-hours-toggle small{font-size:11px;line-height:1.4;color:var(--mu)}.req-hours-toggle input:disabled{opacity:.55;cursor:not-allowed}.req-hours-toggle:has(input:disabled){cursor:default}
 .pc-actions{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
 
 /* vacations */
@@ -1918,7 +1919,7 @@ function normPerson(o){const p=Object.assign(newPerson(o.name||'Sem nome',o.grou
  const defaultDay=p.tl[0].group==='C'||p.tl[0].group==='D'?'sabado':'domingo';
  if(Array.isArray(o.plantaoTl)&&o.plantaoTl.length){p.plantaoTl=o.plantaoTl.filter(e=>e&&['sabado','domingo'].includes(e.day)).map(e=>({from:e.from||'',day:e.day})).sort((a,b)=>String(a.from).localeCompare(String(b.from)));if(!p.plantaoTl.some(e=>e.from===''))p.plantaoTl.unshift({from:'',day:defaultDay})}
  else p.plantaoTl=[{from:'',day:['sabado','domingo'].includes(o.plantaoDay)?o.plantaoDay:defaultDay}];
- p.plantaoDay=p.plantaoTl[p.plantaoTl.length-1].day;delete p.hist;return p}
+ p.plantaoDay=p.plantaoTl[p.plantaoTl.length-1].day;p.requiresHours=o.requiresHours!==false;delete p.hist;return p}
 function load(){loadRaw();migrate()}
 function migrate(){S.cfg=Object.assign({plS:'',plE:''},S.cfg||{});S.cfg.hoursDb=Object.assign({url:'https://gybdcnxirnjrzdmrpncl.supabase.co',anonKey:'sb_publishable_V1W289gT-C1spf8R80c3og_LCNjJ41N'},S.cfg.hoursDb||{});S.comp=normComp(S.comp||COMP_PUB);if(S.cfg.plS&&S.cfg.plE){S.people.forEach(p=>{if(p.group!=='E'&&!(p.wS&&p.wE)){p.wS=S.cfg.plS;p.wE=S.cfg.plE}});S.cfg.plS='';S.cfg.plE=''}if((S.seedV||0)<2){SEED.filter(s=>s[1]==='E'&&!S.people.some(p=>p.name===s[0])).forEach(([n,g,t,role])=>S.people.push(Object.assign(newPerson(n,g),{role})));S.seedV=2}if(S.seedV<3){applyVacSeed(S.people);S.seedV=3}}
 function loadRaw(){
@@ -2481,6 +2482,7 @@ function renderPeople(){renderSeg('pgrpSeg',V.pgrp,'pgrp');setLabel('pyLabel','F
    <div class="fld"><label>Nome</label><input class="input" value="${esc(p.name)}" data-pf="name" data-pid2="${p.id}"></div>
    <div class="fld"><label>Grupo</label><select class="input" data-pf="group" data-pid2="${p.id}">${GROUPS.map(g=>`<option ${p.group===g?'selected':''}>${g}</option>`).join('')}</select></div>
    <div class="fld full"><label>Função</label><input class="input" placeholder="Ex.: Videografista" value="${esc(p.role)}" data-pf="role" data-pid2="${p.id}"></div>
+   <label class="req-hours-toggle"><input type="checkbox" data-requires-hours="${p.id}" ${p.requiresHours!==false?'checked':''} ${RO()?'disabled':''}><span><b>Exige apontamento</b><small>${p.requiresHours!==false?'Este colaborador deve registrar os dias de trabalho.':'Este colaborador está dispensado dos apontamentos obrigatórios.'}</small></span></label>
    <div class="fsub">Pausa de segunda a sexta</div>
    ${[['bS','Início da pausa'],['bE','Fim da pausa']].map(([k,l])=>`<div class="fld"><label>${l}</label><input class="input" type="time" value="${p[k]||''}" data-pf="${k}" data-pid2="${p.id}"></div>`).join('')}
    ${p.group==='E'?'':'<div class="fsub">Pausa no plantão</div>'}
@@ -3196,6 +3198,7 @@ async function hoursLoadClosure(){
 async function hoursCheckDailyReminder(){
  if(!RO()||!hoursSigned()||!HRS.profile||HRS.profile.role!=='collaborator'||!HRS.profile.person_id||HRS.reminderChecking)return;
  const person=S.people.find(x=>x.id===HRS.profile.person_id);if(!person)return;
+ if(person.requiresHours===false){HRS.dailyPending=[];renderDailyReminder([]);renderHoursPending();return}
  HRS.reminderChecking=true;
  try{
   const today=todayISO(),from='2026-12-01';if(today<=from){HRS.dailyPending=[];renderDailyReminder([]);return}let offset=0,dates=[];
@@ -3226,6 +3229,7 @@ function hoursLoginPrompt(){
 function renderHoursPending(){
  const el=document.getElementById('hoursPending');if(!el)return;
  if(hoursManager()||!HRS.profile||HRS.profile.role!=='collaborator'){el.innerHTML='';return}
+ const person=S.people.find(x=>x.id===HRS.profile.person_id);if(person&&person.requiresHours===false){el.innerHTML='<div class="ap-okline">'+IC('check',15)+'<span><b>Apontamento não obrigatório.</b> Você está dispensado dos registros obrigatórios.</span></div>';return}
  const days=HRS.dailyPending||[];
  if(!days.length){el.innerHTML='<div class="ap-okline">'+IC('check',15)+'<span><b>Tudo em dia.</b> Seus dias de trabalho até ontem já têm apontamento.</span></div>';return}
  el.innerHTML='<div class="card ap-pend"><img class="ap-pend-face" src="'+COOKE_IMG+'" alt="" aria-hidden="true"><div class="ap-pend-t"><b>'+(days.length===1?'1 dia sem apontamento':days.length+' dias sem apontamento')+'</b><span>Toque em um dia para fazer o apontamento.</span></div><div class="ap-pend-days">'+days.slice(0,10).map(d=>'<button type="button" class="ap-chip" data-daily-date="'+d+'">'+apDayLabel(d)+'</button>').join('')+(days.length>10?'<span class="ap-chip ghost">+'+(days.length-10)+'</span>':'')+'</div></div>';
@@ -3743,7 +3747,7 @@ function scaleSubscribeRealtime(){
   const remote={people:(incoming.people||[]).map(normPerson),ov:incoming.ov||{},cfg:incoming.cfg||{},comp:normComp(incoming.comp||{}),seedV:incoming.seedV||3,kt:incoming.kt||{}};
   S=SSV.loaded?mergeSt(S,remote):remote;SSV.version=Number(row.version||SSV.version);SSV.updatedAt=row.updated_at;if(incoming.priv)SSV.priv=incoming.priv;if(incoming.shiftbaseline)SSV.shiftbaseline=incoming.shiftbaseline;
   const after=scaleSignature();SSV.lastSig=after;
-  if(after!==before){COMP_PUB=normComp(S.comp);TD={mode:'supabase',at:row.updated_at,people:S.people,ov:S.ov,cfg:S.cfg,seedV:S.seedV,kt:S.kt,priv:SSV.priv};rebase();renderAll();queueWeekendShiftChanges(TD)}
+  if(after!==before){COMP_PUB=normComp(S.comp);TD={mode:'supabase',at:row.updated_at,people:S.people,ov:S.ov,cfg:S.cfg,seedV:S.seedV,kt:S.kt,priv:SSV.priv};rebase();renderAll();queueWeekendShiftChanges(TD);if(RO()&&HRS.profile&&HRS.profile.role==='collaborator')hoursCheckDailyReminder()}
   if(canManageSchedule()&&after!==previousSynced)scaleCloudSoon();
  }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')HRS.scaleChannel=null});
  HRS.scaleChannel=ch;
@@ -3879,7 +3883,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-plantao-da
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hoday]');if(!b||RO())return;const p=S.people.find(x=>x.id===b.dataset.pid3);if(!p)return;const w=+b.dataset.hoday,h=new Set(p.home||[]);h.has(w)?h.delete(w):h.add(w);
  commit(()=>{p.home=[...h].sort()},`${p.name}: ${h.size?'home office às '+[...h].sort().map(x=>WDL[x]).join(', '):'sem home office fixo'}`)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('pc-more')){d.closest('.pc').classList.toggle('editing',d.open);if(!d.open)flushRender()}},true);
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='pubFull'){return commit(()=>{S.cfg.pubFull=t.checked},t.checked?'Sobrenomes serão publicados':'O link mostrará só nome + inicial')}if(t.dataset.abono){const p=S.people.find(x=>x.id===t.dataset.abono),Y=V.vy;return commit(()=>{p.abono=Object.assign({},p.abono,{[Y]:t.checked})},t.checked?`${p.name}: 20 dias + 10 de abono em ${Y}`:`${p.name}: 30 dias de férias em ${Y}`)}if(t.dataset.vac&&document.activeElement===t)return;if(fieldCommit(t))return;if(t.id==='restoreIn'){if(!isAdminMaster()){t.value='';return toast('Disponível apenas para Admin Master.')}restore(t.files[0]);t.value=''}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.requiresHours){const p=S.people.find(x=>x.id===t.dataset.requiresHours);if(!p)return;const enabled=!!t.checked;if((p.requiresHours!==false)===enabled)return;return commit(()=>{p.requiresHours=enabled},enabled?`${p.name}: apontamentos obrigatórios ativados`:`${p.name}: dispensado dos apontamentos obrigatórios`)}if(t.id==='pubFull'){return commit(()=>{S.cfg.pubFull=t.checked},t.checked?'Sobrenomes serão publicados':'O link mostrará só nome + inicial')}if(t.dataset.abono){const p=S.people.find(x=>x.id===t.dataset.abono),Y=V.vy;return commit(()=>{p.abono=Object.assign({},p.abono,{[Y]:t.checked})},t.checked?`${p.name}: 20 dias + 10 de abono em ${Y}`:`${p.name}: 30 dias de férias em ${Y}`)}if(t.dataset.vac&&document.activeElement===t)return;if(fieldCommit(t))return;if(t.id==='restoreIn'){if(!isAdminMaster()){t.value='';return toast('Disponível apenas para Admin Master.')}restore(t.files[0]);t.value=''}});
 document.getElementById('q').addEventListener('input',e=>{V.q=e.target.value;renderGrid()});
 document.getElementById('pq').addEventListener('input',e=>{V.pq=e.target.value;renderPeople()});
 document.getElementById('addP').addEventListener('click',()=>{let k=1;while(S.people.some(p=>p.name==='Nova pessoa '+k))k++;const cn=g=>active().filter(p=>p.group===g).length,g=[...ROT].sort((a,b)=>cn(a)-cn(b))[0],p=newPerson('Nova pessoa '+k,g);V.pgrp='Todos';V.pq='';document.getElementById('pq').value='';commit(()=>S.people.push(p),'Pessoa adicionada ao Grupo '+g);requestAnimationFrame(()=>{const d=document.querySelector(`[data-pid2="${p.id}"]`);if(d){d.closest('details').open=true;d.closest('.pc').scrollIntoView({block:'center',behavior:'smooth'});d.focus();d.select()}})});
