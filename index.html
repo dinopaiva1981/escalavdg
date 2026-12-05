@@ -1854,7 +1854,7 @@ function setGroupFrom(p,g,from){if(!from)p.tl=[{from:'',group:g}];else{p.tl=p.tl
 function flashSaved(){const el=document.getElementById('saved');el.textContent='Salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
 let saveFail=false;
 /* cada campo guarda a hora da última alteração (S.kt) — é isso que garante a ordem ao juntar rascunhos de vários computadores */
-const PF=['name','group','tl','plantaoDay','plantaoTl','role','start','end','bS','bE','wS','wE','wbS','wbE','home','active','vac','abono'];
+const PF=['name','group','tl','plantaoDay','plantaoTl','role','start','end','bS','bE','wS','wE','wbS','wbE','home','active','requiresHours','vac','abono'];
 function flat(st){const f={};(st.people||[]).forEach(p=>{f['p:'+p.id]='1';PF.forEach(k=>{if(p[k]!==undefined)f['p:'+p.id+':'+k]=JSON.stringify(p[k])})});f.po=JSON.stringify((st.people||[]).map(p=>p.id));Object.entries(st.ov||{}).forEach(([k,v])=>{f['o:'+k]=v});Object.entries(st.cfg||{}).forEach(([k,v])=>{f['c:'+k]=JSON.stringify(v)});f.cm=JSON.stringify(normComp(st.comp||{}));return f}
 function unflat(f){let ids=[];try{ids=JSON.parse(f.po||'[]')}catch(e){}Object.keys(f).forEach(k=>{const m=k.match(/^p:([^:]+)$/);if(m&&!ids.includes(m[1]))ids.push(m[1])});
  const people=ids.filter(id=>f['p:'+id]).map(id=>{const o={id};PF.forEach(k=>{const v=f['p:'+id+':'+k];if(v!==undefined)try{o[k]=JSON.parse(v)}catch(e){}});return normPerson(o)}),ov={},cfg={plS:'',plE:''};let comp={v:1,links:{}};
