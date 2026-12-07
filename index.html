@@ -3216,7 +3216,7 @@ async function hoursCheckDailyReminder(){
   const grouped={};entries.forEach(e=>{(grouped[e.work_date]||(grouped[e.work_date]=[])).push(e)});const pending=[];let d=pISO(from),end=pISO(today);
   while(d<end){const key=iso(d);if(!LOCK(d)&&WORK(status(person,d))){const v=hoursDailyState(person,d,grouped[key]||[]);if(v.missing)pending.push(key)}d=addD(d,1)}
   const latestPerson=S.people.find(x=>x.id===HRS.profile.person_id);if(!latestPerson||latestPerson.requiresHours===false){HRS.dailyPending=[];renderDailyReminder([]);renderHoursPending();return}
-  HRS.dailyPending=pending;renderDailyReminder(pending);renderHoursPending();if(V.tab==='horas'){const k=document.getElementById('hoursKpis');if(k&&k.lastElementChild&&!hoursManager())renderHoursPage(true)}
+  HRS.dailyPending=pending.sort().reverse();renderDailyReminder(HRS.dailyPending);renderHoursPending();if(V.tab==='horas'){const k=document.getElementById('hoursKpis');if(k&&k.lastElementChild&&!hoursManager())renderHoursPage(true)}
  }catch(e){console.warn('Lembrete diário não pôde ser verificado:',e)}
  finally{HRS.reminderChecking=false}
 }
