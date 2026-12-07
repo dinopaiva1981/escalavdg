@@ -1910,8 +1910,8 @@ setInterval(()=>{if(!RO())snapshot('auto')},60*1000);
 /* outra aba do mesmo navegador salvou: recarrega para não sobrescrever */
 addEventListener('storage',e=>{if(e.key!==SK||RO()||!e.newValue)return;try{const s=JSON.parse(e.newValue);S={people:s.people.map(normPerson),ov:s.ov||{},cfg:Object.assign({plS:'',plE:''},s.cfg||{}),comp:normComp(s.comp||COMP_PUB),seedV:s.seedV||3,kt:s.kt||{}};rebase();hist=[];fut=[];renderAll();toast('Atualizado com as alterações feitas em outra aba')}catch(x){}});
 /* ao fechar: grava campo em edição e avisa se há algo não publicado */
-addEventListener('beforeunload',e=>{const a=document.activeElement;if(a&&(a.dataset.pf||a.dataset.vac||a.dataset.plcfg))fieldCommit(a);if(!RO()&&EDITED){save(1);snapshot('auto')}});
-addEventListener('pagehide',()=>{if(!RO()&&EDITED)save(1)});
+addEventListener('beforeunload',e=>{hoursSaveEntryDraft();const a=document.activeElement;if(a&&(a.dataset.pf||a.dataset.vac||a.dataset.plcfg))fieldCommit(a);if(!RO()&&EDITED){save(1);snapshot('auto')}});
+addEventListener('pagehide',()=>{hoursSaveEntryDraft();if(!RO()&&EDITED)save(1)});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function commit(fn,msg,undoable=true){if(RO()){toast('Modo visualização: só o gestor pode alterar.');renderAll();return}hist.push(JSON.stringify(S));if(hist.length>100)hist.shift();fut=[];fn();save();renderAll();if(msg)toast(msg,undoable)}
 let pendingRender=false;
@@ -3404,7 +3404,7 @@ document.addEventListener('click',e=>{
  const ad=e.target.closest('[data-hours-add-day]');if(ad)return openHoursEntry(ad.dataset.hoursAddDay);
 });
 document.addEventListener('input',e=>{if(e.target.id==='heTask'){const n=document.getElementById('heTaskN');if(n)n.textContent=e.target.value.length}if(e.target.closest&&e.target.closest('#hoursEntryForm'))hoursSaveEntryDraft()});
-document.addEventListener('change',e=>{const form=e.target.closest&&e.target.closest('#hoursEntryForm');if(!form)return;if(e.target.id==='hePerson'){const oldKey=form.dataset.draftKey,id=document.getElementById('heId')?.value,newKey=hoursDraftStorageKey(e.target.value,id);if(oldKey&&oldKey!==newKey){try{const old=localStorage.getItem(oldKey);if(old){localStorage.setItem(newKey,old);localStorage.removeItem(oldKey)}}catch(x){}}form.dataset.draftKey=newKey}hoursSaveEntryDraft()});
+document.addEventListener('change',e=>{const form=e.target.closest&&e.target.closest('#hoursEntryForm');if(!form)return;if(e.target.id==='hePerson'){const oldKey=form.dataset.draftKey,id=document.getElementById('heId')?.value,newKey=hoursDraftStorageKey(e.target.value,id);if(oldKey&&oldKey!==newKey){try{const old=localStorage.getItem(oldKey);if(old){localStorage.setItem(newKey,old);localStorage.removeItem(oldKey)}}catch(x){}}form.dataset.draftKey=newKey;const date=document.getElementById('heDate')?.value;date&&renderHoursDayEntries(date,e.target.value)}if(e.target.id==='heDate'){const date=e.target.value,person=document.getElementById('hePerson')?.value||HRS.profile?.person_id,lead=document.getElementById('heLead');if(lead)lead.textContent=apLongDate(date)+' · '+hoursPersonName(person);if(date)renderHoursDayEntries(date,person)}hoursSaveEntryDraft()});
 
 /* ============ COOKE · aviso de apontamentos pendentes ============ */
 function closeDailyReminder(){const el=document.getElementById('dailyReminder');if(el)el.hidden=true;document.body.classList.remove('ck-open')}
@@ -3708,7 +3708,7 @@ async function submitHoursEntry(e){
  const payload={person_id,project_id,work_date:date,task,start_time:start,end_time:end};
  const q=id?HRS.client.from('time_entries').update(payload).eq('id',id):HRS.client.from('time_entries').insert(payload);
  const r=await q;if(r.error){toast(r.error.message||'Não foi possível salvar o apontamento.');return}
- const draftKey=document.getElementById('hoursEntryForm')?.dataset.draftKey;hoursClearEntryDraft(draftKey);toast(id?'Apontamento atualizado':'Apontamento registrado');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');HRS.calendarEntriesByMonth={};await refreshHours(false);renderCal()
+ const draftForm=document.getElementById('hoursEntryForm'),draftKey=draftForm?.dataset.draftKey;hoursClearEntryDraft(draftKey);if(draftForm)draftForm.dataset.draftKey='';toast(id?'Apontamento atualizado':'Apontamento registrado');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');HRS.calendarEntriesByMonth={};await refreshHours(false);renderCal()
 }
 async function deleteHoursEntry(id){
  let q=HRS.client.from('time_entries').select('id,person_id,work_date').eq('id',id).maybeSingle(),got=await q;
@@ -3717,7 +3717,7 @@ async function deleteHoursEntry(id){
  if(!hoursManager()&&got.data.person_id!==HRS.profile.person_id)return toast('Você só pode excluir seus próprios apontamentos.');
  if(!confirm('Excluir este apontamento?'))return;
  const r=await HRS.client.from('time_entries').delete().eq('id',id);if(r.error)return toast(r.error.message||'Não foi possível excluir.');
- toast('Apontamento excluído');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');HRS.calendarEntriesByMonth={};await refreshHours(false);renderCal()
+ hoursClearEntryDraft(hoursDraftStorageKey(got.data.person_id,id));toast('Apontamento excluído');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');HRS.calendarEntriesByMonth={};await refreshHours(false);renderCal()
 }
 async function submitHoursProject(e){
  e.preventDefault();if(!hoursManager())return;
