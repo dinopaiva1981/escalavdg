@@ -1762,7 +1762,7 @@ pk-x:focus-within:not(.pk-open)>input.pk-in:focus-visible~pk-v{opacity:0}
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></symbol>
-<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.01"></path></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.01"></path></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></symbol>
 <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="15" cy="6" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="9" cy="18" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="15" cy="18" r="1.3" fill="currentColor" stroke="none"></circle></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"></path></symbol>
@@ -1785,6 +1785,7 @@ pk-x:focus-within:not(.pk-open)>input.pk-in:focus-visible~pk-v{opacity:0}
       <button class="tab" data-tab="calendario"><svg class="i"><use href="#i-cal"></use></svg><span>Calendário</span></button>
       <button class="tab gonly" data-tab="pessoas"><svg class="i"><use href="#i-users"></use></svg><span>Pessoas</span></button>
       <button class="tab" data-tab="horas"><svg class="i"><use href="#i-cal"></use></svg><span>Apontamentos</span></button>
+      <button class="tab" data-tab="notificacoes"><svg class="i"><use href="#i-bell"></use></svg><span>Avisos</span><em class="badge" id="notifBadge" hidden></em></button>
       
       <button class="tab" data-tab="ferias"><svg class="i"><use href="#i-sun"></use></svg><span>Férias</span><em class="badge" id="vacBadge" hidden=""></em></button>
       <button class="tab" data-tab="exportar"><svg class="i"><use href="#i-dl"></use></svg><span>Exportar</span></button>
@@ -1907,6 +1908,7 @@ pk-x:focus-within:not(.pk-open)>input.pk-in:focus-visible~pk-v{opacity:0}
   </div>
 </section>
 
+<section class="view" id="v-notificacoes"><div id="notificationsPanel"></div></section>
 <section class="view" id="v-admin"><div id="adminMasterPanel" class="admin-master-panel" hidden></div></section>
 
 <section class="view" id="v-ferias">
@@ -3249,6 +3251,31 @@ function printFallback(kind){if(kind==='y')return toast('O PDF anual não está 
 @media(max-width:520px){.ap-time-picker{width:min(100%,290px)}.ap-hours-actions{display:grid;grid-template-columns:1fr 1.2fr}.ap-hours-save{min-width:0;width:100%}}
 
 .ap-time-field:focus-within{z-index:30}
+
+/* Central de notificações */
+.notif-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.notif-head h1{font:800 30px var(--disp);letter-spacing:-.04em;margin:0}
+.notif-head p{margin:5px 0 0;color:var(--mu);font-size:13px}
+.notif-actions{display:flex;gap:8px;flex-wrap:wrap}
+.notif-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.notif-stat{padding:14px 16px;border:1px solid var(--ln);border-radius:14px;background:var(--s1)}
+.notif-stat b{display:block;font:800 23px var(--disp)}
+.notif-stat span{color:var(--mu);font-size:12px}
+.notif-list{display:grid;gap:8px}
+.notif-item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:start;padding:15px 16px;border:1px solid var(--ln);border-radius:14px;background:var(--s1);text-align:left;width:100%;transition:border-color .15s,background .15s}
+.notif-item:hover{border-color:var(--ln2);background:var(--s2)}
+.notif-item.unread{border-color:var(--warn-ln);background:linear-gradient(90deg,var(--warn-bg),var(--s1) 60%)}
+.notif-dot{width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--fa)}
+.notif-item.unread .notif-dot{background:var(--ac-ink);box-shadow:0 0 0 4px var(--ac-soft)}
+.notif-copy b{display:block;font-size:13.5px;margin-bottom:3px}
+.notif-copy span{display:block;color:var(--mu);font-size:12.5px;line-height:1.5}
+.notif-copy small{display:block;color:var(--fa);font-size:11px;margin-top:6px}
+.notif-kind{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);padding:4px 7px;border:1px solid var(--ln);border-radius:7px;white-space:nowrap}
+.notif-empty{padding:34px 18px;text-align:center;color:var(--mu)}
+.notif-setup{padding:16px;margin-bottom:12px;border:1px solid var(--ln);border-radius:14px;background:var(--s1)}
+.notif-setup b{display:block;font-size:13.5px;margin-bottom:4px}
+.notif-setup p{margin:0 0 12px;color:var(--mu);font-size:12.5px}
+@media(max-width:620px){.notif-summary{grid-template-columns:1fr}.notif-item{grid-template-columns:8px minmax(0,1fr)}.notif-kind{grid-column:2;justify-self:start}}
 </style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 async function busy(btn,fn){if(btn)btn.classList.add('busy');try{await new Promise(r=>setTimeout(r,30));await fn()}catch(e){console.error(e);toast('Não foi possível gerar o arquivo')}finally{btn&&btn.classList.remove('busy')}}
@@ -3258,7 +3285,7 @@ let rsArm=0;
 
 
 /* ============ HORAS E DEMANDAS · autenticação e persistência ============ */
-const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles:[],adminAccounts:[],month:todayISO().slice(0,7),projectFilter:'',personFilter:'',loading:false,initialized:false,error:'',refreshing:false,pendingDate:null,closure:null,closureEvents:[],periodStats:null,realtimeChannel:null,scaleChannel:null,refreshAgain:false,reminderChecking:false,reminderDismissed:false,dailyPending:[],onboardingAfterReminder:false,calendarEntriesByMonth:{},calendarLoadingByMonth:{}};
+const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles:[],adminAccounts:[],notificationRows:[],notificationChannel:null,notificationLoading:false,notificationErr:'',month:todayISO().slice(0,7),projectFilter:'',personFilter:'',loading:false,initialized:false,error:'',refreshing:false,pendingDate:null,closure:null,closureEvents:[],periodStats:null,realtimeChannel:null,scaleChannel:null,refreshAgain:false,reminderChecking:false,reminderDismissed:false,dailyPending:[],onboardingAfterReminder:false,calendarEntriesByMonth:{},calendarLoadingByMonth:{}};
 const SSV={version:0,priv:null,shiftbaseline:null,loaded:false,busy:false,timer:null,lastSig:'',updatedAt:null};
 const hEsc=v=>esc(String(v??''));
 const hoursCfg=()=>Object.assign({url:'https://gybdcnxirnjrzdmrpncl.supabase.co',anonKey:'sb_publishable_V1W289gT-C1spf8R80c3og_LCNjJ41N'},S.cfg&&S.cfg.hoursDb||{});
@@ -3406,6 +3433,7 @@ async function completeAuthenticatedFlow(session){
  applyRole();renderAll();
  if(RO()&&p.role==='collaborator'){await hoursCheckDailyReminder();if(HRS.dailyPending.length)HRS.onboardingAfterReminder=true;else openOnb(false)}else openOnb(false);
  await refreshHours(false);
+ await notificationsInit();
  vrInit();apRefreshBadge();
 }
 async function hoursInit(){
@@ -4273,8 +4301,70 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-admin-credential-close]')){const el=document.getElementById('adminCredentials');if(el)el.hidden=true}
 });
 
+
+/* ============ CENTRAL DE NOTIFICAÇÕES + WEB PUSH ============ */
+async function notificationsLoad(){
+ if(!hoursSigned())return;
+ HRS.notificationLoading=true;
+ try{const r=await HRS.client.from('notifications').select('id,type,title,body,priority,data,created_at,read_at').order('created_at',{ascending:false}).limit(100);if(r.error)throw r.error;HRS.notificationRows=r.data||[];HRS.notificationErr=''}
+ catch(e){HRS.notificationErr=e.message||'Não foi possível carregar os avisos.'}
+ finally{HRS.notificationLoading=false;const n=HRS.notificationRows.filter(x=>!x.read_at).length,b=document.getElementById('notifBadge');if(b){b.textContent=n>99?'99+':String(n);b.hidden=!n}if(V.tab==='notificacoes')renderNotifications()}
+}
+async function notificationsInit(){
+ if(!hoursSigned())return;await notificationsLoad();
+ if(HRS.notificationChannel)try{HRS.client.removeChannel(HRS.notificationChannel)}catch(e){}
+ const uid=HRS.profile.auth_user_id;
+ HRS.notificationChannel=HRS.client.channel('notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'recipient_user_id=eq.'+uid},()=>notificationsLoad()).subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')HRS.notificationChannel=null});
+}
+function notificationDate(v){try{return new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}catch(e){return''}}
+function renderNotifications(){
+ const el=document.getElementById('notificationsPanel');if(!el)return;
+ if(!hoursSigned()){el.innerHTML='<div class="card notif-empty">Entre na plataforma para consultar seus avisos.</div>';return}
+ const rows=HRS.notificationRows||[],unread=rows.filter(x=>!x.read_at).length,critical=rows.filter(x=>x.priority==='critical'&&!x.read_at).length;
+ const setup=isAdminMaster()?'<div class="notif-setup"><b>Configuração da equipe</b><p>Ative a infraestrutura de notificações externas uma única vez. Depois, cada colaborador poderá autorizar o próprio navegador.</p><button type="button" class="btn btn-ghost btn-sm" data-notif-setup>Ativar notificações da equipe</button></div>':'';
+ const enable='<button type="button" class="btn btn-primary" data-notif-enable>'+IC('bell',15)+'Ativar neste navegador</button>';
+ const cards=rows.length?rows.map(n=>'<button type="button" class="notif-item '+(!n.read_at?'unread':'')+'" data-notif-id="'+hEsc(n.id)+'" data-notif-tab="'+hEsc(n.data&&n.data.tab||'escala')+'"><i class="notif-dot"></i><span class="notif-copy"><b>'+hEsc(n.title)+'</b><span>'+hEsc(n.body)+'</span><small>'+notificationDate(n.created_at)+'</small></span><em class="notif-kind">'+(n.priority==='critical'?'Urgente':n.priority==='important'?'Importante':'Informativo')+'</em></button>').join(''):'<div class="card notif-empty">Você está em dia. Quando houver mudanças na escala, decisões da gestão ou lembretes, eles aparecerão aqui.</div>';
+ el.innerHTML='<div class="notif-head"><div><h1>Central de avisos</h1><p>Alterações da escala, decisões da gestão e lembretes de apontamento.</p></div><div class="notif-actions">'+enable+'<button type="button" class="btn btn-ghost" data-notif-refresh>Atualizar</button></div></div>'+setup+
+ '<div class="notif-summary"><div class="notif-stat"><b>'+unread+'</b><span>Não lidos</span></div><div class="notif-stat"><b>'+rows.length+'</b><span>Últimos avisos</span></div><div class="notif-stat"><b>'+critical+'</b><span>Urgentes pendentes</span></div></div>'+
+ (HRS.notificationErr?'<div class="ap-note warn">'+hEsc(HRS.notificationErr)+'</div>':'')+'<div class="notif-list">'+cards+'</div>';
+}
+async function notificationEnablePush(){
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return toast('Este navegador não oferece suporte a notificações push.');
+ if(!hoursSigned())return toast('Entre na plataforma primeiro.');
+ let permission=Notification.permission;if(permission==='default')permission=await Notification.requestPermission();if(permission!=='granted')return toast('Permissão de notificações não concedida.');
+ try{
+  const cfg=await HRS.client.from('push_public_config').select('public_key').eq('id',true).maybeSingle();if(cfg.error)throw cfg.error;
+  if(!cfg.data?.public_key)return toast('O Admin Master ainda precisa ativar as notificações da equipe.');
+  const reg=await navigator.serviceWorker.register('./service-worker.js');
+  const key=cfg.data.public_key,raw=atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4)),appKey=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:appKey});
+  const j=sub.toJSON(),keys=j.keys||{},saved=await HRS.client.from('push_subscriptions').upsert({user_id:HRS.profile.auth_user_id,endpoint:j.endpoint,p256dh:keys.p256dh,auth:keys.auth,user_agent:navigator.userAgent.slice(0,300),updated_at:new Date().toISOString(),last_seen_at:new Date().toISOString()},{onConflict:'endpoint'});
+  if(saved.error)throw saved.error;toast('Notificações ativadas neste navegador.');renderNotifications();
+ }catch(e){toast(e.message||'Não foi possível ativar as notificações.')}
+}
+async function notificationSetupTeam(){
+ if(!isAdminMaster())return toast('Somente o Admin Master pode configurar o serviço.');
+ try{
+  const ss=await HRS.client.auth.getSession(),token=ss.data?.session?.access_token;if(!token)throw new Error('Sessão expirada. Entre novamente.');
+  const c=hoursCfg(),r=await fetch(c.url.replace(/\/$/,'')+'/functions/v1/notification-dispatch?action=setup',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||'Falha ao configurar o serviço.');
+  toast('Infraestrutura de notificações ativada. Cada colaborador já pode autorizar o próprio navegador.');await notificationsLoad();
+ }catch(e){toast(e.message||'Não foi possível ativar a infraestrutura.')}
+}
+async function notificationOpen(id,tab){
+ const n=HRS.notificationRows.find(x=>x.id===id);if(n&&!n.read_at){const r=await HRS.client.from('notifications').update({read_at:new Date().toISOString()}).eq('id',id);if(r.error)console.warn(r.error);await notificationsLoad()}
+ const dest=['escala','calendario','pessoas','horas','ferias','exportar'].includes(tab)?tab:'escala';go(dest);
+}
+document.addEventListener('click',e=>{
+ const t=e.target;if(!t.closest)return;
+ if(t.closest('[data-notif-refresh]'))return notificationsLoad();
+ if(t.closest('[data-notif-enable]'))return notificationEnablePush();
+ if(t.closest('[data-notif-setup]'))return notificationSetupTeam();
+ const n=t.closest('[data-notif-id]');if(n)return notificationOpen(n.dataset.notifId,n.dataset.notifTab);
+});
+
 /* ============ navegação ============ */
-function renderAll(){const pt=document.querySelector('[data-tab="pessoas"]');if(pt)pt.classList.toggle('hours-mgr-visible',hoursManager()||canManageSchedule());renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas')renderHoursPage();if(V.tab==='ferias'){renderVac();renderVacReq()}if(V.tab==='exportar')renderExport();if(V.tab==='admin'){renderAdminMaster();if(isAdminMaster()&&!HRS.adminAccounts.length)adminRefreshAccounts()}}
+function renderAll(){const pt=document.querySelector('[data-tab="pessoas"]');if(pt)pt.classList.toggle('hours-mgr-visible',hoursManager()||canManageSchedule());renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas')renderHoursPage();if(V.tab==='notificacoes')renderNotifications();if(V.tab==='ferias'){renderVac();renderVacReq()}if(V.tab==='exportar')renderExport();if(V.tab==='admin'){renderAdminMaster();if(isAdminMaster()&&!HRS.adminAccounts.length)adminRefreshAccounts()}}
 function go(tab){if(tab==='admin'&&!isAdminMaster())tab='escala';if(tab==='horas'&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours())tab='escala';if(tab==='pessoas'&&RO()&&!hoursManager()&&!canManageSchedule())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function nav(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.day=null;V.wk=null;V.dir=n;V.enter=true;closePop();save(1);renderAll()}
 function goToday(){V.wk=null;const t=new Date(),ch=V.y!==t.getFullYear()||V.m!==t.getMonth();V.dir=(t.getFullYear()*12+t.getMonth())>=(V.y*12+V.m)?1:-1;V.y=t.getFullYear();V.m=t.getMonth();V.day=V.tab==='calendario'?t.getDate():V.day;V.enter=ch;if(V.tab!=='escala'&&V.tab!=='calendario'){V.tab='';go('escala')}else{save(1);renderAll()}
