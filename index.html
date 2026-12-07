@@ -3434,6 +3434,7 @@ async function completeAuthenticatedFlow(session){
  if(RO()&&p.role==='collaborator'){await hoursCheckDailyReminder();if(HRS.dailyPending.length)HRS.onboardingAfterReminder=true;else openOnb(false)}else openOnb(false);
  await refreshHours(false);
  await notificationsInit();
+ if(new URL(location.href).searchParams.get('tab')==='notificacoes')go('notificacoes');
  vrInit();apRefreshBadge();
 }
 async function hoursInit(){
