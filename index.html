@@ -3350,7 +3350,7 @@ async function openHoursEntry(date,id){
  '<label class="fm-f fm-full"><span>O que você fez</span><textarea class="input" id="heTask" maxlength="180" rows="2" required placeholder="Ex.: edição do vídeo institucional, arte da vinheta…">'+hEsc(record?record.task:'')+'</textarea><small class="fm-count"><span id="heTaskN">'+(record?record.task.length:0)+'</span>/180</small></label>'+
  '<label class="fm-f"><span>Início <em>opcional</em></span><input class="input" id="heStart" type="time" value="'+hEsc(record&&record.start_time?record.start_time.slice(0,5):'')+'"></label>'+
  '<label class="fm-f"><span>Fim <em>opcional</em></span><input class="input" id="heEnd" type="time" value="'+hEsc(record&&record.end_time?record.end_time.slice(0,5):'')+'"></label>'+
- '<p class="fm-help fm-full">Se informar horário, preencha início e fim. Horários que se sobrepõem no mesmo dia não são aceitos.</p>'+
+ '<p class="fm-help fm-full">Você pode registrar várias atividades no mesmo dia. O sistema soma os horários de todos os apontamentos para comparar com sua jornada. Se informar horário, preencha início e fim; períodos sobrepostos não são aceitos.</p>'+
  '<div class="mfoot fm-full"><button type="button" class="btn btn-ghost" data-mv="cancel">Cancelar</button><button class="btn btn-primary" type="submit">'+(record?'Salvar alterações':'Salvar apontamento')+'</button></div></form>'+
  '<div id="hoursDayEntries" class="ap-dayent"><p class="fm-help">Carregando outros apontamentos deste dia…</p></div>';
  document.getElementById('mbg').classList.add('on');
