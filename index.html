@@ -3022,6 +3022,13 @@ function printFallback(kind){if(kind==='y')return toast('O PDF anual não está 
  #hoursWorkspace .hours-report>.toolbar .btns{grid-template-columns:1fr}
 }
 
+
+/* Seletor de horário — visual inspirado no Airbnb, em formato 24h */
+.ap-time-field{position:relative;min-width:0}
+.ap-time-field .ap-time-input{height:54px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface,#fff)!important;padding:0 16px!important;font-size:20px!important;font-weight:650!important;letter-spacing:.035em;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px #00000008;transition:border-color .16s,box-shadow .16s}
+.ap-time-field .ap-time-input:focus{outline:0;border-color:var(--ink)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 10%,transparent)!important}
+.ap-time-field .ap-time-input::placeholder{color:var(--muted,#999);font-weight:500;letter-spacing:.04em}
+.ap-time-field>small{display:block;margin-top:5px;color:var(--muted,var(--mu));font-size:10.5px}
 </style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 async function busy(btn,fn){if(btn)btn.classList.add('busy');try{await new Promise(r=>setTimeout(r,30));await fn()}catch(e){console.error(e);toast('Não foi possível gerar o arquivo')}finally{btn&&btn.classList.remove('busy')}}
@@ -3360,13 +3367,14 @@ async function openHoursEntry(date,id){
  '<label class="fm-f"><span>Data do trabalho</span><input class="input" type="date" id="heDate" value="'+hEsc(d)+'" '+(!manager?'max="'+todayISO()+'"':'')+' required></label>'+
  '<label class="fm-f fm-full"><span>Projeto</span><select class="input" id="heProject" required><option value="">Selecione o projeto</option>'+active.map(p=>'<option value="'+p.id+'" '+(record&&record.project_id===p.id?'selected':'')+'>'+hEsc(p.name)+(p.active?'':' · inativo')+'</option>').join('')+'</select></label>'+
  '<label class="fm-f fm-full"><span>O que você fez</span><textarea class="input" id="heTask" maxlength="180" rows="2" required placeholder="Ex.: edição do vídeo institucional, arte da vinheta…">'+hEsc(record?record.task:'')+'</textarea><small class="fm-count"><span id="heTaskN">'+(record?record.task.length:0)+'</span>/180</small></label>'+
- '<label class="fm-f"><span>Início <em>opcional</em></span><input class="input" id="heStart" type="time" value="'+hEsc(record&&record.start_time?record.start_time.slice(0,5):'')+'"></label>'+
- '<label class="fm-f"><span>Fim <em>opcional</em></span><input class="input" id="heEnd" type="time" value="'+hEsc(record&&record.end_time?record.end_time.slice(0,5):'')+'"></label>'+
+ '<label class="fm-f ap-time-field"><span>Início <em>opcional</em></span><input class="input ap-time-input" id="heStart" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="HH:MM" aria-label="Horário de início no formato 24 horas" value="'+hEsc(record&&record.start_time?record.start_time.slice(0,5):'')+'"><small>Formato 24 horas</small></label>'+
+ '<label class="fm-f ap-time-field"><span>Fim <em>opcional</em></span><input class="input ap-time-input" id="heEnd" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="HH:MM" aria-label="Horário de fim no formato 24 horas" value="'+hEsc(record&&record.end_time?record.end_time.slice(0,5):'')+'"><small>Formato 24 horas</small></label>'+
  '<p class="fm-help fm-full">Você pode registrar várias atividades no mesmo dia. O sistema soma os horários de todos os apontamentos para comparar com sua jornada. Se informar horário, preencha início e fim; períodos sobrepostos não são aceitos.</p>'+
  '<p class="fm-help fm-full" id="heDraftStatus">Rascunho salvo automaticamente neste dispositivo. Você pode fechar e voltar depois.</p>'+
  '<div class="mfoot fm-full"><button type="button" class="btn btn-ghost" data-mv="cancel">Fechar e continuar depois</button><button class="btn btn-primary" type="submit">'+(record?'Salvar alterações':'Salvar apontamento')+'</button></div></form>'+
  '<div id="hoursDayEntries" class="ap-dayent"><p class="fm-help">Carregando outros apontamentos deste dia…</p></div>';
  document.getElementById('mbg').classList.add('on');
+ ['heStart','heEnd'].forEach(id=>{const input=document.getElementById(id);if(!input)return;input.addEventListener('input',()=>{const raw=input.value.replace(/[^0-9]/g,'').slice(0,4);input.value=raw.length>2?raw.slice(0,2)+':'+raw.slice(2):raw;});});
  if(manager&&document.getElementById('hePerson'))document.getElementById('hePerson').value=record?record.person_id:(ME&&S.people.find(p=>p.id===ME)?ME:(S.people.find(p=>p.active!==false)?.id||''));
  const draftPerson=record?record.person_id:(manager?document.getElementById('hePerson')?.value:personId),draftKey=hoursDraftStorageKey(draftPerson,record&&record.id);document.getElementById('hoursEntryForm').dataset.draftKey=draftKey;
  const restored=hoursRestoreEntryDraft(draftKey,draftPerson,record&&record.id);if(restored)toast('Rascunho recuperado. Continue de onde parou.');
@@ -3701,6 +3709,8 @@ async function submitHoursEntry(e){
  try{if(await hoursIsDateClosed(date))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(e){return toast(e.message||'Não foi possível verificar o fechamento do mês.')}
  if(!project_id||task.length<2)return toast('Selecione um projeto e descreva a demanda.');
  if((start&&!end)||(!start&&end))return toast('Preencha início e fim, ou deixe os dois em branco.');
+ const validTime=v=>!v||/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(v);
+ if(!validTime(start)||!validTime(end))return toast('Informe os horários no formato 24 horas, por exemplo 09:30.');
  if(start&&end&&end<=start)return toast('O horário final deve ser posterior ao inicial.');
  const person_id=hoursManager()?(document.getElementById('hePerson')?.value||HRS.profile.person_id):HRS.profile.person_id;
  if(!person_id)return toast('Selecione um colaborador.');
