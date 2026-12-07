@@ -1501,6 +1501,14 @@ input[type=date]{cursor:pointer}input[type=date]::-webkit-calendar-picker-indica
 .dp-link{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:4px 2px}.dp-link:hover{color:var(--ac-ink)}
 .dp.sheet,.mp-pop.sheet{left:0!important;right:0;top:auto!important;bottom:0;width:100%;border-radius:24px 24px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom));animation:dpSheet .25s var(--ease)}
 @keyframes dpIn{from{opacity:0;transform:translateY(-4px) scale(.98)}}@keyframes dpSheet{from{transform:translateY(100%)}}
+/* Calendário de datas · linguagem visual inspirada no Airbnb */
+.dp{width:336px;padding:18px 18px 14px;border-radius:18px;background:var(--s1);border:1px solid var(--ln);box-shadow:0 16px 48px rgba(0,0,0,.18);color:var(--tx)}
+.dp-top{padding:0 2px 12px;margin:0 0 12px;border:0;align-items:center}.dp-top span{font-size:10px;letter-spacing:.1em;color:var(--fa)}.dp-top b{font:650 12px var(--sans);color:var(--mu)}
+.dp-h{margin:0 0 10px;padding:0 1px}.dp-h b{font:700 16px var(--disp);letter-spacing:-.025em}.dp-nav{width:36px;height:36px;border:1px solid var(--ln);background:var(--s1);transition:background .15s,border-color .15s,transform .15s}.dp-nav:hover:not(:disabled){background:var(--s2);border-color:var(--tx);transform:scale(1.04)}
+.dp-wd{margin-bottom:5px}.dp-wd span{font-size:10px;font-weight:750;letter-spacing:.03em;color:var(--fa);padding:7px 0}.dp-g{row-gap:3px;column-gap:1px}
+.dp-d{height:40px;border-radius:999px;font-size:13px;font-weight:600;color:var(--tx);border:1px solid transparent;transition:background .12s,border-color .12s,color .12s}.dp-d.we{color:var(--mu)}.dp-d.hol{color:var(--H-tx)}.dp-d:hover:not(:disabled){border-color:var(--tx);background:var(--s1)}.dp-d.is-today:not(.is-sel){font-weight:800;text-decoration:underline;text-decoration-color:var(--ac-ink);text-decoration-thickness:2px;text-underline-offset:4px}.dp-d.is-sel{color:var(--bg);font-weight:800}.dp-d.is-sel:before{inset:-1px;background:var(--tx);box-shadow:none}.dp-d.is-par:before{inset:-1px;background:var(--s1);box-shadow:inset 0 0 0 1.5px var(--tx)}.dp-d.is-sel.is-today:after{background:var(--bg)}.dp-d:disabled{opacity:.24;text-decoration:none}.dp-f{margin-top:12px;padding:12px 2px 0;border-top:1px solid var(--ln)}.dp-link{text-decoration:none;font-size:12px;font-weight:750;color:var(--tx);padding:7px 10px;border-radius:999px}.dp-link:hover{background:var(--s2);color:var(--tx)}
+@media(max-width:760px){.dp{width:min(336px,calc(100vw - 28px));padding:16px 14px 12px;border-radius:20px}}
+
 /* ---------- responsivo ---------- */
 @media(max-width:1100px){.ap-thead{display:none}.ap-row,.ap-row.m{grid-template-columns:1fr auto;grid-template-areas:'who who' 'prj dur' 'task task' 'time act';gap:2px 12px;padding:10px 18px}.ap-row:not(.m){grid-template-areas:'prj dur' 'task task' 'time act'}
  .ap-who{grid-area:who;margin-bottom:4px}.ap-prj{grid-area:prj}.ap-task{grid-area:task;padding:2px 0}.ap-time{grid-area:time;color:var(--mu)}.ap-dur{grid-area:dur}.ap-row .ap-act{grid-area:act;opacity:1}
@@ -2411,7 +2419,7 @@ function mvImpact(){if(!MV)return;MV.from=mvFrom();const p=S.people.find(x=>x.id
  document.getElementById('mvImpact').innerHTML=`<div class="row">${GROUPS.map(g=>`<span class="gc${g!=='E'&&cnt[g]&&cnt[g]<3?' bad':''}${g===MV.toG||g===fromG?' chg':''}" style="--g:var(--g${g})"><i></i>${g} · ${cnt[g]}</span>`).join('')}</div>
  ${bad.length?`<p class="w">⚠ ${bad.map(g=>`Grupo ${g} fica com ${plural(cnt[g],'pessoa','pessoas')}`).join(' · ')} — os plantões desse grupo terão menos de 3.</p>`:`<p>Composição dos grupos ${MV.from?'a partir de '+dmy(MV.from):'em todo o período'}. Todos os plantões seguem com 3 ou mais pessoas.</p>`}
  ${cnt[MV.toG]>3?`<p>O Grupo ${MV.toG} terá ${cnt[MV.toG]} plantonistas por fim de semana.</p>`:''}`}
-function closeModal(){document.getElementById('mbg').classList.remove('on');MV=null;if(V.tab==='pessoas')renderPeople();if((HRS.dailyPending||[]).length&&RO()&&HRS.profile&&HRS.profile.role==='collaborator')setTimeout(()=>renderDailyReminder(HRS.dailyPending),120)}
+function closeModal(){hoursSaveEntryDraft();document.getElementById('mbg').classList.remove('on');MV=null;if(V.tab==='pessoas')renderPeople();if((HRS.dailyPending||[]).length&&RO()&&HRS.profile&&HRS.profile.role==='collaborator')setTimeout(()=>renderDailyReminder(HRS.dailyPending),120)}
 document.getElementById('mbg').addEventListener('click',e=>{if(e.target.id==='mbg')return closeModal();const b=e.target.closest('[data-mv]');if(!b)return;if(b.dataset.mv==='cancel')return closeModal();
  const m=MV,p=S.people.find(x=>x.id===m.pid),from=mvFrom();document.getElementById('mbg').classList.remove('on');MV=null;
  commit(()=>{setGroupFrom(p,m.toG,from);place(p,m.placeT&&m.placeT.ref?m.placeT:{g:m.toG})},`${p.name} → Grupo ${m.toG} ${from?'a partir de '+dmy(from):'em todo o período'}`)});
@@ -3035,6 +3043,10 @@ const hoursSigned=()=>!!(HRS.profile&&HRS.client&&HRS.profile.is_active===true);
 const hoursDateLabel=v=>{const p=String(v||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:v};
 const hoursDuration=(a,b)=>{if(!a||!b)return null;const mins=t=>Number(String(t).slice(0,2))*60+Number(String(t).slice(3,5)),n=mins(b)-mins(a);return n>0?n:null};
 const HOURS_START_DATE='2026-12-14';
+function hoursDraftStorageKey(personId,id){const uid=HRS.profile&&HRS.profile.auth_user_id||'unknown';return'esc-hours-entry-draft-v1:'+uid+':'+(id?'edit:'+id:'new:'+String(personId||'unassigned'))}
+function hoursSaveEntryDraft(){const form=document.getElementById('hoursEntryForm');if(!form||!form.dataset.draftKey)return;const val=id=>document.getElementById(id)?.value||'';const draft={id:val('heId'),person_id:val('hePerson')||HRS.profile?.person_id||'',work_date:val('heDate'),project_id:val('heProject'),task:val('heTask'),start_time:val('heStart'),end_time:val('heEnd'),saved_at:new Date().toISOString()};try{localStorage.setItem(form.dataset.draftKey,JSON.stringify(draft));const note=document.getElementById('heDraftStatus');if(note)note.textContent='Rascunho salvo automaticamente neste dispositivo'}catch(e){const note=document.getElementById('heDraftStatus');if(note)note.textContent='Não foi possível salvar o rascunho neste navegador'}}
+function hoursRestoreEntryDraft(key,personId,id){let draft=null;try{draft=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}if(!draft)return false;if(id&&draft.id!==id)return false;if(!id&&draft.id)return false;if(!id&&draft.person_id&&personId&&draft.person_id!==personId)return false;const set=(field,value)=>{const el=document.getElementById(field);if(el&&value!==undefined&&value!==null)el.value=value};set('heDate',draft.work_date);set('heProject',draft.project_id);set('heTask',draft.task);set('heStart',draft.start_time);set('heEnd',draft.end_time);if(document.getElementById('hePerson'))set('hePerson',draft.person_id);const count=document.getElementById('heTaskN');if(count)count.textContent=(draft.task||'').length;const d=document.getElementById('heDate')?.value||draft.work_date,lead=document.getElementById('heLead');if(lead)lead.textContent=apLongDate(d)+' · '+(hoursManager()?hoursPersonName(draft.person_id):hoursPersonName(HRS.profile.person_id));return true}
+function hoursClearEntryDraft(key){try{if(key)localStorage.removeItem(key)}catch(e){}}
 function hoursClockSpan(a,b){if(!a||!b)return 0;const mins=t=>Number(String(t).slice(0,2))*60+Number(String(t).slice(3,5));let n=mins(b)-mins(a);if(n<=0)n+=1440;return n}
 function hoursShiftMinutes(p,d,st){st=st||status(p,d);if(!p||!WORK(st))return 0;const h=dayHours(p,d,st);if(!h)return 0;let n=hoursClockSpan(h.s,h.e);if(!h.x){const weekend=d.getDay()===0||d.getDay()===6,bs=weekend&&st==='P'?p.wbS:p.bS,be=weekend&&st==='P'?p.wbE:p.bE;if(bs&&be)n-=hoursClockSpan(bs,be)}return Math.max(0,n)}
 function hoursDayMinutes(entries){return(entries||[]).reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0)}
@@ -3351,12 +3363,15 @@ async function openHoursEntry(date,id){
  '<label class="fm-f"><span>Início <em>opcional</em></span><input class="input" id="heStart" type="time" value="'+hEsc(record&&record.start_time?record.start_time.slice(0,5):'')+'"></label>'+
  '<label class="fm-f"><span>Fim <em>opcional</em></span><input class="input" id="heEnd" type="time" value="'+hEsc(record&&record.end_time?record.end_time.slice(0,5):'')+'"></label>'+
  '<p class="fm-help fm-full">Você pode registrar várias atividades no mesmo dia. O sistema soma os horários de todos os apontamentos para comparar com sua jornada. Se informar horário, preencha início e fim; períodos sobrepostos não são aceitos.</p>'+
- '<div class="mfoot fm-full"><button type="button" class="btn btn-ghost" data-mv="cancel">Cancelar</button><button class="btn btn-primary" type="submit">'+(record?'Salvar alterações':'Salvar apontamento')+'</button></div></form>'+
+ '<p class="fm-help fm-full" id="heDraftStatus">Rascunho salvo automaticamente neste dispositivo. Você pode fechar e voltar depois.</p>'+
+ '<div class="mfoot fm-full"><button type="button" class="btn btn-ghost" data-mv="cancel">Fechar e continuar depois</button><button class="btn btn-primary" type="submit">'+(record?'Salvar alterações':'Salvar apontamento')+'</button></div></form>'+
  '<div id="hoursDayEntries" class="ap-dayent"><p class="fm-help">Carregando outros apontamentos deste dia…</p></div>';
  document.getElementById('mbg').classList.add('on');
  if(manager&&document.getElementById('hePerson'))document.getElementById('hePerson').value=record?record.person_id:(ME&&S.people.find(p=>p.id===ME)?ME:(S.people.find(p=>p.active!==false)?.id||''));
+ const draftPerson=record?record.person_id:(manager?document.getElementById('hePerson')?.value:personId),draftKey=hoursDraftStorageKey(draftPerson,record&&record.id);document.getElementById('hoursEntryForm').dataset.draftKey=draftKey;
+ const restored=hoursRestoreEntryDraft(draftKey,draftPerson,record&&record.id);if(restored)toast('Rascunho recuperado. Continue de onde parou.');
  setTimeout(()=>{const f=document.getElementById(record?'heTask':'heProject');f&&f.focus()},60);
- await renderHoursDayEntries(d,record?record.person_id:(manager?document.getElementById('hePerson')?.value:personId))
+ await renderHoursDayEntries(document.getElementById('heDate')?.value||d,record?record.person_id:(manager?document.getElementById('hePerson')?.value:personId))
 }
 async function renderHoursDayEntries(date,personId){
  const el=document.getElementById('hoursDayEntries');if(!el||!date)return;
@@ -3388,7 +3403,8 @@ document.addEventListener('click',e=>{
  const s=e.target.closest('[data-hsub]');if(s){HUI.sub=s.dataset.hsub;renderHoursPage(true);return}
  const ad=e.target.closest('[data-hours-add-day]');if(ad)return openHoursEntry(ad.dataset.hoursAddDay);
 });
-document.addEventListener('input',e=>{if(e.target.id==='heTask'){const n=document.getElementById('heTaskN');if(n)n.textContent=e.target.value.length}});
+document.addEventListener('input',e=>{if(e.target.id==='heTask'){const n=document.getElementById('heTaskN');if(n)n.textContent=e.target.value.length}if(e.target.closest&&e.target.closest('#hoursEntryForm'))hoursSaveEntryDraft()});
+document.addEventListener('change',e=>{const form=e.target.closest&&e.target.closest('#hoursEntryForm');if(!form)return;if(e.target.id==='hePerson'){const oldKey=form.dataset.draftKey,id=document.getElementById('heId')?.value,newKey=hoursDraftStorageKey(e.target.value,id);if(oldKey&&oldKey!==newKey){try{const old=localStorage.getItem(oldKey);if(old){localStorage.setItem(newKey,old);localStorage.removeItem(oldKey)}}catch(x){}}form.dataset.draftKey=newKey}hoursSaveEntryDraft()});
 
 /* ============ COOKE · aviso de apontamentos pendentes ============ */
 function closeDailyReminder(){const el=document.getElementById('dailyReminder');if(el)el.hidden=true;document.body.classList.remove('ck-open')}
@@ -3692,7 +3708,7 @@ async function submitHoursEntry(e){
  const payload={person_id,project_id,work_date:date,task,start_time:start,end_time:end};
  const q=id?HRS.client.from('time_entries').update(payload).eq('id',id):HRS.client.from('time_entries').insert(payload);
  const r=await q;if(r.error){toast(r.error.message||'Não foi possível salvar o apontamento.');return}
- toast(id?'Apontamento atualizado':'Apontamento registrado');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');HRS.calendarEntriesByMonth={};await refreshHours(false);renderCal()
+ const draftKey=document.getElementById('hoursEntryForm')?.dataset.draftKey;hoursClearEntryDraft(draftKey);toast(id?'Apontamento atualizado':'Apontamento registrado');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');HRS.calendarEntriesByMonth={};await refreshHours(false);renderCal()
 }
 async function deleteHoursEntry(id){
  let q=HRS.client.from('time_entries').select('id,person_id,work_date').eq('id',id).maybeSingle(),got=await q;
@@ -3909,7 +3925,7 @@ function applyTheme(){const t=document.documentElement.dataset.theme==='light'?'
 document.getElementById('themeBtn').addEventListener('click',()=>{if(document.startViewTransition&&!RM)document.startViewTransition(applyTheme);else applyTheme()});
 function setThemeIcon(){document.querySelector('#themeBtn use').setAttribute('href',document.documentElement.dataset.theme==='light'?'#i-moon':'#i-sun')}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
- if(document.getElementById('mbg').classList.contains('on')){if(k==='escape')closeModal();return}
+ if(document.getElementById('mbg').classList.contains('on')){if(k==='escape'){e.preventDefault();closeModal()}return}
  if(popT&&!popT.ro&&k==='h'&&!e.ctrlKey&&!e.metaKey){const p=S.people.find(x=>x.id===popT.pid);if(p&&(popT.range?popT.range.some(d=>WORK(status(p,d))):WORK(status(p,popT.date)))){e.preventDefault();return applyHome(popT.range?!popT.range.filter(d=>WORK(status(p,d))).every(d=>isHome(p,d)):!isHome(p,popT.date))}}
  if(popT&&!popT.ro){const c=ORDER.find(s=>ST[s].k.toLowerCase()===k);if(c&&!e.ctrlKey&&!e.metaKey){e.preventDefault();return applyPop(c)}if(k==='escape')return closePop()}
  const fc=e.target.closest&&e.target.closest('#grid .c');
@@ -4155,6 +4171,8 @@ const ILL={
  take:`<svg viewBox="0 0 320 200" class="ill"><rect x="40" y="30" width="110" height="144" rx="10" class="i-card"/><rect x="40" y="30" width="110" height="28" rx="10" class="i-dark"/><rect x="52" y="40" width="10" height="10" rx="3" class="i-acc"/>${[0,1,2,3,4].map(r=>`<rect x="52" y="${70+r*18}" width="86" height="10" rx="4" class="i-${['t','p','t','f','t'][r]}"/>`).join('')}
   <rect x="186" y="22" width="96" height="160" rx="18" class="i-card"/><rect x="200" y="44" width="68" height="10" rx="5" class="i-ln2"/>${[0,1,2].map(r=>`<rect x="200" y="${66+r*30}" width="68" height="22" rx="7" class="i-${['p','t','v'][r]} ipop" style="animation-delay:${200+r*120}ms"/>`).join('')}<circle cx="234" cy="166" r="5" class="i-ln"/>
   <path d="M154 104 C168 104 170 104 182 104" class="i-arrow"/><path d="M176 98 L183 104 L176 110" class="i-arrow"/></svg>`,
+ hours:`<svg viewBox="0 0 320 200" class="ill"><rect x="24" y="28" width="272" height="144" rx="18" class="i-card"/><rect x="42" y="44" width="236" height="28" rx="8" class="i-dark"/><text x="58" y="62" class="i-tt">APONTAMENTOS DO DIA</text>${[0,1,2].map(i=>`<rect x="42" y="${86+i*25}" width="236" height="19" rx="6" class="i-${i===2?'p':'t'}"/><rect x="54" y="${92+i*25}" width="${72+i*14}" height="7" rx="3.5" class="i-ln2"/><rect x="232" y="${92+i*25}" width="32" height="7" rx="3.5" class="i-ln"/>`).join('')}<circle cx="266" cy="150" r="13" class="i-acc"/><path d="M260 150l4 4 8-9" class="i-arrow"/></svg>`,
+ draft:`<svg viewBox="0 0 320 200" class="ill"><rect x="76" y="18" width="168" height="164" rx="18" class="i-card"/><rect x="94" y="38" width="92" height="9" rx="4.5" class="i-ln2"/><rect x="94" y="60" width="132" height="24" rx="7" class="i-t"/><rect x="94" y="94" width="132" height="24" rx="7" class="i-t"/><rect x="94" y="128" width="132" height="24" rx="7" class="i-p"/><circle cx="224" cy="144" r="25" class="i-popc slide"/><path d="M214 144l7 7 14-16" class="i-arrow"/></svg>`,
  edit:`<svg viewBox="0 0 320 200" class="ill"><rect x="20" y="40" width="150" height="120" rx="14" class="i-card"/>${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${34+c*32}" y="${56+r*32}" width="26" height="24" rx="6" class="i-${r===1&&c===2?'p':['t','t','f','t'][c]}${r===1&&c===2?' ring':''}"/>`).join('')).join('')}
   <rect x="150" y="64" width="150" height="112" rx="14" class="i-popc slide"/><rect x="164" y="78" width="70" height="8" rx="4" class="i-ln2"/><rect x="164" y="94" width="122" height="22" rx="7" class="i-p"/><text x="225" y="109" class="i-tt">Plantão 8h–16h</text><rect x="164" y="122" width="122" height="14" rx="5" class="i-ln"/><rect x="164" y="142" width="90" height="14" rx="5" class="i-ln"/>
   <path d="M110 100 l10 26 4-10 10-4z" class="i-cur"/></svg>`,
@@ -4168,15 +4186,19 @@ const ONB={colab:[
  ['grid','Bem-vindo à Escala do Videografismo','Aqui você acompanha a escala mensal publicada pelo gestor: dias de trabalho, plantões, folgas, feriados e férias. A plataforma mostra somente os meses liberados para a equipe.'],
  ['me','Sua escala em destaque','Sua identidade já vem vinculada ao acesso. No mês liberado, sua linha fica destacada e você acompanha seus dias, plantões e próximas férias.'],
  ['legend','Como ler a escala','O número na célula é o horário de entrada. Laranja é plantão, turquesa com casinha é home office, cinza é folga, roxo é férias e a coluna vermelha marca feriado. Clique em um dia para ver os detalhes.'],
- ['take','Leve com você','Baixe o PDF do mês que está em visualização. A escala de outros meses aparece quando o gestor os libera. Você também pode adicionar plantões e férias à agenda do celular.']],
+ ['hours','Apontamentos de trabalho','A partir de 14/12/2026, registre pelo menos uma atividade em cada dia previsto de trabalho. Você pode fazer vários apontamentos no mesmo dia, por projeto e demanda. Quando preencher início e fim, o sistema soma a duração de cada atividade.'],
+ ['draft','Seu rascunho fica protegido','Se fechar o modal sem querer, clicar fora ou pressionar Esc, o que você já preencheu fica salvo neste dispositivo. Ao abrir novamente o apontamento, o formulário recupera os dados para você continuar e concluir. O rascunho só é apagado depois que o apontamento é salvo com sucesso.'],
+ ['take','Jornada, pendências e banco de horas','O sistema compara a soma dos apontamentos com a sua jornada diária. Se faltar registro ou horas, o dia aparece com atenção e o Cooke lembra no dia seguinte, sempre cobrando o dia anterior. Se passar da jornada, o excedente entra como crédito de horas extras e aparece nos relatórios. Dias anteriores a 14/12/2026 não são cobrados.']],
  gestor:[
  ['grid','Painel do gestor','Você edita a escala, as pessoas, as jornadas e as férias. As alterações da escala são salvas e sincronizadas automaticamente com a equipe.'],
  ['edit','Edite qualquer dia','Clique numa célula para trocar o status, definir um horário especial ou ver quem pode cobrir um plantão. Só aquele dia muda.'],
  ['people','Pessoas, jornadas e férias','Em Pessoas você cadastra jornada, horário do plantão e férias por ano. Arraste um card ou uma linha para mudar a pessoa de grupo.'],
- ['sync','Sincronização automática','As alterações da escala, pessoas e férias são salvas e sincronizadas automaticamente com a equipe. Não existe publicação manual dos dados. Use Exportar para gerar relatórios e arquivos.'],
+ ['hours','Apontamentos e jornada diária','Cada colaborador pode registrar várias atividades no mesmo dia. A plataforma soma os períodos informados e compara com a jornada prevista. Um dia incompleto indica que o registro precisa ser complementado; não significa, por si só, ausência de trabalho.'],
+ ['draft','Rascunhos e continuidade','Se o modal de apontamento for fechado antes de salvar, os campos preenchidos são preservados no dispositivo e recuperados ao reabrir. O rascunho é removido somente depois da confirmação de gravação.'],
+ ['sync','Banco de horas e relatórios','O excedente diário sobre a jornada é computado como crédito de horas extras. O Excel inclui Banco de horas e Detalhe diário; o PDF apresenta o resumo. A apuração começa em 14/12/2026.'],
  ['keys','Atalhos que poupam tempo','Shift+clique edita um intervalo, as setas navegam pela grade, T/F/P aplicam o status e Ctrl+Z desfaz. O botão ? reabre este guia.']]};
 let OB={i:0,role:'colab'};
-function onbKey(){return'esc-onb-'+(RO()?'colab-v2':'gestor-v1')}
+function onbKey(){return'esc-onb-'+(RO()?'colab-v3':'gestor-v2')}
 function openOnb(force){OB={i:0,role:RO()?'colab':'gestor'};let seen=null;try{seen=localStorage.getItem(onbKey())}catch(e){}if(seen&&!force)return;document.getElementById('onb').hidden=false;renderOnb()}
 function closeOnb(){try{localStorage.setItem(onbKey(),'1')}catch(e){}document.getElementById('onb').hidden=true}
 function renderOnb(){const sl=ONB[OB.role],[ill,title,text,extra]=sl[OB.i],last=OB.i===sl.length-1,el=document.getElementById('onb');
