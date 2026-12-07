@@ -3510,13 +3510,14 @@ async function hoursLoadClosure(){
  return HRS.closure
 }
 
+const COOKE_START_DATE='2026-12-01';
 async function hoursCheckDailyReminder(){
  if(!RO()||!hoursSigned()||!HRS.profile||HRS.profile.role!=='collaborator'||!HRS.profile.person_id||HRS.reminderChecking)return;
  const person=S.people.find(x=>x.id===HRS.profile.person_id);if(!person)return;
  if(person.requiresHours===false){HRS.dailyPending=[];renderDailyReminder([]);renderHoursPending();return}
  HRS.reminderChecking=true;
  try{
-  const today=todayISO(),from=HOURS_START_DATE;if(today<=from){HRS.dailyPending=[];renderDailyReminder([]);return}let offset=0,entries=[];
+  const today=todayISO(),from=COOKE_START_DATE;if(today<=from){HRS.dailyPending=[];renderDailyReminder([]);return}let offset=0,entries=[];
   while(true){const q=await HRS.client.from('time_entries').select('work_date,start_time,end_time').eq('person_id',person.id).gte('work_date',from).lt('work_date',today).range(offset,offset+999);if(q.error)throw q.error;entries.push(...(q.data||[]));if(!q.data||q.data.length<1000)break;offset+=1000;if(offset>=10000)break}
   const grouped={};entries.forEach(e=>{(grouped[e.work_date]||(grouped[e.work_date]=[])).push(e)});const pending=[];let d=pISO(from),end=pISO(today);
   while(d<end){const key=iso(d);if(!LOCK(d)&&WORK(status(person,d))){const v=hoursDailyState(person,d,grouped[key]||[]);if(v.missing)pending.push(key)}d=addD(d,1)}
