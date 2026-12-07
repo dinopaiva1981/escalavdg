@@ -3059,7 +3059,7 @@ async function hoursClient(){
 function hoursRealtimeRefresh(){
  if(!hoursSigned())return;HRS.calendarEntriesByMonth={};
  if(HRS.refreshing){HRS.refreshAgain=true;return}
- refreshHours(false)
+ refreshHours(false).then(()=>renderCal())
 }
 function hoursSubscribeRealtime(){
  if(!HRS.client||!hoursSigned()||HRS.realtimeChannel)return;
@@ -3479,7 +3479,7 @@ async function pdfHoursReport(){
   if(manager){bars(10,130,'Por colaborador',hoursSummary(rows,'person_id',e=>hoursPersonName(e.person_id)),PDC.vio);bars(157,130,'Por projeto',hoursSummary(rows,'project_id',e=>e.projects&&e.projects.name||hoursProjectName(e.project_id)),[120,170,30])}
   else bars(10,180,'Por projeto',hoursSummary(rows,'project_id',e=>e.projects&&e.projects.name||hoursProjectName(e.project_id)),[120,170,30]);
   K.text('Horas consideram apenas apontamentos com início e fim informados. Apontamentos sem horário entram na contagem de registros.',10,196,{size:7.5,color:PDC.mu,maxW:277})}
- K.page(W,H);pdfBand(K,{kicker:'VIDEOGRAFISMO · FECHAMENTO',title:'Banco de horas',sub:apMonthLong()+' · excedentes positivos por dia',kpis:[['Pendências',balanceData.balances.reduce((n,b)=>n+b.pending,0),'dias abaixo da jornada'],['Horas extras',hoursDurationText(balanceData.balances.reduce((n,b)=>n+b.extra,0)),'crédito positivo']]});
+ K.page(W,H);pdfBand(K,{kicker:'VIDEOGRAFISMO · FECHAMENTO',title:'Banco de horas',sub:'Acumulado desde 14/12/2026 · excedentes positivos por dia',kpis:[['Pendências',balanceData.balances.reduce((n,b)=>n+b.pending,0),'dias abaixo da jornada'],['Horas extras',hoursDurationText(balanceData.balances.reduce((n,b)=>n+b.extra,0)),'crédito positivo']]});
  let by=49;K.rect(10,by,W-20,8,PDC.bg3,1.5);K.text('COLABORADOR',12,by+5.4,{size:7,bold:1,color:PDC.mu});K.text('DIAS PENDENTES',180,by+5.4,{size:7,bold:1,color:PDC.mu,align:'right'});K.text('JORNADA',218,by+5.4,{size:7,bold:1,color:PDC.mu,align:'right'});K.text('APONTADO',253,by+5.4,{size:7,bold:1,color:PDC.mu,align:'right'});K.text('BANCO +',285,by+5.4,{size:7,bold:1,color:PDC.mu,align:'right'});by+=11;
  balanceData.balances.forEach((b,i)=>{if(by>190){K.page(W,H);pdfBand(K,{kicker:'VIDEOGRAFISMO · FECHAMENTO',title:'Banco de horas · continuação',sub:apMonthLong()});by=48}if(i%2===1)K.rect(10,by-1,W-20,8,PDC.bg2,1);K.text(b.p.name,12,by+4.8,{size:8.2,bold:1,color:PDC.ink,maxW:70});K.text(String(b.pending),180,by+4.8,{size:8.2,color:PDC.mu,align:'right'});K.text(hoursDurationText(b.expected),218,by+4.8,{size:8.2,color:PDC.mu,align:'right'});K.text(hoursDurationText(b.actual),253,by+4.8,{size:8.2,color:PDC.ink,align:'right'});K.text(hoursDurationText(b.extra),285,by+4.8,{size:8.2,bold:1,color:PDC.ink,align:'right'});by+=8.5});
  K.text('A pendência indica ausência de registro ou total inferior à jornada prevista. Não há desconto automático no banco por jornada incompleta.',10,196,{size:7.2,color:PDC.mu,maxW:277});
