@@ -2418,14 +2418,15 @@ document.getElementById('mbg').addEventListener('click',e=>{if(e.target.id==='mb
 document.getElementById('mbg').addEventListener('change',e=>{if(e.target.name==='mvopt'||e.target.id==='mvDate'){if(e.target.id==='mvDate')document.querySelector('input[value="custom"]').checked=true;mvImpact()}});
 
 /* ============ CALENDÁRIO ============ */
-function renderCal(){const y=V.y,m=V.m,nd=dim(y,m),first=(D(y,m,1).getDay()+6)%7,[c0,c1]=curWeek(),td=todayISO(),P=active();
+async function hoursLoadCalendarEntries(y,m){if(!hoursSigned())return;const key=String(y)+'-'+pad(m+1);if(HRS.calendarEntriesByMonth[key]||HRS.calendarLoadingByMonth[key])return;HRS.calendarLoadingByMonth[key]=true;try{const from=key+'-01',to=key+'-'+pad(dim(y,m));let q=HRS.client.from('time_entries').select('person_id,work_date,start_time,end_time').gte('work_date',from).lte('work_date',to);if(!hoursManager())q=q.eq('person_id',HRS.profile.person_id);const r=await q;if(r.error)throw r.error;HRS.calendarEntriesByMonth[key]=r.data||[];if(V.y===y&&V.m===m)renderCal()}catch(e){console.warn('Não foi possível carregar os apontamentos do calendário:',e)}finally{delete HRS.calendarLoadingByMonth[key]}}
+function renderCal(){const y=V.y,m=V.m,nd=dim(y,m),first=(D(y,m,1).getDay()+6)%7,[c0,c1]=curWeek(),td=todayISO(),P=active(),calKey=String(y)+'-'+pad(m+1),calRows=HRS.calendarEntriesByMonth[calKey],calGrouped=calRows?hoursGroupEntries(calRows):null;
  setLabel('mLabel2',MONTHS[m]+' '+y);if(V.day&&V.day>nd)V.day=null;
  let h=[1,2,3,4,5,6,0].map((d,i)=>`<div class="dh${i>=5?' we':''}">${WD[d]}</div>`).join('');for(let i=0;i<first;i++)h+='<div class="day pad"></div>';
- for(let d=1;d<=nd;d++){const dt=D(y,m,d),s=iso(dt),hl=holOn(dt);if(LOCK(dt)){h+=`<div class="day lk"><div class="top"><span class="dn">${d}</span></div><span class="lkt">${IC('lock',12)}em preparação</span>${hl?`<div class="htag">★ ${esc(hl.name)}</div>`:''}</div>`;continue}const st0=0,st=P.map(p=>status(p,dt)),pl=P.filter((p,i)=>st[i]==='P'),wk=st.filter(WORK).length,fe=st.filter(x=>x==='FE').length,fo=st.length-wk-fe,tot=Math.max(1,st.length);
-  h+=`<button type="button" class="day${s>=c0&&s<=c1?' cw':''}${s===td?' today':''}${s<td?' past':''}${hl?' hol':''}${V.day===d?' sel':''}${pl.length?' hasP':''}" data-day="${d}" style="--x:${d}"><div class="top"><span class="dn">${d}</span><span class="cnt"><b>${wk}</b> em serviço</span></div><div class="bars"><i style="width:${wk/tot*100}%;background:var(--T-tx)"></i><i style="width:${fo/tot*100}%;background:var(--ln2)"></i>${fe?`<i style="width:${fe/tot*100}%;background:var(--vio)"></i>`:''}</div>${hl?`<div class="htag">★ ${esc(hl.name)}</div>`:''}${fe?`<span class="cnt" style="color:var(--FE-tx)">${fe} de férias</span>`:''}<div class="plist">${pl.slice(0,3).map(p=>`<span class="s-P">${esc(p.name)}</span>`).join('')}${pl.length>3?`<span class="s-P">+${pl.length-3}</span>`:''}</div></button>`}
+ for(let d=1;d<=nd;d++){const dt=D(y,m,d),s=iso(dt),hl=holOn(dt);if(LOCK(dt)){h+=`<div class="day lk"><div class="top"><span class="dn">${d}</span></div><span class="lkt">${IC('lock',12)}em preparação</span>${hl?`<div class="htag">★ ${esc(hl.name)}</div>`:''}</div>`;continue}const st0=0,st=P.map(p=>status(p,dt)),pl=P.filter((p,i)=>st[i]==='P'),wk=st.filter(WORK).length,fe=st.filter(x=>x==='FE').length,fo=st.length-wk-fe,tot=Math.max(1,st.length),alerts=calGrouped&&s>=HOURS_START_DATE&&s<td?P.filter(p=>p.requiresHours!==false&&WORK(status(p,dt))&&hoursDailyState(p,dt,calGrouped[p.id+'|'+s]||[]).missing):[];
+  h+=`<button type="button" class="day${s>=c0&&s<=c1?' cw':''}${s===td?' today':''}${s<td?' past':''}${hl?' hol':''}${V.day===d?' sel':''}${pl.length?' hasP':''}" data-day="${d}" style="--x:${d}" title="${alerts.length?alerts.length+' colaborador(es) com apontamento pendente':''}"><div class="top"><span class="dn">${d}</span><span class="cnt"><b>${wk}</b> em serviço</span></div>${alerts.length?`<span title="${alerts.length} colaborador(es) com apontamento pendente" style="position:absolute;right:8px;top:30px;display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border-radius:8px;background:#fff0d9;color:#a45b00;font-size:10px;font-weight:800">${IC('alert',11)} ${alerts.length}</span>`:''}<div class="bars"><i style="width:${wk/tot*100}%;background:var(--T-tx)"></i><i style="width:${fo/tot*100}%;background:var(--ln2)"></i>${fe?`<i style="width:${fe/tot*100}%;background:var(--vio)"></i>`:''}</div>${hl?`<div class="htag">★ ${esc(hl.name)}</div>`:''}${fe?`<span class="cnt" style="color:var(--FE-tx)">${fe} de férias</span>`:''}<div class="plist">${pl.slice(0,3).map(p=>`<span class="s-P">${esc(p.name)}</span>`).join('')}${pl.length>3?`<span class="s-P">+${pl.length-3}</span>`:''}</div></button>`}
  const g=document.getElementById('calgrid');g.innerHTML=h;
  const card=document.getElementById('calcard');if(V.enter&&!RM){card.classList.remove('enter');void card.offsetWidth;card.classList.add('enter');setTimeout(()=>card.classList.remove('enter'),900)}V.enter=false;
- renderDayPanel()}
+ renderDayPanel();if(hoursSigned())hoursLoadCalendarEntries(y,m)}
 function renderDayPanel(){const el=document.getElementById('dpanel'),y=V.y,m=V.m;if(RO()&&!released(D(y,m,1))){el.innerHTML=`<h3>${MONTHS[m]}</h3><div class="sub">${IC('lock',13)} Escala em preparação — liberada até ${ymLabel(relUntil())}.</div>`;return}
  if(!V.day){const nd=dim(y,m),P=active(),fe=P.filter(p=>{for(let d=1;d<=nd;d++)if(status(p,D(y,m,d))==='FE')return 1});const hs=[];for(let d=1;d<=nd;d++){const h=holOn(D(y,m,d));if(h)hs.push(`<div class="al" style="padding:7px 0"><span class="ic i" style="color:var(--H-tx)">★</span><div><b>${pad(d)}/${pad(m+1)} · ${WD[D(y,m,d).getDay()]}</b><span>${esc(h.name)}</span></div></div>`)}
   el.innerHTML=`<h3>${MONTHS[m]}</h3><div class="sub">Selecione um dia para ver e editar a equipe.</div><div class="dsec"><h4>Feriados<em>${hs.length}</em></h4>${hs.join('')||'<div class="empty">Nenhum feriado.</div>'}</div><div class="dsec"><h4><i class="sw s-FE">FÉ</i>Férias no mês<em>${fe.length}</em></h4>${fe.length?`<div class="chips">${fe.map(p=>`<span class="chip" style="--g:var(--g${grpM(p)})"><i></i>${esc(p.name)}</span>`).join('')}</div>`:'<div class="empty">Ninguém de férias.</div>'}</div>`;return}
@@ -3022,7 +3023,7 @@ let rsArm=0;
 
 
 /* ============ HORAS E DEMANDAS · autenticação e persistência ============ */
-const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles:[],adminAccounts:[],month:todayISO().slice(0,7),projectFilter:'',personFilter:'',loading:false,initialized:false,error:'',refreshing:false,pendingDate:null,closure:null,closureEvents:[],periodStats:null,realtimeChannel:null,scaleChannel:null,refreshAgain:false,reminderChecking:false,reminderDismissed:false,dailyPending:[],onboardingAfterReminder:false};
+const HRS={client:null,clientUrl:'',profile:null,projects:[],entries:[],profiles:[],adminAccounts:[],month:todayISO().slice(0,7),projectFilter:'',personFilter:'',loading:false,initialized:false,error:'',refreshing:false,pendingDate:null,closure:null,closureEvents:[],periodStats:null,realtimeChannel:null,scaleChannel:null,refreshAgain:false,reminderChecking:false,reminderDismissed:false,dailyPending:[],onboardingAfterReminder:false,calendarEntriesByMonth:{},calendarLoadingByMonth:{}};
 const SSV={version:0,priv:null,shiftbaseline:null,loaded:false,busy:false,timer:null,lastSig:'',updatedAt:null};
 const hEsc=v=>esc(String(v??''));
 const hoursCfg=()=>Object.assign({url:'https://gybdcnxirnjrzdmrpncl.supabase.co',anonKey:'sb_publishable_V1W289gT-C1spf8R80c3og_LCNjJ41N'},S.cfg&&S.cfg.hoursDb||{});
@@ -3033,6 +3034,15 @@ const hoursManager=()=>canManageHours();
 const hoursSigned=()=>!!(HRS.profile&&HRS.client&&HRS.profile.is_active===true);
 const hoursDateLabel=v=>{const p=String(v||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:v};
 const hoursDuration=(a,b)=>{if(!a||!b)return null;const mins=t=>Number(String(t).slice(0,2))*60+Number(String(t).slice(3,5)),n=mins(b)-mins(a);return n>0?n:null};
+const HOURS_START_DATE='2026-12-14';
+function hoursClockSpan(a,b){if(!a||!b)return 0;const mins=t=>Number(String(t).slice(0,2))*60+Number(String(t).slice(3,5));let n=mins(b)-mins(a);if(n<=0)n+=1440;return n}
+function hoursShiftMinutes(p,d,st){st=st||status(p,d);if(!p||!WORK(st))return 0;const h=dayHours(p,d,st);if(!h)return 0;let n=hoursClockSpan(h.s,h.e);if(!h.x){const weekend=d.getDay()===0||d.getDay()===6,bs=weekend&&st==='P'?p.wbS:p.bS,be=weekend&&st==='P'?p.wbE:p.bE;if(bs&&be)n-=hoursClockSpan(bs,be)}return Math.max(0,n)}
+function hoursDayMinutes(entries){return(entries||[]).reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0)}
+function hoursGroupEntries(entries){const out={};(entries||[]).forEach(e=>{const k=e.person_id+'|'+e.work_date;(out[k]||(out[k]=[])).push(e)});return out}
+function hoursDailyState(p,date,entries){const d=typeof date==='string'?pISO(date):date,st=status(p,d),list=entries||[],expected=hoursShiftMinutes(p,d,st),actual=hoursDayMinutes(list);return{expected,actual,count:list.length,missing:!list.length||(expected>0&&actual<expected),extra:expected>0&&actual>expected?actual-expected:0}}
+async function hoursLoadBalanceEntries(){if(!hoursSigned())return[];const b=hoursMonthBounds(HRS.month);let q=HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time').gte('work_date',b.from).lte('work_date',b.to);if(!hoursManager())q=q.eq('person_id',HRS.profile.person_id);else if(HRS.personFilter)q=q.eq('person_id',HRS.personFilter);const r=await q;if(r.error)throw r.error;return r.data||[]}
+function hoursBuildBalances(entries){const rows=hoursGroupEntries(entries),people=hoursManager()?S.people.filter(p=>p.active!==false&&(!HRS.personFilter||p.id===HRS.personFilter)):[S.people.find(p=>p.id===HRS.profile.person_id)].filter(Boolean),[y,m]=HRS.month.split('-').map(Number),last=iso(D(y,m,dim(y,m))),end=last<todayISO()?last:todayISO(),details=[],balances=[];people.forEach(p=>{if(p.requiresHours===false)return;let d=pISO(HOURS_START_DATE),expected=0,actual=0,extra=0,pending=0,complete=0,workDays=0,recorded=0;while(iso(d)<=end){const st=status(p,d);if(!LOCK(d)&&WORK(st)){const key=iso(d),list=rows[p.id+'|'+key]||[],v=hoursDailyState(p,d,list);if(v.expected>0||v.count){workDays++;expected+=v.expected;actual+=v.actual;if(v.count)recorded++;if(v.missing)pending++;else complete++;if(v.extra)extra+=v.extra;details.push({p,date:key,expected:v.expected,actual:v.actual,extra:v.extra,count:v.count,state:v.missing?'Pendente':v.extra?'Hora extra':'Completo'})}}d=addD(d,1)}balances.push({p,workDays,recorded,pending,complete,expected,actual,extra})});return{balances,details}}
+
 const hoursDurationText=n=>n==null?'—':Math.floor(n/60)+'h'+(n%60?String(n%60).padStart(2,'0'):'');
 function hoursMonthBounds(k){const p=k.split('-').map(Number),y=p[0],m=p[1];return{from:k+'-01',to:y+'-'+pad(m)+'-'+pad(new Date(y,m,0).getDate())}}
 async function hoursClient(){
@@ -3047,7 +3057,7 @@ async function hoursClient(){
  HRS.initialized=true;return HRS.client
 }
 function hoursRealtimeRefresh(){
- if(!hoursSigned())return;
+ if(!hoursSigned())return;HRS.calendarEntriesByMonth={};
  if(HRS.refreshing){HRS.refreshAgain=true;return}
  refreshHours(false)
 }
@@ -3201,10 +3211,10 @@ async function hoursCheckDailyReminder(){
  if(person.requiresHours===false){HRS.dailyPending=[];renderDailyReminder([]);renderHoursPending();return}
  HRS.reminderChecking=true;
  try{
-  const today=todayISO(),from='2026-12-01';if(today<=from){HRS.dailyPending=[];renderDailyReminder([]);return}let offset=0,dates=[];
-  while(true){const q=await HRS.client.from('time_entries').select('work_date').eq('person_id',person.id).gte('work_date',from).lt('work_date',today).range(offset,offset+999);if(q.error)throw q.error;dates.push(...(q.data||[]).map(x=>x.work_date));if(!q.data||q.data.length<1000)break;offset+=1000;if(offset>=10000)break}
-  const recorded=new Set(dates),pending=[];let d=pISO(from),end=pISO(today);
-  while(d<end){const key=iso(d);if(!LOCK(d)&&WORK(status(person,d))&&!recorded.has(key))pending.push(key);d=addD(d,1)}
+  const today=todayISO(),from=HOURS_START_DATE;if(today<=from){HRS.dailyPending=[];renderDailyReminder([]);return}let offset=0,entries=[];
+  while(true){const q=await HRS.client.from('time_entries').select('work_date,start_time,end_time').eq('person_id',person.id).gte('work_date',from).lt('work_date',today).range(offset,offset+999);if(q.error)throw q.error;entries.push(...(q.data||[]));if(!q.data||q.data.length<1000)break;offset+=1000;if(offset>=10000)break}
+  const grouped={};entries.forEach(e=>{(grouped[e.work_date]||(grouped[e.work_date]=[])).push(e)});const pending=[];let d=pISO(from),end=pISO(today);
+  while(d<end){const key=iso(d);if(!LOCK(d)&&WORK(status(person,d))){const v=hoursDailyState(person,d,grouped[key]||[]);if(v.missing)pending.push(key)}d=addD(d,1)}
   const latestPerson=S.people.find(x=>x.id===HRS.profile.person_id);if(!latestPerson||latestPerson.requiresHours===false){HRS.dailyPending=[];renderDailyReminder([]);renderHoursPending();return}
   HRS.dailyPending=pending;renderDailyReminder(pending);renderHoursPending();if(V.tab==='horas'){const k=document.getElementById('hoursKpis');if(k&&k.lastElementChild&&!hoursManager())renderHoursPage(true)}
  }catch(e){console.warn('Lembrete diário não pôde ser verificado:',e)}
@@ -3388,8 +3398,8 @@ function renderDailyReminder(days){
  if(document.getElementById('mbg').classList.contains('on'))return;
  const shown=days.slice(0,8),more=days.length-shown.length,first=pISO(days[0]);
  el.innerHTML='<div class="ck-card"><div class="ck-art" aria-hidden="true"><span class="ck-ring"></span><img class="ck-img" src="'+COOKE_IMG+'" alt=""><span class="ck-bubble">Psiu!</span></div>'+
- '<div class="ck-body"><span class="ck-k">Cooke avisa · apontamentos</span><h2 id="dailyReminderTitle">'+(days.length===1?'Falta <em>1 dia</em> de apontamento.':'Faltam <em>'+days.length+' dias</em> de apontamento.')+'</h2>'+
- '<p>Registre o que você fez em cada dia de trabalho. Quando tudo estiver em dia, eu saio da frente.</p>'+
+ '<div class="ck-body"><span class="ck-k">Cooke avisa · apontamentos</span><h2 id="dailyReminderTitle">'+(days.length===1?'1 dia com apontamento pendente.':days.length+' dias com apontamentos pendentes.')+'</h2>'+
+ '<p>Há dias sem registro ou com menos horas apontadas do que a jornada prevista. Você pode dividir o trabalho em vários apontamentos; complete os registros de cada dia.</p>'+
  '<div class="ck-days">'+shown.map(d=>{const x=pISO(d);return'<button type="button" class="ck-day" data-daily-date="'+d+'"><span>'+WD[x.getDay()]+'</span><b>'+pad(x.getDate())+'</b><span>'+MONTHS[x.getMonth()].slice(0,3).toLowerCase()+'</span></button>'}).join('')+(more?'<span class="ck-more">+'+more+'<small>dias</small></span>':'')+'</div>'+
  '<div class="ck-foot"><button type="button" class="btn btn-primary" data-daily-date="'+days[0]+'">Começar por '+WD[first.getDay()].toLowerCase()+', '+pad(first.getDate())+'/'+pad(first.getMonth()+1)+' '+IC('arrow',15)+'</button><button type="button" class="ck-out" data-hours-signout>Não é você? Sair</button></div></div></div>';
  el.hidden=false;document.body.classList.add('ck-open');
@@ -3411,7 +3421,7 @@ function hoursSummary(rows,key,name){const m={};rows.forEach(e=>{const k=e[key];
 async function xlsxHoursReport(){
  if(!hoursSigned())return toast('Entre para exportar os apontamentos.');
  await refreshHours(false);if(!hoursSigned())return;
- const rows=hoursExportRows().sort((a,b)=>a.work_date.localeCompare(b.work_date)||String(a.start_time||'').localeCompare(String(b.start_time||''))),manager=hoursManager();
+ const rows=hoursExportRows().sort((a,b)=>a.work_date.localeCompare(b.work_date)||String(a.start_time||'').localeCompare(String(b.start_time||''))),manager=hoursManager(),balanceData=hoursBuildBalances(await hoursLoadBalanceEntries());
  const X=XL.book(),sh=X.sheet('Apontamentos',{tab:'C8FF4D',freeze:{x:0,y:6},zoom:110}),L=8;
  [14,12,24,28,58,10,10,11].forEach((w,i)=>sh.cols[i+1]=w);
  const dark=X.st({fill:XC.dark,f:{b:1,sz:11,c:XC.lime},al:{v:'center',ind:1}}),title=X.st({fill:XC.dark,f:{b:1,sz:18,c:'FFFFFF'},al:{v:'center',ind:1}}),sub=X.st({fill:XC.dark,f:{sz:10,c:'B4B4C0'},al:{v:'center',ind:1}}),
@@ -3435,12 +3445,15 @@ async function xlsxHoursReport(){
  const block=(c0,titleTxt,list)=>{rs.hts[3]=24;rs.set(3,c0,titleTxt,hd);rs.set(3,c0+1,'Apontamentos',hd);rs.set(3,c0+2,'Horas',hd);let rr=4;list.forEach(x=>{rs.hts[rr]=22;rs.set(rr,c0,x.name,cell);rs.set(rr,c0+1,x.n,num);rs.set(rr,c0+2,x.min?Math.round(x.min/60*100)/100:0,num);rr++});if(!list.length){rs.set(4,c0,'Sem dados',mute)}};
  block(5,'Por projeto',hoursSummary(rows,'project_id',e=>e.projects&&e.projects.name||hoursProjectName(e.project_id)));
  if(manager)block(1,'Por colaborador',hoursSummary(rows,'person_id',e=>hoursPersonName(e.person_id)));else{rs.hts[3]=24;rs.set(3,1,'Colaborador',hd);rs.set(4,1,hoursPersonName(HRS.profile.person_id),cell);rs.set(4,2,rows.length,num);rs.set(4,3,Math.round(totMin/60*100)/100,num)}
+ const bh=X.sheet('Banco de horas',{tab:'C8FF4D',freeze:{x:0,y:4},zoom:105}),bhHead=X.st({fill:XC.bg3,f:{b:1,sz:9.5,c:XC.mu},bd:{b:['medium',XC.ln2]},al:{v:'center',wrap:true,ind:1}}),bhNum=X.st({f:{sz:10,c:XC.ink},bd:{b:['thin',XC.ln]},al:{h:'right',v:'center',ind:1}}),bhTotal=X.st({fill:XC.dark,f:{b:1,sz:10.5,c:XC.lime},al:{h:'right',v:'center',ind:1}});
+ [30,14,14,14,18,18,16].forEach((w,i)=>bh.cols[i+1]=w);bh.hts[1]=24;bh.set(1,1,'BANCO DE HORAS · '+apMonthLong().toUpperCase(),dark);bh.box(1,1,1,7,dark);bh.hts[2]=30;bh.set(2,1,'Apontamentos obrigatórios a partir de 14/12/2026. O banco soma apenas excedentes positivos por dia; jornadas incompletas aparecem como pendência e não são descontadas automaticamente.',sub);bh.merge(2,1,2,7);bh.box(2,1,2,7,sub);bh.hts[3]=30;['Colaborador','Dias previstos','Dias completos','Pendências','Jornada prevista (h)','Horas apontadas (h)','Banco positivo (h)'].forEach((v,i)=>bh.set(3,i+1,v,bhHead));let br=4;balanceData.balances.forEach(b=>{bh.hts[br]=22;bh.set(br,1,b.p.name,cell);bh.set(br,2,b.workDays,bhNum);bh.set(br,3,b.complete,bhNum);bh.set(br,4,b.pending,bhNum);bh.set(br,5,Math.round(b.expected/60*100)/100,bhNum);bh.set(br,6,Math.round(b.actual/60*100)/100,bhNum);bh.set(br,7,Math.round(b.extra/60*100)/100,bhNum);br++});if(!balanceData.balances.length){bh.set(4,1,'Nenhum colaborador com apontamento obrigatório no período.',mute);bh.merge(4,1,4,7);br=5}else{bh.hts[br]=24;bh.set(br,1,'TOTAL DA EQUIPE',totL);bh.set(br,2,balanceData.balances.reduce((n,b)=>n+b.workDays,0),bhTotal);bh.set(br,3,balanceData.balances.reduce((n,b)=>n+b.complete,0),bhTotal);bh.set(br,4,balanceData.balances.reduce((n,b)=>n+b.pending,0),bhTotal);bh.set(br,5,Math.round(balanceData.balances.reduce((n,b)=>n+b.expected,0)/60*100)/100,bhTotal);bh.set(br,6,Math.round(balanceData.balances.reduce((n,b)=>n+b.actual,0)/60*100)/100,bhTotal);bh.set(br,7,Math.round(balanceData.balances.reduce((n,b)=>n+b.extra,0)/60*100)/100,bhTotal)}
+ const bd=X.sheet('Detalhe diário',{tab:'F59E0B',freeze:{x:0,y:4},zoom:105});[14,12,28,18,18,16,18,16].forEach((w,i)=>bd.cols[i+1]=w);bd.hts[1]=24;bd.set(1,1,'FECHAMENTO DIÁRIO · '+apMonthLong().toUpperCase(),dark);bd.box(1,1,1,8,dark);bd.hts[2]=30;bd.set(2,1,'Horas apontadas são somadas entre todos os lançamentos do colaborador no dia. Hora extra = excedente diário sobre a jornada prevista.',sub);bd.merge(2,1,2,8);bd.box(2,1,2,8,sub);bd.hts[3]=24;['Data','Dia','Colaborador','Jornada (h)','Apontado (h)','Extra (h)','Registros','Situação'].forEach((v,i)=>bd.set(3,i+1,v,bhHead));let dr=4;balanceData.details.forEach(x=>{bd.hts[dr]=21;bd.set(dr,1,hoursDateLabel(x.date),cell);bd.set(dr,2,WD[pISO(x.date).getDay()],mute);bd.set(dr,3,x.p.name,cell);bd.set(dr,4,Math.round(x.expected/60*100)/100,bhNum);bd.set(dr,5,Math.round(x.actual/60*100)/100,bhNum);bd.set(dr,6,Math.round(x.extra/60*100)/100,bhNum);bd.set(dr,7,x.count,bhNum);bd.set(dr,8,x.state,x.state==='Pendente'?mute:cell);dr++});if(!balanceData.details.length){bd.set(4,1,'Sem dias de trabalho no período.',mute);bd.merge(4,1,4,8)}
  download(X.build(),hoursExportName('xlsx'));toast(manager?'Planilha da equipe exportada':'Planilha dos seus apontamentos exportada')
 }
 async function pdfHoursReport(){
  if(!hoursSigned())return toast('Entre para exportar os apontamentos.');
  await refreshHours(false);if(!hoursSigned())return;
- const rows=hoursExportRows().sort((a,b)=>a.work_date.localeCompare(b.work_date)||String(a.start_time||'').localeCompare(String(b.start_time||''))),manager=hoursManager();
+ const rows=hoursExportRows().sort((a,b)=>a.work_date.localeCompare(b.work_date)||String(a.start_time||'').localeCompare(String(b.start_time||''))),manager=hoursManager(),balanceData=hoursBuildBalances(await hoursLoadBalanceEntries());
  let K;try{K=await pdfKit()}catch(e){return toast('O gerador de PDF precisa de internet para carregar.')}
  const W=297,H=210,total=rows.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0);
  const cols=manager?[['DATA',10,22],['COLABORADOR',34,40],['PROJETO',76,48],['DEMANDA / ATIVIDADE',126,107],['HORÁRIO',236,30],['DURAÇÃO',287,0]]:[['DATA',10,22],['PROJETO',34,58],['DEMANDA / ATIVIDADE',94,138],['HORÁRIO',236,30],['DURAÇÃO',287,0]];
@@ -3466,6 +3479,10 @@ async function pdfHoursReport(){
   if(manager){bars(10,130,'Por colaborador',hoursSummary(rows,'person_id',e=>hoursPersonName(e.person_id)),PDC.vio);bars(157,130,'Por projeto',hoursSummary(rows,'project_id',e=>e.projects&&e.projects.name||hoursProjectName(e.project_id)),[120,170,30])}
   else bars(10,180,'Por projeto',hoursSummary(rows,'project_id',e=>e.projects&&e.projects.name||hoursProjectName(e.project_id)),[120,170,30]);
   K.text('Horas consideram apenas apontamentos com início e fim informados. Apontamentos sem horário entram na contagem de registros.',10,196,{size:7.5,color:PDC.mu,maxW:277})}
+ K.page(W,H);pdfBand(K,{kicker:'VIDEOGRAFISMO · FECHAMENTO',title:'Banco de horas',sub:apMonthLong()+' · excedentes positivos por dia',kpis:[['Pendências',balanceData.balances.reduce((n,b)=>n+b.pending,0),'dias abaixo da jornada'],['Horas extras',hoursDurationText(balanceData.balances.reduce((n,b)=>n+b.extra,0)),'crédito positivo']]});
+ let by=49;K.rect(10,by,W-20,8,PDC.bg3,1.5);K.text('COLABORADOR',12,by+5.4,{size:7,bold:1,color:PDC.mu});K.text('DIAS PENDENTES',180,by+5.4,{size:7,bold:1,color:PDC.mu,align:'right'});K.text('JORNADA',218,by+5.4,{size:7,bold:1,color:PDC.mu,align:'right'});K.text('APONTADO',253,by+5.4,{size:7,bold:1,color:PDC.mu,align:'right'});K.text('BANCO +',285,by+5.4,{size:7,bold:1,color:PDC.mu,align:'right'});by+=11;
+ balanceData.balances.forEach((b,i)=>{if(by>190){K.page(W,H);pdfBand(K,{kicker:'VIDEOGRAFISMO · FECHAMENTO',title:'Banco de horas · continuação',sub:apMonthLong()});by=48}if(i%2===1)K.rect(10,by-1,W-20,8,PDC.bg2,1);K.text(b.p.name,12,by+4.8,{size:8.2,bold:1,color:PDC.ink,maxW:70});K.text(String(b.pending),180,by+4.8,{size:8.2,color:PDC.mu,align:'right'});K.text(hoursDurationText(b.expected),218,by+4.8,{size:8.2,color:PDC.mu,align:'right'});K.text(hoursDurationText(b.actual),253,by+4.8,{size:8.2,color:PDC.ink,align:'right'});K.text(hoursDurationText(b.extra),285,by+4.8,{size:8.2,bold:1,color:PDC.ink,align:'right'});by+=8.5});
+ K.text('A pendência indica ausência de registro ou total inferior à jornada prevista. Não há desconto automático no banco por jornada incompleta.',10,196,{size:7.2,color:PDC.mu,maxW:277});
  await pdfFooter(K);download(new Blob([await K.bytes()],{type:'application/pdf'}),hoursExportName('pdf'));toast(manager?'PDF da equipe exportado':'PDF dos seus apontamentos exportado')
 }
 
@@ -3675,7 +3692,7 @@ async function submitHoursEntry(e){
  const payload={person_id,project_id,work_date:date,task,start_time:start,end_time:end};
  const q=id?HRS.client.from('time_entries').update(payload).eq('id',id):HRS.client.from('time_entries').insert(payload);
  const r=await q;if(r.error){toast(r.error.message||'Não foi possível salvar o apontamento.');return}
- toast(id?'Apontamento atualizado':'Apontamento registrado');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');await refreshHours(false)
+ toast(id?'Apontamento atualizado':'Apontamento registrado');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');HRS.calendarEntriesByMonth={};await refreshHours(false);renderCal()
 }
 async function deleteHoursEntry(id){
  let q=HRS.client.from('time_entries').select('id,person_id,work_date').eq('id',id).maybeSingle(),got=await q;
@@ -3684,7 +3701,7 @@ async function deleteHoursEntry(id){
  if(!hoursManager()&&got.data.person_id!==HRS.profile.person_id)return toast('Você só pode excluir seus próprios apontamentos.');
  if(!confirm('Excluir este apontamento?'))return;
  const r=await HRS.client.from('time_entries').delete().eq('id',id);if(r.error)return toast(r.error.message||'Não foi possível excluir.');
- toast('Apontamento excluído');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');await refreshHours(false)
+ toast('Apontamento excluído');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');HRS.calendarEntriesByMonth={};await refreshHours(false);renderCal()
 }
 async function submitHoursProject(e){
  e.preventDefault();if(!hoursManager())return;
