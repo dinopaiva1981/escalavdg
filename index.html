@@ -4322,9 +4322,11 @@ function renderNotifications(){
  if(!hoursSigned()){el.innerHTML='<div class="card notif-empty">Entre na plataforma para consultar seus avisos.</div>';return}
  const rows=HRS.notificationRows||[],unread=rows.filter(x=>!x.read_at).length,critical=rows.filter(x=>x.priority==='critical'&&!x.read_at).length;
  const setup=isAdminMaster()?'<div class="notif-setup"><b>Configuração da equipe</b><p>Ative a infraestrutura de notificações externas uma única vez. Depois, cada colaborador poderá autorizar o próprio navegador.</p><button type="button" class="btn btn-ghost btn-sm" data-notif-setup>Ativar notificações da equipe</button></div>':'';
+ const announce=(canManageSchedule()||canManageHours())?'<form id="notifAnnouncementForm" class="notif-setup"><b>Enviar comunicado</b><p>Envie uma mensagem para toda a equipe ou para um grupo específico. O aviso ficará na Central e será enviado por push a quem ativou o navegador.</p><div class="fm one"><label class="fm-f"><span>Título</span><input class="input" id="notifAnnTitle" maxlength="100" required placeholder="Ex.: Fechamento de apontamentos"></label><label class="fm-f"><span>Mensagem</span><textarea class="input" id="notifAnnBody" rows="3" maxlength="600" required placeholder="Escreva o comunicado..."></textarea></label><label class="fm-f"><span>Destinatários</span><select class="input" id="notifAnnTarget"><option value="all">Toda a equipe</option>'+['A','B','C','D','E'].map(g=>'<option value="'+g+'">Grupo '+g+'</option>').join('')+'</select></label><button class="btn btn-primary" type="submit">Enviar comunicado</button></div></form>':'';
+
  const enable='<button type="button" class="btn btn-primary" data-notif-enable>'+IC('bell',15)+'Ativar neste navegador</button>';
  const cards=rows.length?rows.map(n=>'<button type="button" class="notif-item '+(!n.read_at?'unread':'')+'" data-notif-id="'+hEsc(n.id)+'" data-notif-tab="'+hEsc(n.data&&n.data.tab||'escala')+'"><i class="notif-dot"></i><span class="notif-copy"><b>'+hEsc(n.title)+'</b><span>'+hEsc(n.body)+'</span><small>'+notificationDate(n.created_at)+'</small></span><em class="notif-kind">'+(n.priority==='critical'?'Urgente':n.priority==='important'?'Importante':'Informativo')+'</em></button>').join(''):'<div class="card notif-empty">Você está em dia. Quando houver mudanças na escala, decisões da gestão ou lembretes, eles aparecerão aqui.</div>';
- el.innerHTML='<div class="notif-head"><div><h1>Central de avisos</h1><p>Alterações da escala, decisões da gestão e lembretes de apontamento.</p></div><div class="notif-actions">'+enable+'<button type="button" class="btn btn-ghost" data-notif-refresh>Atualizar</button></div></div>'+setup+
+ el.innerHTML='<div class="notif-head"><div><h1>Central de avisos</h1><p>Alterações da escala, decisões da gestão e lembretes de apontamento.</p></div><div class="notif-actions">'+enable+'<button type="button" class="btn btn-ghost" data-notif-refresh>Atualizar</button></div></div>'+setup+announce+
  '<div class="notif-summary"><div class="notif-stat"><b>'+unread+'</b><span>Não lidos</span></div><div class="notif-stat"><b>'+rows.length+'</b><span>Últimos avisos</span></div><div class="notif-stat"><b>'+critical+'</b><span>Urgentes pendentes</span></div></div>'+
  (HRS.notificationErr?'<div class="ap-note warn">'+hEsc(HRS.notificationErr)+'</div>':'')+'<div class="notif-list">'+cards+'</div>';
 }
@@ -4353,8 +4355,23 @@ async function notificationSetupTeam(){
 }
 async function notificationOpen(id,tab){
  const n=HRS.notificationRows.find(x=>x.id===id);if(n&&!n.read_at){const r=await HRS.client.from('notifications').update({read_at:new Date().toISOString()}).eq('id',id);if(r.error)console.warn(r.error);await notificationsLoad()}
- const dest=['escala','calendario','pessoas','horas','ferias','exportar'].includes(tab)?tab:'escala';go(dest);
+ const dest=['escala','calendario','pessoas','horas','ferias','exportar','notificacoes'].includes(tab)?tab:'escala';go(dest);
 }
+
+async function notificationSendAnnouncement(e){
+ e.preventDefault();if(!(canManageSchedule()||canManageHours()))return toast('Você não tem permissão para enviar comunicados.');
+ const title=String(document.getElementById('notifAnnTitle')?.value||'').trim(),body=String(document.getElementById('notifAnnBody')?.value||'').trim(),target=document.getElementById('notifAnnTarget')?.value||'all';
+ if(title.length<3||body.length<5)return toast('Informe um título e uma mensagem.');
+ const btn=e.target.querySelector('[type=submit]');if(btn)btn.classList.add('busy');
+ try{
+  const ss=await HRS.client.auth.getSession(),token=ss.data?.session?.access_token;if(!token)throw new Error('Sessão expirada.');
+  const c=hoursCfg(),r=await fetch(c.url.replace(/\/$/,'')+'/functions/v1/notification-dispatch?action=announce',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({title,body,target})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||'Não foi possível enviar o comunicado.');
+  e.target.reset();toast('Comunicado enviado para '+data.recipients+' colaborador(es).');await notificationsLoad();
+ }catch(err){toast(err.message||'Falha ao enviar comunicado.')}finally{if(btn)btn.classList.remove('busy')}
+}
+
+document.addEventListener('submit',e=>{if(e.target.id==='notifAnnouncementForm')notificationSendAnnouncement(e)});
 document.addEventListener('click',e=>{
  const t=e.target;if(!t.closest)return;
  if(t.closest('[data-notif-refresh]'))return notificationsLoad();
