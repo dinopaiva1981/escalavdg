@@ -4,8 +4,6 @@ self.addEventListener("push", event => {
   const title = payload.title || "Escala Videografismo";
   const options = {
     body: payload.body || "Você tem uma nova notificação.",
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
     tag: payload.tag || "escala-notification",
     renotify: false,
     data: { url: payload.url || "./?tab=notificacoes", detail: payload.data || {} }
