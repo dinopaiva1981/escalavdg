@@ -1578,7 +1578,7 @@ input[type=date]{cursor:pointer}input[type=date]::-webkit-calendar-picker-indica
       <button class="tab" data-tab="exportar"><svg class="i"><use href="#i-dl"></use></svg><span>Exportar</span></button>
     </nav>
     <div class="bar-right">
-      <button class="btn btn-ghost btn-sm admin-tools" id="adminTools" type="button" data-admin-open hidden title="Administração: contas, permissões e backups"><svg class="i"><use href="#i-shield"></use></svg><span>Administração</span></button>
+      <button class="btn btn-ghost btn-sm admin-tools" id="adminTools" type="button" data-admin-open hidden title="Gestão de Acessos: contas, permissões e backups"><svg class="i"><use href="#i-shield"></use></svg><span>Gestão de Acessos</span></button>
       <button class="rolechip" id="roleChip" type="button"></button>
       <span class="saved" id="saved">Salvo neste navegador</span>
       <button class="btn btn-ghost btn-icon" id="helpBtn" title="Como usar a plataforma" aria-label="Como usar">?</button>
@@ -1728,7 +1728,7 @@ input[type=date]{cursor:pointer}input[type=date]::-webkit-calendar-picker-indica
   <div class="sect-t gonly">Sincronização e backup</div>
   <div class="xgrid gonly">
     <div class="card xc"><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-save"></use></svg></div><div style="flex:1;min-width:0"><h3>Dados atualizados em tempo real</h3><p>A escala, as pessoas, as férias e os ajustes são sincronizados automaticamente pelo banco compartilhado. Os apontamentos e projetos também são atualizados em tempo real. Não é necessário publicar manualmente as alterações de conteúdo.</p><p class="hint">A publicação pelo GitHub Pages é reservada às atualizações do código da plataforma e acontece automaticamente após a integração de uma versão aprovada.</p><div id="syncStatus" class="hint"></div></div></div>
-    <div id="masterBackupTools" class="card xc" hidden><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-shield"></use></svg></div><div><h3>Backups</h3><p>Backup da escala, do banco de dados e do código da plataforma ficam em Administração › Backups.</p><div class="btns"><button class="btn btn-ghost" data-adm-go="backups">Abrir backups</button></div></div></div>
+    <div id="masterBackupTools" class="card xc" hidden><div class="ico"><svg class="i" style="width:20px;height:20px"><use href="#i-shield"></use></svg></div><div><h3>Backups</h3><p>Backup da escala, do banco de dados e do código da plataforma ficam em Gestão de Acessos › Backups.</p><div class="btns"><button class="btn btn-ghost" data-adm-go="backups">Abrir backups</button></div></div></div>
   </div>
   <div class="sect-t gonly">Ajustes manuais</div>
   <div class="xgrid gonly">
@@ -3516,7 +3516,7 @@ function adminCredentialCard(title,credentials,extra){
 function renderAdminMaster(){
  const el=document.getElementById('adminMasterPanel');if(!el)return;el.hidden=!isAdminMaster();if(!isAdminMaster())return;
  const acc=HRS.adminAccounts||[],act=acc.filter(a=>a.is_active).length,mgr=acc.filter(a=>a.role!=='collaborator').length,blk=acc.length-act;
- const head='<div class="vhead"><div><h1>Administração</h1><p>Contas, permissões e cópias de segurança da plataforma.</p></div><span class="adm-badge">'+IC('shield',14)+'Admin Master</span></div>'+
+ const head='<div class="vhead"><div><h1>Gestão de Acessos</h1><p>Contas, permissões e cópias de segurança da plataforma.</p></div><span class="adm-badge">'+IC('shield',14)+'Admin Master</span></div>'+
  '<div class="adm-sub seg" role="tablist"><button type="button" data-adm-tab="acessos" class="'+(ADM.tab==='acessos'?'on':'')+'">'+IC('users',14)+'Acessos</button><button type="button" data-adm-tab="backups" class="'+(ADM.tab==='backups'?'on':'')+'">'+IC('save',14)+'Backups</button></div>';
  if(ADM.tab==='backups'){el.innerHTML=head+renderAdminBackups();if(ADM.backups===null&&!ADM.bkLoading)adminLoadBackups();return}
  const kpi=(v,l,d)=>'<div class="kpi"><b class="num">'+v+'</b><span class="k">'+l+'</span><span class="d">'+d+'</span></div>';
