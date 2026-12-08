@@ -3707,7 +3707,7 @@ async function hoursLoadClosure(){
  return HRS.closure
 }
 
-const COOKE_START_DATE='2026-12-15';
+const COOKE_START_DATE='2026-12-01';
 async function hoursCheckDailyReminder(){
  if(!RO()||!hoursSigned()||!HRS.profile||HRS.profile.role!=='collaborator'||!HRS.profile.person_id||HRS.reminderChecking)return;
  const person=S.people.find(x=>x.id===HRS.profile.person_id);if(!person)return;
