@@ -1852,6 +1852,39 @@ html[data-theme=light] .gcard>.toolbar .seg,html[data-theme=light] .gcard>.toolb
 .nt-compose .btn-primary{justify-self:stretch;height:42px}
 @media(max-width:980px){.nt-grid{grid-template-columns:1fr}.nt-side{grid-row:1}}
 
+/* Avisos: composição, prioridade e rastreabilidade */
+.nt-compose{gap:14px}
+.nt-compose .nt-message{min-height:190px;resize:vertical;line-height:1.55;padding:12px 13px}
+.nt-priority{border:0;padding:0;margin:0;min-width:0}
+.nt-priority legend{font-size:12px;font-weight:700;margin-bottom:7px}
+.nt-pri-pick{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.nt-pri-pick label{position:relative;min-width:0}
+.nt-pri-pick input{position:absolute;opacity:0}
+.nt-pri-pick label span{display:grid;gap:3px;padding:10px;border:1px solid var(--ln2);border-radius:11px;font-size:12px;font-weight:750;cursor:pointer}
+.nt-pri-pick label small{font-size:10.5px;font-weight:500;color:var(--mu);line-height:1.35}
+.nt-pri-pick input:checked+span{border-color:var(--ac);background:var(--ac-soft);color:var(--ac-ink)}
+.nt-pri-pick .urgent input:checked+span{border-color:var(--H-tx);background:var(--H-bg);color:var(--H-tx)}
+.nt-pri-pick input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
+.nt-compose-note{font-size:10.5px;line-height:1.4;color:var(--mu)}
+.nt-history{gap:10px}
+.nt-history-list{display:grid;gap:10px}
+.nt-history-item{padding:11px;border:1px solid var(--ln);border-radius:12px;display:grid;gap:7px}
+.nt-history-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.nt-history-top>b{font-size:12.5px;line-height:1.35}
+.nt-history-top em{font-style:normal;font-size:9px;font-weight:800;text-transform:uppercase;white-space:nowrap;padding:3px 6px;border-radius:5px;background:var(--warn-bg);color:var(--warn-tx)}
+.nt-history-top em.pri-c{background:var(--H-bg);color:var(--H-tx)}
+.nt-history-item>p{margin:0;font-size:10.5px;color:var(--mu)}
+.nt-history-stats{display:flex;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--mu)}
+.nt-history-stats b{color:var(--tx);font-variant-numeric:tabular-nums}
+.nt-history-bar{height:5px;background:var(--s3);border-radius:99px;overflow:hidden}
+.nt-history-bar i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.nt-delivery{font-size:10px;color:var(--mu);line-height:1.4}
+.nt-history-item details summary{font-size:10.5px;color:var(--ac-ink);cursor:pointer;font-weight:700}
+.nt-history-item details>div{display:grid;gap:5px;margin-top:8px}
+.nt-history-item details span{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--mu)}
+.nt-history-item details span b{color:var(--tx);font-size:10px}
+.nt-history-error{color:var(--H-tx)!important}
+@media(max-width:520px){.nt-pri-pick{grid-template-columns:1fr}.nt-compose .nt-message{min-height:160px}}
 /* ---- login: cena com profundidade ---- */
 .lg-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;--mx:0;--my:0;--sy:0}
 .lg-layer{position:absolute;inset:-6%;transform:translate3d(calc(var(--mx)*var(--d)*1px),calc((var(--my)*var(--d) + var(--sy)*var(--d)*.4)*1px),0);transition:transform .9s cubic-bezier(.2,.7,.2,1);will-change:transform}
@@ -4569,7 +4602,7 @@ async function notificationsInit(){
 }
 function notificationDate(v){try{return new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}catch(e){return''}}
 /* ---- Central de avisos ---- */
-const NF={filter:'all',pushKey:undefined,sub:null,checking:false};
+const NF={filter:'all',pushKey:undefined,sub:null,checking:false,history:[],historyLoaded:false,historyBusy:false,historyError:''};
 const NF_KIND=t=>{t=String(t||'');return/schedule|escala|shift|plant/i.test(t)?['grid','Escala','k-esc']:/vacation|ferias|férias/i.test(t)?['sun','Férias','k-fer']:/hour|apont|jornada|closure|fecha/i.test(t)?['clock','Apontamentos','k-hrs']:/announce|comunic/i.test(t)?['bell','Comunicado','k-com']:['bell','Aviso','k-gen']};
 const NF_PRI={critical:['Urgente','pri-c'],important:['Importante','pri-i']};
 function nfRel(v){const t=new Date(v).getTime();if(!t)return'';const m=Math.round((Date.now()-t)/6e4);if(m<1)return'agora';if(m<60)return'há '+m+' min';const h=Math.round(m/60);if(h<24)return'há '+h+' h';const d=Math.round(h/24);if(d===1)return'ontem';if(d<7)return'há '+d+' dias';return new Date(v).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}
@@ -4588,9 +4621,29 @@ function nfPushCard(){const sup='serviceWorker' in navigator&&'PushManager' in w
 function nfComposeCard(){if(!(canManageSchedule()||canManageHours()))return'';
  return'<form id="notifAnnouncementForm" class="card nt-card nt-compose"><div class="nt-card-h"><span class="nt-ic">'+IC('edit',16)+'</span><div><b>Enviar comunicado</b><small>Fica na Central e chega por notificação</small></div></div>'+
  '<label class="fm-f"><span>Título</span><input class="input" id="notifAnnTitle" maxlength="100" required placeholder="Ex.: Fechamento de apontamentos"></label>'+
- '<label class="fm-f"><span>Mensagem</span><textarea class="input" id="notifAnnBody" rows="4" maxlength="600" required placeholder="Escreva o comunicado…"></textarea><small class="fm-help"><span id="notifAnnN">0</span>/600</small></label>'+
+ '<label class="fm-f"><span>Mensagem</span><textarea class="input nt-message" id="notifAnnBody" rows="8" maxlength="600" required placeholder="Explique o que aconteceu, quem precisa agir e até quando…"></textarea><small class="fm-help"><span id="notifAnnN">0</span>/600</small></label>'+\n '<fieldset class="fm-f nt-priority"><legend>Prioridade</legend><div class="nt-pri-pick"><label><input type="radio" name="notifAnnPriority" value="important" checked><span>Importante<small>Comunicado normal da gestão</small></span></label><label class="urgent"><input type="radio" name="notifAnnPriority" value="critical"><span>Urgente<small>Requer atenção imediata · tenta enviar push</small></span></label></div></fieldset>'+
  '<div class="fm-f"><span>Para</span><div class="nt-to" role="radiogroup">'+[['all','Toda a equipe'],['A','Grupo A'],['B','Grupo B'],['C','Grupo C'],['D','Grupo D'],['E','Apoio']].map(([v,l],i)=>'<label><input type="radio" name="notifAnnTarget" value="'+v+'"'+(i?'':' checked')+'><span'+(v!=='all'?' style="--g:var(--g'+v+')"':'')+'>'+(v!=='all'?'<i></i>':'')+l+'</span></label>').join('')+'</div></div>'+
- '<button class="btn btn-primary" type="submit">'+IC('arrow',15)+'Enviar comunicado</button></form>'}
+ '<button class="btn btn-primary" type="submit">'+IC('arrow',15)+'Enviar comunicado</button><small class="nt-compose-note">Após o envio, acompanhe quem recebeu, quem leu e a entrega no navegador.</small></form>'}
+async function nfLoadHistory(force=false){
+ if(!(canManageSchedule()||canManageHours())||NF.historyBusy||(!force&&NF.historyLoaded))return;
+ NF.historyBusy=true;NF.historyError='';
+ try{const ss=await HRS.client.auth.getSession(),token=ss.data?.session?.access_token;if(!token)throw new Error('Sessão expirada. Entre novamente.');
+  const c=hoursCfg(),r=await fetch(c.url.replace(/\/$/,'')+'/functions/v1/notification-dispatch?action=history',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||'Não foi possível consultar o histórico.');
+  NF.history=Array.isArray(data.announcements)?data.announcements:[];NF.historyLoaded=true;
+ }catch(e){NF.historyError=e.message||'Falha ao consultar o histórico.'}
+ finally{NF.historyBusy=false;if(V.tab==='notificacoes')renderNotifications(true)}
+}
+function nfHistoryCard(){
+ if(!(canManageSchedule()||canManageHours()))return'';
+ if(!NF.historyLoaded&&!NF.historyBusy)nfLoadHistory();
+ const rows=NF.history||[];
+ return '<section class="card nt-card nt-history"><div class="nt-card-h"><span class="nt-ic">'+IC('send',16)+'</span><div><b>Comunicados enviados</b><small>Histórico e confirmação de leitura</small></div><button type="button" class="btn btn-ghost btn-sm" data-notif-history-refresh title="Atualizar histórico">'+IC('refresh',13)+'</button></div>'+
+ (NF.historyBusy?'<p>Carregando histórico…</p>':NF.historyError?'<p class="nt-history-error">'+hEsc(NF.historyError)+'</p>':!rows.length?'<p>Nenhum comunicado enviado ainda.</p>':
+ '<div class="nt-history-list">'+rows.map(a=>{const total=Number(a.recipient_count)||0,read=Number(a.read_count)||0,del=Number(a.push_delivered)||0,no=Number(a.no_subscription)||0,fail=Number(a.push_failed)||0,pending=Number(a.push_pending)||0,pc=total?Math.round(read/total*100):0;
+ return '<article class="nt-history-item"><div class="nt-history-top"><b>'+hEsc(a.title)+'</b><em class="'+(a.priority==='critical'?'pri-c':'pri-i')+'">'+(a.priority==='critical'?'Urgente':'Importante')+'</em></div><p>'+hEsc(a.target_label||a.target)+' · '+notificationDate(a.created_at)+'</p><div class="nt-history-stats"><span><b>'+total+'</b> destinatários</span><span><b>'+read+'/'+total+'</b> leram</span><span><b>'+pc+'%</b> leitura</span></div><div class="nt-history-bar"><i style="width:'+pc+'%"></i></div><small class="nt-delivery">Push: '+del+' entregue(s) · '+no+' sem inscrição · '+fail+' falha(s) · '+pending+' pendente(s)</small>' +
+ (a.recipients&&a.recipients.length?'<details><summary>Ver destinatários e leituras</summary><div>'+a.recipients.map(x=>'<span>'+hEsc(x.name)+' <b>'+(x.read?'Leu':'Não leu')+'</b></span>').join('')+'</div></details>':'<small>Sem destinatários vinculados ao comunicado.</small>')+'</article>'}).join('')+'</div>')+'</section>';
+}
 function nfSetupCard(){if(!isAdminMaster()||NF.pushKey!==''&&NF.pushKey!==null)return'';
  return'<section class="card nt-card nt-setup"><div class="nt-card-h"><span class="nt-ic">'+IC('shield',16)+'</span><div><b>Configuração da equipe</b><small>Só o Admin Master vê isto</small></div></div><p>Ative uma única vez a entrega de notificações para a equipe. Depois, cada pessoa autoriza o próprio navegador.</p><button type="button" class="btn btn-ghost btn-sm" data-notif-setup>Ativar notificações da equipe</button></section>'}
 function renderNotifications(fromCheck){
@@ -4608,7 +4661,7 @@ function renderNotifications(fromCheck){
   '<div class="nt-grid"><section class="card nt-main"><div class="nt-bar"><div class="seg nt-filter">'+[['all','Todos',rows.length],['unread','Não lidos',unread.length],['critical','Urgentes',crit.length]].map(([v,l,n])=>'<button type="button" data-nf-filter="'+v+'" class="'+(NF.filter===v?'on':'')+'">'+l+(n?'<em>'+n+'</em>':'')+'</button>').join('')+'</div>'+(HRS.notificationLoading?'<span class="nt-load">Atualizando…</span>':'')+'</div>'+
   (HRS.notificationErr?'<div class="ap-note warn">'+IC('alert',15)+'<span>'+hEsc(HRS.notificationErr)+'</span></div>':'')+
   (list.length?'<div class="nt-list">'+items+'</div>':'<div class="nt-empty"><span class="nt-empty-ic">'+IC('bell',22)+'</span><b>'+empty+'</b></div>')+'</section>'+
-  '<aside class="nt-side">'+nfPushCard()+nfComposeCard()+nfSetupCard()+'</aside></div></div>'}
+  '<aside class="nt-side">'+nfPushCard()+nfComposeCard()+nfHistoryCard()+nfSetupCard()+'</aside></div></div>'}
 async function notificationsReadAll(btn){const ids=(HRS.notificationRows||[]).filter(x=>!x.read_at).map(x=>x.id);if(!ids.length)return;if(btn)btn.classList.add('busy');
  const r=await HRS.client.from('notifications').update({read_at:new Date().toISOString()}).in('id',ids);if(btn)btn.classList.remove('busy');
  if(r.error)return toast(r.error.message||'Não foi possível marcar como lido.');toast(plural(ids.length,'aviso marcado como lido','avisos marcados como lidos'));notificationsLoad()}
@@ -4651,9 +4704,9 @@ async function notificationSendAnnouncement(e){
  const btn=e.target.querySelector('[type=submit]');if(btn)btn.classList.add('busy');
  try{
   const ss=await HRS.client.auth.getSession(),token=ss.data?.session?.access_token;if(!token)throw new Error('Sessão expirada.');
-  const c=hoursCfg(),r=await fetch(c.url.replace(/\/$/,'')+'/functions/v1/notification-dispatch?action=announce',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({title,body,target})});
+  const c=hoursCfg(),r=await fetch(c.url.replace(/\/$/,'')+'/functions/v1/notification-dispatch?action=announce',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({title,body,target,priority:(document.querySelector('input[name="notifAnnPriority"]:checked')||{}).value||'important'})});
   const data=await r.json();if(!r.ok)throw new Error(data.error||'Não foi possível enviar o comunicado.');
-  e.target.reset();toast('Comunicado enviado para '+data.recipients+' colaborador(es).');await notificationsLoad();
+  e.target.reset();const count=document.getElementById('notifAnnN');if(count)count.textContent='0';toast('Comunicado enviado para '+data.recipients+' colaborador(es).');NF.historyLoaded=false;await Promise.all([notificationsLoad(),nfLoadHistory(true)]);
  }catch(err){toast(err.message||'Falha ao enviar comunicado.')}finally{if(btn)btn.classList.remove('busy')}
 }
 
@@ -4663,6 +4716,7 @@ document.addEventListener('click',e=>{
  if(t.closest('[data-notif-refresh]'))return notificationsLoad();
  if(t.closest('[data-notif-enable]'))return notificationEnablePush();
  if(t.closest('[data-notif-setup]'))return notificationSetupTeam();
+ if(t.closest('[data-notif-history-refresh]')){NF.historyLoaded=false;return nfLoadHistory(true)}
  const n=t.closest('[data-notif-id]');if(n)return notificationOpen(n.dataset.notifId,n.dataset.notifTab);
 });
 
