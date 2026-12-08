@@ -2087,6 +2087,20 @@ html[data-theme=light] .gcard>.toolbar .seg,html[data-theme=light] .gcard>.toolb
 @media(max-width:640px){.lg-t{min-width:100%}}
 .theme-anim,.theme-anim *,.theme-anim *:before,.theme-anim *:after{transition-property:background-color,color,border-color,box-shadow,fill,stroke!important;transition-duration:220ms!important;transition-timing-function:ease!important}
 @media(prefers-reduced-motion:reduce){.theme-anim,.theme-anim *,.theme-anim *:before,.theme-anim *:after{transition:none!important}}
+
+/* UX/performance: multi-entry form and stable page transitions */
+.ap-extra-list{display:grid;gap:10px}
+.ap-extra-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(120px,.7fr) minmax(120px,.7fr);gap:10px;padding:14px;border:1px solid var(--ln2);border-radius:14px;background:var(--s2)}
+.ap-extra-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--ln);font-size:12px}
+.ap-extra-remove{display:inline-flex;align-items:center;gap:5px;color:var(--H-tx);font-size:12px;font-weight:700}
+.ap-extra-row .fm-f{display:grid;gap:6px;min-width:0}
+.ap-extra-row .fm-f>span{font-size:11px;font-weight:750;color:var(--mu)}
+.ap-extra-row .input{width:100%;min-width:0}
+.ap-add-entry{justify-self:start}
+@media(max-width:760px){.ap-extra-row{grid-template-columns:1fr 1fr}.ap-extra-task{grid-column:1/-1}}
+@media(max-width:460px){.ap-extra-row{grid-template-columns:1fr}.ap-extra-task{grid-column:auto}}
+.view.on{animation:none!important}
+html{scroll-behavior:auto!important}
 </style>
 </head>
 <body>
@@ -2623,7 +2637,7 @@ let GVIEW='semana';try{GVIEW=localStorage.getItem('esc-gview')||'semana'}catch(e
 function wkStart(){const t=today();if(!V.wk){const inM=t.getFullYear()===V.y&&t.getMonth()===V.m;V.wk=iso(wStart(inM?t:D(V.y,V.m,1)))}return V.wk}
 function viradaDays(){const last=D(V.y,V.m,dim(V.y,V.m)),s=wStart(addD(last,-9));return[...Array(21)].map((_,i)=>addD(s,i))}
 function virStep(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.dir=n;V.enter=true;save(1);closePop();renderEscala()}
-function setGView(v){if(v==='virada'&&GVIEW!=='virada'){const t=today();if(t.getFullYear()===V.y&&t.getMonth()===V.m&&t.getDate()<=10){V.m--;if(V.m<0){V.m=11;V.y--}save(1)}}GVIEW=v;try{localStorage.setItem('esc-gview',v)}catch(e){}autoKey='';V.enter=true;closePop();renderEscala()}
+function setGView(v){GVIEW=v;try{localStorage.setItem('esc-gview',v)}catch(e){}autoKey='';V.enter=true;closePop();renderEscala()}
 function wkStep(n){const w=addD(pISO(wkStart()),7*n),mid=addD(w,3);V.wk=iso(w);if(mid.getMonth()!==V.m||mid.getFullYear()!==V.y){V.y=mid.getFullYear();V.m=mid.getMonth();save(1)}V.dir=n;V.enter=true;closePop();renderEscala()}
 function renderWkNav(days){const el=document.getElementById('wknav');if(!el)return;document.querySelectorAll('#gviewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.gview===GVIEW));
  const more=document.getElementById('gmore');if(more)more.hidden=GVIEW!=='semana';
@@ -3446,17 +3460,13 @@ const HOURS_START_DATE='2026-12-15';
 const HDK='esc-hours-entry-draft-v2:';
 function hoursDraftStorageKey(personId,id,date){const uid=HRS.profile&&HRS.profile.auth_user_id||'unknown';return HDK+uid+':'+(id?'edit:'+id:'new:'+String(personId||'unassigned')+':'+String(date||''))}
 function apFormValues(){const val=id=>document.getElementById(id)?.value||'';return{id:val('heId'),person_id:val('hePerson')||HRS.profile?.person_id||'',work_date:val('heDate'),project_id:val('heProject'),task:val('heTask'),start_time:val('heStart'),end_time:val('heEnd')}}
+function apFormRows(){const first=apFormValues(),extra=[...document.querySelectorAll('#heExtraRows [data-ap-extra]')].map(el=>({project_id:el.querySelector('[data-ap-project]')?.value||'',task:el.querySelector('[data-ap-task]')?.value.trim()||'',start_time:el.querySelector('[data-ap-start]')?.value||'',end_time:el.querySelector('[data-ap-end]')?.value||''}));return[first,...extra]}
+function apFormSnapshot(){const v=apFormValues();return{...v,items:apFormRows().slice(1)}}
+function apAddEntryRow(seed){const wrap=document.getElementById('heExtraRows');if(!wrap)return;seed=seed||{};const n=wrap.querySelectorAll('[data-ap-extra]').length+1,opts=(HRS.projects||[]).filter(p=>p.active||p.id===seed.project_id).map(p=>'<option value="'+hEsc(p.id)+'" '+(p.id===seed.project_id?'selected':'')+'>'+hEsc(p.name)+(p.active?'':' · inativo')+'</option>').join('');const el=document.createElement('section');el.className='ap-extra-row';el.dataset.apExtra='1';el.innerHTML='<div class="ap-extra-head"><b>Apontamento adicional '+n+'</b><button type="button" class="ap-extra-remove" data-ap-remove aria-label="Remover apontamento adicional">'+IC('trash',14)+' Remover</button></div><label class="fm-f"><span>Projeto</span><select class="input" data-ap-project required><option value="">Selecione o projeto</option>'+opts+'</select></label><label class="fm-f ap-extra-task"><span>O que você fez</span><textarea class="input" data-ap-task maxlength="180" rows="2" required placeholder="Descreva a atividade">'+hEsc(seed.task||'')+'</textarea></label><label class="fm-f"><span>Início <em>opcional</em></span><input class="input" type="time" data-ap-start value="'+hEsc(seed.start_time||'')+'"></label><label class="fm-f"><span>Fim <em>opcional</em></span><input class="input" type="time" data-ap-end value="'+hEsc(seed.end_time||'')+'"></label>';wrap.appendChild(el);if(typeof pkEnhance==='function')pkEnhance(el);apSmart.meter();hoursSaveEntryDraft();return el}
 function hoursSaveEntryDraft(){
  const form=document.getElementById('hoursEntryForm');if(!form||!form.dataset.draftKey)return;
- const v=apFormValues(),note=document.getElementById('heDraftStatus');
- /* nada para guardar: igual ao que abriu (edição) ou vazio (novo) */
- const empty=!v.task.trim()&&!v.project_id&&!v.start_time&&!v.end_time,same=form.dataset.base===JSON.stringify(v);
- try{
-  if((!v.id&&empty)||(v.id&&same)){localStorage.removeItem(form.dataset.draftKey);apRefreshBadge();return}
-  localStorage.setItem(form.dataset.draftKey,JSON.stringify(Object.assign(v,{saved_at:new Date().toISOString()})));
-  if(note){note.classList.add('on');note.querySelector('span').textContent='Rascunho guardado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · pode fechar e voltar depois'}
- }catch(e){if(note){note.classList.add('warn');note.querySelector('span').textContent='Este navegador não deixou guardar o rascunho. Conclua o apontamento antes de fechar.'}}
- apRefreshBadge();
+ const v=apFormSnapshot(),note=document.getElementById('heDraftStatus'),empty=!v.task.trim()&&!v.project_id&&!v.start_time&&!v.end_time&&!v.items.length,same=form.dataset.baseSnapshot===JSON.stringify(v);
+ try{if((!v.id&&empty)||(v.id&&same)){localStorage.removeItem(form.dataset.draftKey);apRefreshBadge();return}localStorage.setItem(form.dataset.draftKey,JSON.stringify(Object.assign(v,{saved_at:new Date().toISOString()})));if(note){note.classList.add('on');note.querySelector('span').textContent='Rascunho guardado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · pode fechar e voltar depois'}}catch(e){if(note){note.classList.add('warn');note.querySelector('span').textContent='Este navegador não deixou guardar o rascunho. Conclua o apontamento antes de fechar.'}}apRefreshBadge();
 }
 function hoursReadDraft(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
 function hoursRestoreEntryDraft(key,personId,id){
@@ -3467,6 +3477,7 @@ function hoursRestoreEntryDraft(key,personId,id){
  const set=(field,value)=>{const el=document.getElementById(field);if(el&&value!==undefined&&value!==null&&value!=='')el.value=value};
  set('heProject',draft.project_id);set('heTask',draft.task);set('heStart',String(draft.start_time||'').slice(0,5));set('heEnd',String(draft.end_time||'').slice(0,5));
  const count=document.getElementById('heTaskN');if(count)count.textContent=(document.getElementById('heTask')?.value||'').length;
+ (Array.isArray(draft.items)?draft.items:[]).forEach(item=>apAddEntryRow(item));
  return true;
 }
 function hoursClearEntryDraft(key){try{if(key)localStorage.removeItem(key)}catch(e){}apRefreshBadge()}
@@ -3838,12 +3849,13 @@ async function openHoursEntry(date,id,forPerson){
  '<label class="fm-f"><span>Início <em>opcional</em></span><input class="input" type="time" id="heStart" value="'+hEsc(record&&record.start_time?record.start_time.slice(0,5):'')+'" aria-label="Horário de início"></label>'+
  '<label class="fm-f"><span>Fim <em>opcional</em></span><input class="input" type="time" id="heEnd" value="'+hEsc(record&&record.end_time?record.end_time.slice(0,5):'')+'" aria-label="Horário de fim"></label>'+
  '<div class="ap-timehint fm-full" id="heTimeHint" aria-live="polite"></div>'+
+ (record?'':'<div id="heExtraRows" class="ap-extra-list fm-full"></div><button type="button" class="btn btn-ghost ap-add-entry fm-full" id="heAddEntry">'+IC('plus',14)+' Adicionar outro apontamento</button>')+
  '<div id="hoursDayEntries" class="ap-dayent fm-full"><p class="fm-help">Carregando outros apontamentos deste dia…</p></div>'+
  '<div class="mfoot ap-foot fm-full"><p class="ap-draftline" id="heDraftStatus">'+IC('save',13)+'<span>O que você digitar fica guardado neste dispositivo.</span></p><div class="ap-foot-b"><button type="button" class="btn btn-ghost" data-mv="cancel" title="O rascunho fica guardado para você concluir depois">Fechar</button><button class="btn btn-primary fm-submit ap-hours-save" type="submit">'+IC('check',15)+(record?'Salvar alterações':'Salvar apontamento')+'</button></div></div></form>';
  document.getElementById('mbg').classList.add('on');
  if(manager&&document.getElementById('hePerson'))document.getElementById('hePerson').value=record?record.person_id:forPerson&&S.people.some(p=>p.id===forPerson)?forPerson:(ME&&S.people.find(p=>p.id===ME&&p.active!==false)?ME:(S.people.find(p=>p.active!==false)?.id||''));
  const draftPerson=record?record.person_id:(manager?document.getElementById('hePerson')?.value:personId),draftKey=hoursDraftStorageKey(draftPerson,record&&record.id,d);
- const form=document.getElementById('hoursEntryForm');form.dataset.draftKey=draftKey;form.dataset.base=JSON.stringify(apFormValues());
+ const form=document.getElementById('hoursEntryForm');form.dataset.draftKey=draftKey;form.dataset.baseSnapshot=JSON.stringify(apFormSnapshot());
  const restored=hoursRestoreEntryDraft(draftKey,draftPerson,record&&record.id);
  if(restored){apDraftBar('restored');toast('Rascunho recuperado. Continue de onde parou.')}else if(!record)apDraftBar('others',draftPerson,d);
  apRefreshBadge();
@@ -3884,9 +3896,12 @@ function renderHoursProjects(){
 document.addEventListener('click',e=>{
  const s=e.target.closest('[data-hsub]');if(s){HUI.sub=s.dataset.hsub;renderHoursPage(true);return}
  const ad=e.target.closest('[data-hours-add-day]');if(ad)return openHoursEntry(ad.dataset.hoursAddDay);
+ if(e.target.closest('#heAddEntry')){apAddEntryRow();return}
+ const rm=e.target.closest('[data-ap-remove]');if(rm){rm.closest('[data-ap-extra]')?.remove();document.querySelectorAll('#heExtraRows [data-ap-extra] .ap-extra-head b').forEach((b,i)=>b.textContent='Apontamento adicional '+(i+1));apSmart.meter();hoursSaveEntryDraft();return}
 });
-document.addEventListener('input',e=>{if(e.target.id==='heTask'){const n=document.getElementById('heTaskN');if(n)n.textContent=e.target.value.length}if(e.target.closest&&e.target.closest('#hoursEntryForm'))hoursSaveEntryDraft()});
+document.addEventListener('input',e=>{if(e.target.id==='heTask'){const n=document.getElementById('heTaskN');if(n)n.textContent=e.target.value.length}if(e.target.closest&&e.target.closest('#hoursEntryForm')){if(e.target.matches('[data-ap-task],[data-ap-start],[data-ap-end]'))apSmart.meter();hoursSaveEntryDraft()}});
 document.addEventListener('change',e=>{const form=e.target.closest&&e.target.closest('#hoursEntryForm');if(!form)return;
+ if(e.target.matches('[data-ap-project],[data-ap-start],[data-ap-end]'))apSmart.meter();
  if(e.target.id==='hePerson'||e.target.id==='heDate'){const id=document.getElementById('heId')?.value,person=document.getElementById('hePerson')?.value||HRS.profile?.person_id,date=document.getElementById('heDate')?.value,oldKey=form.dataset.draftKey,newKey=hoursDraftStorageKey(person,id,date);
   /* o rascunho muda junto com a data ou a pessoa (o antigo não fica para trás) */
   if(oldKey&&oldKey!==newKey){try{localStorage.removeItem(oldKey)}catch(x){}}form.dataset.draftKey=newKey;
@@ -4270,22 +4285,34 @@ function hoursPersonName(id){const p=S.people.find(x=>x.id===id);return p?p.name
 function hoursProjectName(id){const p=HRS.projects.find(x=>x.id===id);return p?p.name:'Projeto indisponível'}
 async function submitHoursEntry(e){
  e.preventDefault();if(!hoursSigned())return;
- const date=document.getElementById('heDate').value,id=document.getElementById('heId').value,project_id=document.getElementById('heProject').value,task=document.getElementById('heTask').value.trim(),start=document.getElementById('heStart').value||null,end=document.getElementById('heEnd').value||null;
+ const date=document.getElementById('heDate').value,id=document.getElementById('heId').value;
  if(!hoursManager()&&date>todayISO())return toast('Você só pode registrar apontamentos até o dia de hoje.');
- try{if(await hoursIsDateClosed(date))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(e){return toast(e.message||'Não foi possível verificar o fechamento do mês.')}
- if(!project_id||task.length<2)return toast('Selecione um projeto e descreva a demanda.');
- if((start&&!end)||(!start&&end))return toast('Preencha início e fim, ou deixe os dois em branco.');
- const validTime=v=>!v||/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
- if(!validTime(start)||!validTime(end))return toast('Informe os horários no formato 24 horas, por exemplo 09:30.');
- if(start&&end&&end<=start)return toast('O horário final deve ser posterior ao inicial.');
- const ov=apSmart.overlap();if(ov)return toast('Este horário se sobrepõe a '+ov.start_time.slice(0,5)+'–'+ov.end_time.slice(0,5)+' ('+hoursProjectName(ov.project_id)+'). Ajuste o início ou o fim.');
+ try{if(await hoursIsDateClosed(date))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(err){return toast(err.message||'Não foi possível verificar o fechamento do mês.')}
  const person_id=hoursManager()?(document.getElementById('hePerson')?.value||HRS.profile.person_id):HRS.profile.person_id;
  if(!person_id)return toast('Selecione um colaborador.');
  if(!hoursManager()){const p=S.people.find(x=>x.id===person_id),day=new Date(date+'T12:00:00');if(!p||LOCK(day)||!WORK(status(p,day)))return toast('A data não corresponde a um dia de trabalho ou plantão na sua escala.')}
- const payload={person_id,project_id,work_date:date,task,start_time:start,end_time:end};
- const q=id?HRS.client.from('time_entries').update(payload).eq('id',id):HRS.client.from('time_entries').insert(payload);
- const r=await q;if(r.error){toast(r.error.message||'Não foi possível salvar o apontamento.');return}
- const draftForm=document.getElementById('hoursEntryForm'),draftKey=draftForm?.dataset.draftKey;hoursClearEntryDraft(draftKey);HRS.histCache={};if(draftForm)draftForm.dataset.draftKey='';toast(id?'Apontamento atualizado':'Apontamento registrado');document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');HRS.calendarEntriesByMonth={};await refreshHours(false);renderCal()
+ const validTime=v=>!v||/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(v),rows=apFormRows();
+ if(id&&rows.length>1)return toast('Para editar um apontamento, salve-o individualmente. Use “Adicionar outro apontamento” para novos registros.');
+ const payloads=[];
+ for(let i=0;i<rows.length;i++){const row=rows[i],project_id=row.project_id,task=String(row.task||'').trim(),start=row.start_time||null,end=row.end_time||null;
+  if(!project_id||task.length<2)return toast('Complete projeto e descrição do apontamento '+(i+1)+'.');
+  if((start&&!end)||(!start&&end))return toast('No apontamento '+(i+1)+', preencha início e fim ou deixe os dois em branco.');
+  if(!validTime(start)||!validTime(end))return toast('Confira os horários do apontamento '+(i+1)+'.');
+  if(start&&end&&end<=start)return toast('O fim precisa ser posterior ao início no apontamento '+(i+1)+'.');
+  payloads.push({person_id,project_id,work_date:date,task,start_time:start,end_time:end});
+ }
+ let existing=(HRS.dayEntries&&HRS.dayEntries.date===date&&HRS.dayEntries.personId===person_id)?HRS.dayEntries.rows:null;
+ if(!existing){const got=await HRS.client.from('time_entries').select('id,project_id,start_time,end_time').eq('work_date',date).eq('person_id',person_id);if(got.error)return toast(got.error.message||'Não foi possível conferir os horários já registrados.');existing=got.data||[]}
+ existing=(existing||[]).filter(x=>x.id!==id);
+ const toMin=v=>v?Number(v.slice(0,2))*60+Number(v.slice(3,5)):null;
+ const timed=payloads.map((p,i)=>({...p,_index:i,_a:toMin(p.start_time),_b:toMin(p.end_time)})).filter(p=>p._a!==null&&p._b!==null);
+ for(const p of timed){const conflict=existing.find(x=>{const a=toMin(x.start_time),b=toMin(x.end_time);return a!==null&&b!==null&&p._a<b&&a<p._b});if(conflict)return toast('O apontamento '+(p._index+1)+' se sobrepõe a '+String(conflict.start_time).slice(0,5)+'–'+String(conflict.end_time).slice(0,5)+'.')}
+ for(let i=0;i<timed.length;i++)for(let j=i+1;j<timed.length;j++){const x=timed[i],y=timed[j];if(x._a<y._b&&y._a<x._b)return toast('Os apontamentos '+(x._index+1)+' e '+(y._index+1)+' têm horários sobrepostos.')}
+ const result=id?await HRS.client.from('time_entries').update(payloads[0]).eq('id',id):await HRS.client.from('time_entries').insert(payloads);
+ if(result.error)return toast(result.error.message||'Não foi possível salvar os apontamentos.');
+ const form=document.getElementById('hoursEntryForm'),draftKey=form?.dataset.draftKey;hoursClearEntryDraft(draftKey);HRS.histCache={};if(form)form.dataset.draftKey='';
+ toast(id?'Apontamento atualizado':plural(payloads.length,'apontamento registrado','apontamentos registrados'));
+ document.getElementById('modal').className='modal';document.getElementById('mbg').classList.remove('on');HRS.calendarEntriesByMonth={};await refreshHours(false);renderCal()
 }
 async function deleteHoursEntry(id){
  let q=HRS.client.from('time_entries').select('id,person_id,work_date').eq('id',id).maybeSingle(),got=await q;
@@ -4350,7 +4377,7 @@ function scaleRestore(data){
  migrate();dedupe();rebase();EDITED=false;SSV.lastSig=scaleSignature();queueWeekendShiftChanges(TD);
 }
 async function scaleFetch(){const r=await (HRS.client||await hoursClient()).from('scale_state').select('id,state,version,updated_at,updated_by').eq('id','main').single();if(r.error)throw r.error;return r.data}
-async function scaleLoad(){if(!hoursSigned())return;const row=await scaleFetch();SSV.version=Number(row.version||1);SSV.updatedAt=row.updated_at;SSV.loaded=true;scaleRestore(row.state);scaleSubscribeRealtime();applyRole();renderAll()}
+async function scaleLoad(){if(!hoursSigned())return;const row=await scaleFetch();SSV.version=Number(row.version||1);SSV.updatedAt=row.updated_at;SSV.loaded=true;scaleRestore(row.state);scaleSubscribeRealtime()}
 function scaleSubscribeRealtime(){
  if(!HRS.client||!hoursSigned()||HRS.scaleChannel)return;
  const ch=HRS.client.channel('escala-state-live').on('postgres_changes',{event:'UPDATE',schema:'public',table:'scale_state',filter:'id=eq.main'},payload=>{
@@ -4561,7 +4588,7 @@ document.addEventListener('click',e=>{
 
 /* ============ navegação ============ */
 function renderAll(){const pt=document.querySelector('[data-tab="pessoas"]');if(pt)pt.classList.toggle('hours-mgr-visible',hoursManager()||canManageSchedule());renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas')renderHoursPage();if(V.tab==='notificacoes')renderNotifications();if(V.tab==='ferias'){renderVac();renderVacReq()}if(V.tab==='exportar')renderExport();if(V.tab==='admin'){renderAdminMaster();if(isAdminMaster()&&!HRS.adminAccounts.length)adminRefreshAccounts()}}
-function go(tab){if(tab==='admin'&&!isAdminMaster())tab='escala';if(tab==='horas'&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours())tab='escala';if(tab==='pessoas'&&RO()&&!hoursManager()&&!canManageSchedule())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+function go(tab){if(tab==='admin'&&!isAdminMaster())tab='escala';if(tab==='horas'&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours())tab='escala';if(tab==='pessoas'&&RO()&&!hoursManager()&&!canManageSchedule())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();window.scrollTo(0,0)}
 function nav(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.day=null;V.wk=null;V.dir=n;V.enter=true;closePop();save(1);renderAll()}
 function goToday(){V.wk=null;const t=new Date(),ch=V.y!==t.getFullYear()||V.m!==t.getMonth();V.dir=(t.getFullYear()*12+t.getMonth())>=(V.y*12+V.m)?1:-1;V.y=t.getFullYear();V.m=t.getMonth();V.day=V.tab==='calendario'?t.getDate():V.day;V.enter=ch;if(V.tab!=='escala'&&V.tab!=='calendario'){V.tab='';go('escala')}else{save(1);renderAll()}
  if(V.tab==='escala')requestAnimationFrame(()=>{const th=document.querySelector('#grid thead th.today'),w=document.getElementById('tw');if(th&&w)w.scrollLeft=Math.max(0,th.offsetLeft-w.clientWidth/2)})}
@@ -4609,15 +4636,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.requiresHou
 document.getElementById('q').addEventListener('input',e=>{V.q=e.target.value;renderGrid()});
 document.getElementById('pq').addEventListener('input',e=>{V.pq=e.target.value;renderPeople()});
 document.getElementById('addP').addEventListener('click',()=>{let k=1;while(S.people.some(p=>p.name==='Nova pessoa '+k))k++;const cn=g=>active().filter(p=>p.group===g).length,g=[...ROT].sort((a,b)=>cn(a)-cn(b))[0],p=newPerson('Nova pessoa '+k,g);V.pgrp='Todos';V.pq='';document.getElementById('pq').value='';commit(()=>S.people.push(p),'Pessoa adicionada ao Grupo '+g);requestAnimationFrame(()=>{const d=document.querySelector(`[data-pid2="${p.id}"]`);if(d){d.closest('details').open=true;d.closest('.pc').scrollIntoView({block:'center',behavior:'smooth'});d.focus();d.select()}})});
-let themeAnimTimer=0;
-function applyTheme(){
- const root=document.documentElement,t=root.dataset.theme==='light'?'dark':'light';
- if(!RM){root.classList.add('theme-anim');clearTimeout(themeAnimTimer)}
- root.dataset.theme=t;
- try{localStorage.setItem('esc-theme',t)}catch(e){}
- setThemeIcon();
- if(!RM)themeAnimTimer=setTimeout(()=>root.classList.remove('theme-anim'),260);
-}
+function applyTheme(){const root=document.documentElement,t=root.dataset.theme==='light'?'dark':'light';root.dataset.theme=t;try{localStorage.setItem('esc-theme',t)}catch(e){}setThemeIcon()}
 document.getElementById('themeBtn').addEventListener('click',applyTheme);
 function setThemeIcon(){const use=document.querySelector('#themeBtn use');if(use)use.setAttribute('href',document.documentElement.dataset.theme==='light'?'#i-moon':'#i-sun')}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
@@ -5000,7 +5019,7 @@ const apSmart={
   const done=rows?hoursDayMinutes(rows):0,weekend=d.getDay()===0||d.getDay()===6,bs=weekend&&st==='P'?p.wbS:p.bS,be=weekend&&st==='P'?p.wbE:p.bE;
   return{p,d,st,h,expected,rows,done,bs,be}},
  meter(){const el=document.getElementById('heMeter');if(!el)return;const c=this.dayCtx();if(!c||!c.rows){el.hidden=true;return}
-  const cur=hoursDuration(document.getElementById('heStart')?.value,document.getElementById('heEnd')?.value)||0,tot=c.done+cur,exp=c.expected;
+  const cur=apFormRows().reduce((n,r)=>n+(hoursDuration(r.start_time,r.end_time)||0),0),tot=c.done+cur,exp=c.expected;
   if(!WORK(c.st)){el.hidden=false;el.className='ap-meter fm-full off';el.innerHTML=IC('alert',14)+'<span>Na escala, este dia está como <b>'+hEsc(ST[c.st]?ST[c.st].l.toLowerCase():c.st)+'</b>.</span>';return}
   const pct=exp?Math.min(100,Math.round(tot/exp*100)):0,miss=Math.max(0,exp-tot),extra=Math.max(0,tot-exp);
   el.hidden=false;el.className='ap-meter fm-full'+(exp&&tot>=exp?' ok':'');
@@ -5486,6 +5505,6 @@ ROLE='colab';fromPub();renderLegend();setThemeIcon();applyRole();
 document.body.classList.add('auth-locked','auth-checking');setTimeout(()=>hoursInit(),0);
 document.getElementById('roleChip').addEventListener('click',()=>{if(hoursSigned())logout();else openAuth()});
 document.getElementById('onb').hidden=true;
-document.fonts&&document.fonts.ready.then(moveInd);document.fonts&&document.fonts.ready.then(moveInd);
-setTimeout(()=>loadLib('PDFLib',PDFLIB).catch(()=>{}),2500);
+document.fonts&&document.fonts.ready.then(moveInd);
+// PDFLib is loaded only when the user requests an export.
 </script></body></html>
