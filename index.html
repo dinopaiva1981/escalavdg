@@ -3586,6 +3586,27 @@ function printFallback(kind){if(kind==='y')return toast('O PDF anual não está 
 #grid.vrd thead th .dn,
 #grid.vrd thead th .mo{position:relative;z-index:1}
 #grid.vrd tbody .c{position:relative;z-index:0}
+
+/* R23 · virada: cabeçalho totalmente opaco, sem transparência sobre as células */
+#grid.vrd thead th{
+  background-color:var(--s2);
+  background-image:none;
+  opacity:1;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+#grid.vrd thead th.nm{
+  background-color:color-mix(in srgb,var(--vio) 6%,var(--s2));
+}
+#grid.vrd thead th.hol{
+  background-color:color-mix(in srgb,var(--H-tx) 12%,var(--s2));
+}
+#grid.vrd thead th.cw{
+  background-color:color-mix(in srgb,var(--ac) 9%,var(--s2));
+}
+#grid.vrd thead th.mb{
+  background-color:color-mix(in srgb,var(--vio) 10%,var(--s2));
+}
 </style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 async function busy(btn,fn){if(btn)btn.classList.add('busy');try{await new Promise(r=>setTimeout(r,30));await fn()}catch(e){console.error(e);toast('Não foi possível gerar o arquivo')}finally{btn&&btn.classList.remove('busy')}}
