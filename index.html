@@ -2165,7 +2165,7 @@ html{scroll-behavior:auto!important}
 <main>
 <section class="view on" id="v-escala">
   <div class="vhead">
-    <div><h1>Escala mensal</h1><p>Semanas de segunda a domingo · 3 plantonistas no sábado e 3 no domingo</p></div>
+    <div><h1>Escala mensal</h1><p>Escala 5x2 válida a partir de 14/12/2026 · Semanas de segunda a domingo · 3 plantonistas no sábado e 3 no domingo</p></div>
     <div class="monthnav">
       <div class="relbox gonly" id="relbox"></div>
       <button class="btn btn-ghost btn-icon" data-nav="-1" aria-label="Mês anterior" title="Mês anterior (←)"><svg class="i"><use href="#i-left"></use></svg></button>
@@ -2338,7 +2338,7 @@ const ST={T:{l:'Trabalho',s:'T',f:'TRAB',k:'T'},F:{l:'Folga',s:'F',f:'FOLGA',k:'
 const ORDER=['T','F','P','FC','FE'],GROUPS=['A','B','C','D','E'],ROT=['A','B','C','D'];
 const gname=g=>g==='E'?'Grupo E · Apoio':'Grupo '+g,gshort=g=>g==='E'?'Apoio':'Grupo '+g;
 const WORK=s=>s==='T'||s==='P';
-const SK='escala5x2-v6',ANCHOR=Date.UTC(2026,11,28);
+const SK='escala5x2-v6',ANCHOR=Date.UTC(2026,11,28),SCALE_START_DATE='2026-12-14',COMP_CREDIT_START_DATE='2026-11-01';
 const SEED=[];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PDFLIB='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
@@ -2417,8 +2417,8 @@ function compLink(p,source){const l=(S.comp&&S.comp.links||{})[compLinkKey(p,sou
 function compSourceAt(p,date){const is=typeof date==='string'?date:iso(date),prefix=p.id+'|';for(const [k,l] of Object.entries(S.comp&&S.comp.links||{})){if(k.startsWith(prefix)&&l&&l.date===is){const source=k.slice(prefix.length);if(compLink(p,source))return{source,date:is,holiday:holOn(pISO(source))}}}return null}
 function compSetLink(p,source,date,kind){S.comp=normComp(S.comp||{});S.comp.links[compLinkKey(p,source)]={date,kind:kind||'manual',createdAt:todayISO()}}
 function compUnlinkDate(p,date){const is=typeof date==='string'?date:iso(date),prefix=p.id+'|',links=S.comp&&S.comp.links||{};Object.keys(links).forEach(k=>{if(k===prefix+is||k.startsWith(prefix)&&links[k]&&links[k].date===is)delete links[k]})}
-function compUnlinkedFC(p,start,end){const out=[];(p?[p]:S.people).forEach(person=>{const prefix=person.id+'|';Object.entries(S.ov||{}).forEach(([k,v])=>{if(v!=='FC'||!k.startsWith(prefix))return;const is=k.slice(prefix.length);if(!/^\d{4}-\d\d-\d\d$/.test(is)||(start&&is<start)||(end&&is>end)||compSourceAt(person,is))return;out.push({p:person,date:is})})});return out.sort((a,b)=>a.date.localeCompare(b.date)||a.p.name.localeCompare(b.p.name))}
-function compHolidayRows(p){const out=[],y0=today().getFullYear()-2,todayKey=todayISO();(p?[p]:active()).forEach(person=>{for(let y=y0;y<=today().getFullYear();y++)Object.entries(holidays(y)).forEach(([is,h])=>{if(is>=todayKey||!WORK(status(person,pISO(is))))return;const link=compLink(person,is),due=compDue(is);out.push({p:person,date:is,name:h.name,scope:h.scope,due,link,closed:compKeyClosed(person,is),state:link?(link.date>due?'late':'done'):compKeyClosed(person,is)?'closed':due<todayKey?'overdue':'pending'})})});return out.sort((a,b)=>a.date.localeCompare(b.date)||a.p.name.localeCompare(b.p.name))}
+function compUnlinkedFC(p,start,end){const out=[];(p?[p]:S.people).forEach(person=>{const prefix=person.id+'|';Object.entries(S.ov||{}).forEach(([k,v])=>{if(v!=='FC'||!k.startsWith(prefix))return;const is=k.slice(prefix.length);if(!/^\d{4}-\d\d-\d\d$/.test(is)||is<COMP_CREDIT_START_DATE||(start&&is<start)||(end&&is>end)||compSourceAt(person,is))return;out.push({p:person,date:is})})});return out.sort((a,b)=>a.date.localeCompare(b.date)||a.p.name.localeCompare(b.p.name))}
+function compHolidayRows(p){const out=[],y0=today().getFullYear()-2,todayKey=todayISO();(p?[p]:active()).forEach(person=>{for(let y=y0;y<=today().getFullYear();y++)Object.entries(holidays(y)).forEach(([is,h])=>{if(is<COMP_CREDIT_START_DATE||is>=todayKey||!WORK(status(person,pISO(is))))return;const link=compLink(person,is),due=compDue(is);out.push({p:person,date:is,name:h.name,scope:h.scope,due,link,closed:compKeyClosed(person,is),state:link?(link.date>due?'late':'done'):compKeyClosed(person,is)?'closed':due<todayKey?'overdue':'pending'})})});return out.sort((a,b)=>a.date.localeCompare(b.date)||a.p.name.localeCompare(b.p.name))}
 function compCloseLink(){FCA=null;if(CP){renderComp();return}document.getElementById('mbg').classList.remove('on');document.getElementById('modal').classList.remove('wide','cpx')}
 function openFCLink(p,date,existing){const is=typeof date==='string'?date:iso(date),credits=compHolidayRows(p).filter(r=>!r.link&&r.state!=='closed'&&r.date<=is);if(existing&&status(p,pISO(is))!=='FC')return toast('Esta data não está mais marcada como FC.');if(!credits.length)return toast('Não há feriado trabalhado pendente para vincular a esta folga.');FCA={pid:p.id,date:is,existing:!!existing};const options=credits.map(r=>'<option value="'+r.date+'">'+dm(r.date)+' · '+esc(r.name)+' · prazo '+dm(r.due)+(r.state==='overdue'?' · vencido':'')+'</option>').join('');const m=document.getElementById('modal');m.classList.add('wide');m.innerHTML='<h2>Vincular folga compensatória</h2><p class="lead">'+esc(p.name)+' · '+(existing?'Folga FC em ':'Nova folga FC em ')+dm(is)+'</p><div class="cp-section"><h3>Qual feriado esta folga está compensando?</h3><p>Selecione um feriado efetivamente trabalhado e ainda sem compensação registrada.</p><select class="input" id="fcHoliday" style="width:100%;max-width:520px">'+options+'</select></div><div class="mfoot"><button type="button" class="btn btn-ghost" data-fc-cancel>Cancelar</button><button type="button" class="btn btn-primary" data-fc-save>Confirmar vínculo</button></div>';document.getElementById('mbg').classList.add('on')}
 /* liberação: a equipe (colaborador) só vê a escala até o mês liberado pelo gestor */
@@ -2822,7 +2822,7 @@ function renderCover(){const el=document.getElementById('cover');if(RO()){el.inn
 
 /* ============ gestão inteligente de compensações ============ */
 let CP=null,FCA=null;
-function compInit(){const Y=V.m===0?V.y-1:V.y,hs=[];for(let d=1;d<=dim(Y,10);d++){const dt=D(Y,10,d),h=holOn(dt);if(h)hs.push({d:iso(dt),name:h.name,on:true})}
+function compInit(){const Y=V.m===0?V.y-1:V.y,hs=[];for(let d=1;d<=dim(Y,10);d++){const dt=D(Y,10,d),is=iso(dt),h=holOn(dt);if(h&&is>=COMP_CREDIT_START_DATE)hs.push({d:is,name:h.name,on:true})}
  const h1=D(Y,11,25),h2=D(Y+1,0,1);CP={Y,hs,hol:[h1,h2],win:[h1,h2].map(h=>[-2,-1,0,1].map(k=>addD(h,k))),weeks:[wStart(h1),wStart(h2)],turma:{},min:MINSH};compAuto()}
 const cpWeekDays=w=>[1,2,3,4,5].map(i=>addD(w,i));
 function cpPrefs(t){const h=CP.hol[t],win=[0,-1,-2,1].map(k=>addD(h,k)),rest=cpWeekDays(CP.weeks[t]).filter(d=>!win.some(x=>iso(x)===iso(d))).sort((a,b)=>Math.abs(a-h)-Math.abs(b-h));return[...win,...rest]}
@@ -2843,7 +2843,7 @@ function compPlan(){const L=cpPeople(),plan={},A=active(),off=x=>p=>(plan[p.id]|
  const all=[0,1].flatMap(t=>[1,2,3,4,5,6].map(i=>addD(CP.weeks[t],i)));
  const cov=all.map(d=>{const[m,t]=shiftCov(d,off(d));return{d,m,t,n:A.filter(p=>WORK(status(p,d))&&!off(d)(p)).length,off:A.filter(p=>off(d)(p)).length,win:CP.win.some(w=>w.some(x=>iso(x)===iso(d)))}});
  return{rows:rows.sort((a,b)=>GROUPS.indexOf(a.g)-GROUPS.indexOf(b.g)||a.p.name.localeCompare(b.p.name)),cov,plan,blocked}}
-function compLedger(){const rows=compHolidayRows(null),todayKey=todayISO(),y0=today().getFullYear()-2,legacy=compUnlinkedFC(null,iso(D(y0,0,1)),todayKey);return{rows,pending:rows.filter(r=>r.state==='pending').length,overdue:rows.filter(r=>r.state==='overdue').length,done:rows.filter(r=>r.state==='done'||r.state==='late').length,legacy}}
+function compLedger(){const rows=compHolidayRows(null),todayKey=todayISO(),legacy=compUnlinkedFC(null,COMP_CREDIT_START_DATE,todayKey);return{rows,pending:rows.filter(r=>r.state==='pending').length,overdue:rows.filter(r=>r.state==='overdue').length,done:rows.filter(r=>r.state==='done'||r.state==='late').length,legacy}}
 function openComp(){if(RO())return;compInit();FCA=null;MV=null;renderComp();document.getElementById('mbg').classList.add('on')}
 function applyComp(){const P=compPlan();if(P.blocked)return toast('Vincule as FC antigas do ciclo aos feriados de origem antes de aplicar o planejamento.');const assignments=P.rows.flatMap(r=>r.assignments.map(a=>({p:r.p,date:a.date,source:a.source})));if(!assignments.length)return;snapshot('antes da compensação de feriados',true);commit(()=>assignments.forEach(a=>{rawSet(a.p,pISO(a.date),'FC');if(a.source)compSetLink(a.p,a.source,a.date,'yearEnd')}),plural(assignments.length,'folga compensada vinculada','folgas compensadas vinculadas')+' aos feriados de novembro');document.getElementById('mbg').classList.remove('on');document.getElementById('modal').classList.remove('wide','cpx');CP=null;renderAll()}
 document.getElementById('mbg').addEventListener('click',e=>{if(!FCA)return;const t=e.target;if(t.closest('[data-fc-cancel]')||t.id==='mbg'){compCloseLink();return}if(t.closest('[data-fc-save]')){const p=S.people.find(x=>x.id===FCA.pid),source=document.getElementById('fcHoliday')?.value,date=FCA.date,existing=FCA.existing;if(!p||!source)return;const credit=compHolidayRows(p).find(r=>r.date===source&&!r.link);if(!credit)return toast('Este crédito já foi vinculado. Atualize a tela e tente novamente.');if(existing&&status(p,pISO(date))!=='FC')return toast('A folga FC foi alterada. Atualize a tela e tente novamente.');FCA=null;commit(()=>{if(!existing)rawSet(p,pISO(date),'FC');compSetLink(p,source,date,'manual')},p.name+' · FC de '+dm(date)+' vinculada a '+credit.name+' ('+dm(source)+')');compCloseLink();}});
@@ -3460,7 +3460,7 @@ const hoursManager=()=>canManageHours();
 const hoursSigned=()=>!!(HRS.profile&&HRS.client&&HRS.profile.is_active===true);
 const hoursDateLabel=v=>{const p=String(v||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:v};
 const hoursDuration=(a,b)=>{if(!a||!b)return null;const mins=t=>Number(String(t).slice(0,2))*60+Number(String(t).slice(3,5)),n=mins(b)-mins(a);return n>0?n:null};
-const HOURS_START_DATE='2026-12-15';
+const HOURS_START_DATE=SCALE_START_DATE;
 /* rascunho do apontamento: um por pessoa + dia (ou por apontamento em edição), guardado neste dispositivo a cada tecla */
 const HDK='esc-hours-entry-draft-v2:';
 function hoursDraftStorageKey(personId,id,date){const uid=HRS.profile&&HRS.profile.auth_user_id||'unknown';return HDK+uid+':'+(id?'edit:'+id:'new:'+String(personId||'unassigned')+':'+String(date||''))}
@@ -3836,6 +3836,7 @@ async function openHoursEntry(date,id,forPerson){
  const manager=hoursManager(),personId=HRS.profile.person_id;let record=null;
  if(id){const found=await HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,projects(name)').eq('id',id).maybeSingle();if(found.error||!found.data)return toast(found.error&&found.error.message||'Apontamento não encontrado.');record=found.data}
  const entryDate=record?record.work_date:(date||todayISO());
+ if(entryDate<HOURS_START_DATE)return toast('A escala 5x2 e os apontamentos começam em 14/12/2026. Datas anteriores permanecem apenas como histórico.');
  if(!manager&&entryDate>todayISO())return toast('Você só pode fazer apontamentos até o dia de hoje.');
  try{if(await hoursIsDateClosed(entryDate))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(e){return toast(e.message||'Não foi possível verificar o fechamento do mês.')}
  if(!manager&&!personId)return toast('Seu acesso ainda não está vinculado a uma pessoa.');
@@ -4295,6 +4296,7 @@ function hoursProjectName(id){const p=HRS.projects.find(x=>x.id===id);return p?p
 async function submitHoursEntry(e){
  e.preventDefault();if(!hoursSigned())return;
  const date=document.getElementById('heDate').value,id=document.getElementById('heId').value;
+ if(date<HOURS_START_DATE)return toast('A escala 5x2 e os apontamentos começam em 14/12/2026. Datas anteriores permanecem apenas como histórico.');
  if(!hoursManager()&&date>todayISO())return toast('Você só pode registrar apontamentos até o dia de hoje.');
  try{if(await hoursIsDateClosed(date))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(err){return toast(err.message||'Não foi possível verificar o fechamento do mês.')}
  const person_id=hoursManager()?(document.getElementById('hePerson')?.value||HRS.profile.person_id):HRS.profile.person_id;
@@ -5415,7 +5417,7 @@ function renderComp(){if(!CP.tab)CP.tab='saldo';if(!CP.f)CP.f='abertos';if(!CP.s
  const nP=new Set(rows.filter(r=>r.state==='pending'||r.state==='overdue').map(r=>r.p.id)).size,tabs=[['saldo','Por pessoa',nP],['feriados','Por feriado',0],['fc','FC sem origem',K.fc],['fimdeano','Fim de ano',0]];
  const body=CP.tab==='saldo'?cpTabSaldo(rows,led.legacy):CP.tab==='feriados'?cpTabFeriados(rows):CP.tab==='fc'?cpTabFC(sug):cpTabFimDeAno(P);
  const m=document.getElementById('modal');m.classList.add('wide','cpx');
- m.innerHTML='<div class="cpx-head"><div><h2>Compensações de feriado</h2><p>Cada feriado trabalhado vira <b>uma folga a compensar</b> em até dois meses. A folga FC marcada na escala é ligada ao feriado que ela compensa.</p></div><div class="seg cpx-span"><button type="button" class="'+(CP.span==='12m'?'on':'')+'" data-cpspan="12m">12 meses</button><button type="button" class="'+(CP.span==='tudo'?'on':'')+'" data-cpspan="tudo">Tudo</button></div></div>'+
+ m.innerHTML='<div class="cpx-head"><div><h2>Compensações de feriado</h2><p>Para esta implantação, entram somente feriados trabalhados a partir de <b>01/11/2026</b>. A nova escala 5x2 passa a valer em <b>14/12/2026</b>. Cada crédito elegível gera uma folga a compensar em até dois meses.</p></div><div class="seg cpx-span"><button type="button" class="'+(CP.span==='12m'?'on':'')+'" data-cpspan="12m">12 meses</button><button type="button" class="'+(CP.span==='tudo'?'on':'')+'" data-cpspan="tudo">Tudo</button></div></div>'+
  '<div class="cpx-kpis"><div><b>'+K.open+'</b><span>A compensar</span><small>'+(K.soon?K.soon+' vencem em 15 dias':'dentro do prazo')+'</small></div><div class="'+(K.over?'bad':'')+'"><b>'+K.over+'</b><span>Vencidos</span><small>passaram dos 2 meses</small></div><div class="ok"><b>'+K.done+'</b><span>Compensados</span><small>'+(CP.span==='12m'?'nos últimos 12 meses':'desde o início')+'</small></div><div class="'+(K.fc?'warn':'')+'"><b>'+K.fc+'</b><span>FC sem origem</span><small>folgas para vincular</small></div></div>'+
  '<div class="cpx-tabs" role="tablist">'+tabs.map(([k,l,n])=>'<button type="button" role="tab" class="'+(CP.tab===k?'on':'')+'" data-cptab="'+k+'">'+l+(n?'<em>'+n+'</em>':'')+'</button>').join('')+'</div>'+
  '<div class="cpx-body">'+body+'</div>'+
