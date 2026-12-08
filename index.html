@@ -3440,6 +3440,91 @@ async function pdfExport(kind){if(kind==='y')return toast('O PDF anual não est�
 function printFallback(kind){if(kind==='y')return toast('O PDF anual não está disponível.');const ms=[V.m].filter(m=>!LOCK(D(V.y,m,1))),w=window.open('','_blank');if(!w)return toast('O gerador de PDF precisa de internet. Permita pop-ups para usar a impressão.');
  const AB={T:'t',F:'f',P:'p',FE:'e',FC:'c'};let pages='';ms.forEach(m=>{const M=monthModel(V.y,m);pages+=`<section><h1>${MONTHS[m]} ${V.y}</h1><table><thead><tr><th>Colaborador</th>${M.days.map(d=>`<th>${WD[d.getDay()]}<br>${pad(d.getDate())}</th>`).join('')}<th>Trab</th><th>Plt</th></tr></thead><tbody>${M.rows.map(r=>`<tr><td>${esc(r.p.name)}</td>${r.st.map(s=>`<td class="${AB[s]}">${STCODE[s]}</td>`).join('')}<td>${r.t}</td><td>${r.pl}</td></tr>`).join('')}</tbody></table></section>`});
  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Escala ${V.y}</title><style>@page{size:A3 landscape;margin:10mm}body{font:9px Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}section{page-break-after:always}h1{font-size:20px}table{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed}th{font-size:7px;color:#666}td{text-align:center;padding:4px 0;border-radius:3px;font-weight:bold}td:first-child,th:first-child{width:110px;text-align:left}.t{background:#dcf5e5;color:#15803d}.f{background:#efede7;color:#8a8a93}.p{background:#ffe2bf;color:#c2410c}.e{background:#7c3aed;color:#fff}.c{background:#fce7f3;color:#be185d}
+
+/* R20 · hierarquia e alinhamento da barra de filtros da escala */
+.gcard>.toolbar{
+  min-height:76px;
+  padding:14px 18px;
+  gap:14px;
+}
+.gcard>.toolbar .left{
+  flex:1 1 auto;
+  min-width:0;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:12px;
+}
+.gcard>.toolbar .right{
+  flex:0 0 auto;
+  align-items:center;
+  gap:8px;
+  margin-left:auto;
+}
+.gcard>.toolbar #gviewSeg,
+.gcard>.toolbar #grpSeg,
+.gcard>.toolbar #cellSeg,
+.gcard>.toolbar .wknav{
+  flex:0 0 auto;
+  height:44px;
+  display:inline-flex;
+  align-items:center;
+  padding:4px;
+  gap:3px;
+  border-radius:12px;
+}
+.gcard>.toolbar #gviewSeg button,
+.gcard>.toolbar #grpSeg button,
+.gcard>.toolbar #cellSeg button{
+  height:34px;
+  min-width:42px;
+  padding:0 14px;
+  border-radius:9px;
+  font-size:13px;
+  line-height:1;
+  font-weight:700;
+}
+.gcard>.toolbar #gviewSeg button{padding-inline:16px}
+.gcard>.toolbar #grpSeg button[data-grp="Todos"]{padding-inline:16px}
+.gcard>.toolbar #grpSeg button .gd{width:8px;height:8px;margin-right:7px}
+.gcard>.toolbar #grpSeg button[data-grp="E"]{padding-inline:14px}
+.gcard>.toolbar .search:has(#q){
+  flex:0 1 clamp(250px,22vw,390px);
+  width:auto;
+  min-width:230px;
+  max-width:390px;
+}
+.gcard>.toolbar .search:has(#q) .input{
+  width:100%;
+  min-width:0;
+  height:44px;
+  padding-left:40px;
+  border-radius:12px;
+  font-size:14px;
+}
+.gcard>.toolbar .search:has(#q)>.i{left:13px;width:17px;height:17px}
+.gcard>.toolbar .wknav{padding:4px 8px}
+.gcard>.toolbar .wknav .btn{width:32px;height:32px;padding:0}
+.gcard>.toolbar .wknav span{display:flex;align-items:center;gap:8px;padding:0 5px}
+.gcard>.toolbar .seg button.on{font-weight:800}
+@media(min-width:1100px) and (max-width:1450px){
+  .gcard>.toolbar{padding-inline:12px;gap:9px}
+  .gcard>.toolbar .left{gap:8px}
+  .gcard>.toolbar #gviewSeg button,
+  .gcard>.toolbar #grpSeg button{padding-inline:9px}
+  .gcard>.toolbar .search:has(#q){flex-basis:clamp(190px,17vw,280px);min-width:180px}
+}
+@media(max-width:1099px){
+  .gcard>.toolbar{min-height:0;padding:12px;gap:10px}
+  .gcard>.toolbar .left{flex-wrap:wrap;gap:8px}
+  .gcard>.toolbar .right{margin-left:0}
+  .gcard>.toolbar .search:has(#q){flex:1 1 240px;min-width:min(100%,220px);max-width:none}
+}
+@media(max-width:560px){
+  .gcard>.toolbar #gviewSeg,
+  .gcard>.toolbar #grpSeg{max-width:100%;overflow-x:auto}
+  .gcard>.toolbar #gviewSeg button,
+  .gcard>.toolbar #grpSeg button{flex:0 0 auto;padding-inline:10px}
+}
 </style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 async function busy(btn,fn){if(btn)btn.classList.add('busy');try{await new Promise(r=>setTimeout(r,30));await fn()}catch(e){console.error(e);toast('Não foi possível gerar o arquivo')}finally{btn&&btn.classList.remove('busy')}}
