@@ -3557,6 +3557,35 @@ function printFallback(kind){if(kind==='y')return toast('O PDF anual não está 
 #grid thead th .wd,
 #grid thead th .dn,
 #grid thead th .mo{position:relative;z-index:1}
+
+/* R22 · virada: mantém cada cabeçalho de dia fixo acima das células */
+#grid.vrd thead{
+  position:static;
+  z-index:auto;
+}
+#grid.vrd thead th{
+  position:sticky;
+  top:0;
+  z-index:12;
+  height:66px;
+  box-sizing:border-box;
+  vertical-align:middle;
+  padding:18px 2px 8px;
+  background-color:var(--s2);
+  isolation:isolate;
+}
+#grid.vrd thead th.hol{background-color:var(--H-bg)}
+#grid.vrd thead th.cw{background-color:color-mix(in srgb,var(--ac) 9%,var(--s2))}
+#grid.vrd thead .namecol{
+  left:0;
+  z-index:16;
+  background:var(--s2);
+}
+#grid.vrd thead th .hb{top:7px}
+#grid.vrd thead th .wd,
+#grid.vrd thead th .dn,
+#grid.vrd thead th .mo{position:relative;z-index:1}
+#grid.vrd tbody .c{position:relative;z-index:0}
 </style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 async function busy(btn,fn){if(btn)btn.classList.add('busy');try{await new Promise(r=>setTimeout(r,30));await fn()}catch(e){console.error(e);toast('Não foi possível gerar o arquivo')}finally{btn&&btn.classList.remove('busy')}}
