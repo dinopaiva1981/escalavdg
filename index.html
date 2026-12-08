@@ -3588,8 +3588,9 @@ async function completeAuthenticatedFlow(session){
  if(p.person_id){const person=S.people.find(x=>x.id===p.person_id&&x.active!==false);if(person){ME=person.id;V.sel=person.id;V.grp=grpM(person,V.y,V.m)}}
  document.getElementById('login').hidden=true;document.body.classList.remove('auth-checking','auth-locked');
  applyRole();renderAll();
- if(RO()&&p.role==='collaborator'){await hoursCheckDailyReminder();if(HRS.dailyPending.length)HRS.onboardingAfterReminder=true;else openOnb(false)}else openOnb(false);
+ /* Uma única carga busca dados, calcula pendências e dispara o Cooke no login. */
  await refreshHours(false);
+ if(RO()&&p.role==='collaborator'){if(HRS.dailyPending.length)HRS.onboardingAfterReminder=true;else openOnb(false)}else openOnb(false);
  await notificationsInit();
  if(isAdminMaster())notificationSetupTeam(true);
  if(new URL(location.href).searchParams.get('tab')==='notificacoes')go('notificacoes');
@@ -3607,9 +3608,9 @@ function hoursAuthMessage(msg,warn){
  if(el){el.textContent=msg||'';el.classList.toggle('warn',!!warn)}
 }
 async function hoursAuthenticate(){
+ if(HRS.authenticating)return;HRS.authenticating=true;
  const code=String(document.getElementById('hoursLoginCode')?.value||'').trim(),password=String(document.getElementById('hoursLoginPassword')?.value||'');
- if(!code||!password)return hoursAuthMessage('Informe seu código e sua senha.',true);
- const btn=document.querySelector('#mainAuthForm button[type="submit"]');if(btn)btn.classList.add('busy');
+ const btn=document.querySelector('#mainAuthForm button[type="submit"]');if(!code||!password){HRS.authenticating=false;return hoursAuthMessage('Informe seu código e sua senha.',true)}if(btn){btn.classList.add('busy');btn.disabled=true}
  try{
   const c=await hoursClient(),r=await c.functions.invoke('staff-auth',{body:{action:'login',login_code:code,password}});
   if(r.error||!r.data||!r.data.access_token)throw new Error((r.data&&r.data.error)||'Código ou senha inválidos.');
@@ -3617,7 +3618,7 @@ async function hoursAuthenticate(){
   await completeAuthenticatedFlow(session.data.session);
   if(HRS.profile&&!HRS.profile.must_change_password){toast('Acesso confirmado');if(HRS.pendingDate){const d=HRS.pendingDate;HRS.pendingDate=null;await openHoursEntry(d)}}
  }catch(e){hoursAuthMessage(e.message||'Não foi possível entrar.',true)}
- finally{if(btn)btn.classList.remove('busy')}
+ finally{HRS.authenticating=false;if(btn){btn.classList.remove('busy');btn.disabled=false}}
 }
 async function bootstrapAdmin(e){
  e.preventDefault();
@@ -3709,7 +3710,7 @@ async function hoursCheckDailyReminder(){
   const grouped={};entries.forEach(e=>{(grouped[e.work_date]||(grouped[e.work_date]=[])).push(e)});const pending=[];let d=pISO(from),end=pISO(today);
   while(d<end){const key=iso(d);if(!LOCK(d)&&WORK(status(person,d))){const v=hoursDailyState(person,d,grouped[key]||[]);if(v.missing)pending.push(key)}d=addD(d,1)}
   const latestPerson=S.people.find(x=>x.id===HRS.profile.person_id);if(!latestPerson||latestPerson.requiresHours===false){HRS.dailyPending=[];renderDailyReminder([]);renderHoursPending();return}
-  HRS.dailyPending=pending.sort().reverse();renderDailyReminder(HRS.dailyPending);renderHoursPending();if(V.tab==='horas'){const k=document.getElementById('hoursKpis');if(k&&k.lastElementChild&&!hoursManager())renderHoursPage(true)}
+  HRS.dailyPending=pending.sort().reverse();renderDailyReminder(HRS.dailyPending);renderHoursPending();
  }catch(e){console.warn('Lembrete diário não pôde ser verificado:',e)}
  finally{HRS.reminderChecking=false}
 }
@@ -4239,8 +4240,7 @@ async function refreshHours(showToast){
  if(HRS.refreshing)return;HRS.refreshing=true;HRS.loading=true;
  try{
   await Promise.all([hoursLoadProjects(),hoursLoadEntries(),hoursLoadClosure()]);JR.key='';
-  
-  renderHoursPage(true);await hoursCheckDailyReminder();if(showToast)toast('Apontamentos atualizados')
+  await hoursCheckDailyReminder();if(showToast)toast('Apontamentos atualizados')
  }catch(e){HRS.error=e.message||'Falha ao carregar apontamentos';if(showToast)toast(HRS.error);renderHoursPage()}
  finally{HRS.loading=false;HRS.refreshing=false;if(V.tab==='horas')renderHoursPage(true);if(HRS.refreshAgain){HRS.refreshAgain=false;setTimeout(()=>hoursRealtimeRefresh(),0)}}
 }
