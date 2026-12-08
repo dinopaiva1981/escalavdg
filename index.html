@@ -2898,7 +2898,7 @@ let GVIEW='semana';try{GVIEW=localStorage.getItem('esc-gview')||'semana'}catch(e
 function wkStart(){const t=today();if(!V.wk){const inM=t.getFullYear()===V.y&&t.getMonth()===V.m;V.wk=iso(wStart(inM?t:D(V.y,V.m,1)))}return V.wk}
 function viradaDays(){const last=D(V.y,V.m,dim(V.y,V.m)),s=wStart(addD(last,-9));return[...Array(21)].map((_,i)=>addD(s,i))}
 function virStep(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.dir=n;V.enter=true;save(1);closePop();renderEscala()}
-function setGView(v){GVIEW=v;try{localStorage.setItem('esc-gview',v)}catch(e){}autoKey='';V.enter=true;closePop();renderEscala()}
+function setGView(v){if(v==='virada'&&GVIEW!=='virada'){const t=today();V.y=t.getFullYear();V.m=t.getMonth();V.wk=null;save(1)}GVIEW=v;try{localStorage.setItem('esc-gview',v)}catch(e){}autoKey='';V.enter=true;closePop();renderEscala()}
 function wkStep(n){const w=addD(pISO(wkStart()),7*n),mid=addD(w,3);V.wk=iso(w);if(mid.getMonth()!==V.m||mid.getFullYear()!==V.y){V.y=mid.getFullYear();V.m=mid.getMonth();save(1)}V.dir=n;V.enter=true;closePop();renderEscala()}
 function renderWkNav(days){const el=document.getElementById('wknav');if(!el)return;document.querySelectorAll('#gviewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.gview===GVIEW));
  const more=document.getElementById('gmore');if(more)more.hidden=GVIEW!=='semana';
