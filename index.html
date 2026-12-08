@@ -5575,7 +5575,7 @@ function apWhenPaint(){const box=document.getElementById('heTags');if(box)box.in
  if(dur){dur.className='ap-dur'+(s&&e&&n>0?' ok':s||e?' warn':'');dur.textContent=s&&e?(n>0?hoursDurationText(n):'fim antes do início'):'escolha um horário'}
  const ov=apSmart.overlap(),w=document.getElementById('heWarn');if(w){w.hidden=!ov;w.innerHTML=ov?IC('alert',13)+'Sobrepõe '+hEsc(ov.start_time.slice(0,5)+'–'+ov.end_time.slice(0,5))+' ('+hEsc(hoursProjectName(ov.project_id))+')':''}
  const c=apSmart.dayCtx(),id=document.getElementById('heId')?.value,cd=document.querySelector('[data-he-mode="close"]');if(cd){const g=apGaps(c),rem=apRemaining(c);cd.hidden=!!id||!g.length||rem<=0;cd.querySelector('em').textContent=rem>0?hoursDurationText(rem):''}
- const ag=document.querySelector('[data-he-mode="again"]');if(ag)ag.hidden=!!id}
+ const ag=document.querySelector('[data-he-mode="again"]');if(ag)ag.hidden=false}
 /* o meter e as tags substituem a dica antiga */
 apSmart.hint=function(){this.meter();apWhenPaint()};apSmart.setTimeSuggest=function(){};apSmart.suggest=function(){};apSmart.renderChips=function(){};
 apSmart.repeat=function(i){const e=(this.repeatList||[])[i];if(!e)return;const pj=document.getElementById('heProject'),tk=document.getElementById('heTask');if(pj&&[...pj.options].some(x=>x.value===e.project_id))pj.value=e.project_id;if(tk&&[...tk.options].some(x=>x.value===e.task))tk.value=e.task;
@@ -5659,8 +5659,8 @@ async function submitHoursEntry(e){
   const r=id?await HRS.client.from('time_entries').update(payloads[0]).eq('id',id):await HRS.client.from('time_entries').insert(payloads);
   if(r.error)return toast(r.error.message||'Não foi possível salvar o apontamento.');
   hoursClearEntryDraft(form.dataset.draftKey);HRS.histCache={};HRS.calendarEntriesByMonth={};
-  if(mode==='again'&&!id){toast('Registrado. Escolha o próximo.');['heStart','heEnd'].forEach(x=>document.getElementById(x).value='');document.getElementById('heTask').value='';form.dataset.base=JSON.stringify(apFormValues());
-   await renderHoursDayEntries(date,person_id);document.getElementById('heTask').focus({preventScroll:true});refreshHours(false).then(renderCal);return}
+  if(mode==='again'){toast(id?'Alteração salva. Agora você pode complementar a jornada.':'Registrado. Escolha o próximo.');hoursClearEntryDraft(form.dataset.draftKey);document.getElementById('heId').value='';form.dataset.draftKey=hoursDraftStorageKey(person_id,'',date);['heStart','heEnd'].forEach(x=>document.getElementById(x).value='');document.getElementById('heTask').value='';const saveBtn=form.querySelector('[data-he-mode="save"]');if(saveBtn)saveBtn.textContent='Salvar';form.dataset.base=JSON.stringify(apFormValues());
+   await renderHoursDayEntries(date,person_id);apSmart.hint();document.getElementById('heTask').focus({preventScroll:true});refreshHours(false).then(renderCal);return}
   toast(id?'Apontamento atualizado':mode==='close'?'Jornada fechada · '+plural(payloads.length,'lançamento','lançamentos'):'Apontamento registrado');
   form.dataset.draftKey='';document.getElementById('mbg').classList.remove('on');document.getElementById('modal').className='modal';await refreshHours(false);renderCal()}
  catch(err){toast(err.message||'Não foi possível salvar.')}
