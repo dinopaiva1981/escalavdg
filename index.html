@@ -5884,16 +5884,8 @@ const MOM_PLAY={
  fireworks(es){let n=0;const go=()=>{const x=momRand(MOM.W*.15,MOM.W*.85),y=momRand(MOM.H*.15,MOM.H*.45);for(let i=0;i<44;i++){const a=i/44*6.283,v=momRand(220,380);momAdd({kind:'dot',col:momPick(MOM_COLS),x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:180,drag:.97,s:momRand(2,4),life:momRand(1.2,1.8)})}momAdd({e:momPick(es),x,y,s:60,life:1.2,vy:-20});if(++n<6)setTimeout(go,momRand(220,420))};go()},
  parade(es){for(let i=0;i<9;i++)momAdd({e:i%3===0?es[0]:momPick(es),x:-80-i*110,y:MOM.H-90-(i%2)*30,vx:300,s:i%3===0?90:56,life:9})},
  snow(){for(let i=0;i<90;i++)momAdd({e:momPick(['❄️','❄️','✨']),x:momRand(0,MOM.W),y:momRand(-MOM.H,-20),vy:momRand(40,110),wob:momRand(30,70),wf:momRand(.5,1.5),ph:momRand(0,6),s:momRand(14,32),life:13,vr:momRand(-.5,.5)})}};
-function momPlay(fx,emojis,text){
- if(document.hidden||momMuted())return;
- const es=momSplit(emojis),list=es.length?es:['🎉','✨'];
- let box=document.getElementById('momCorner');
- if(!box){box=document.createElement('aside');box.id='momCorner';box.className='mom-corner';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.appendChild(box)}
- const icon=list[0]||'✨',rest=list.slice(1,5).join(' ');
- box.innerHTML='<span class="mom-corner-glow"></span><div class="mom-corner-top"><span class="mom-corner-label">MOMENTO DO TIME</span><button type="button" class="mom-corner-x" aria-label="Fechar" data-mom-corner-close>×</button></div><div class="mom-corner-main"><span class="mom-corner-emoji">'+hEsc(icon)+'</span><div class="mom-corner-copy"><b>'+hEsc(text||'Momento da equipe')+'</b><small>'+hEsc(rest||'Uma pausa para celebrar juntos')+'</small></div></div><div class="mom-corner-progress"></div>';
- box.classList.remove('show');void box.offsetWidth;box.classList.add('show');
- clearTimeout(MOM.cornerTimer);MOM.cornerTimer=setTimeout(()=>box.classList.remove('show'),6500);
-}
+function momPlay(fx,emojis,text){if(document.hidden)return;momCanvas();const es=momSplit(emojis);const list=es.length?es:['🎉','✨'];
+ if(RM||momMuted()){toast((list[0]||'')+' '+(text||'Momento da equipe'));return}(MOM_PLAY[fx]||MOM_PLAY.burst)(list,text)}
 /* ---- ao vivo (canal do Supabase, sem tabela) ---- */
 function momConnect(){
  if(MOM.ready&&MOM.ch)return Promise.resolve(true);
