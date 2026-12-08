@@ -1782,7 +1782,9 @@ html[data-theme=light] .gcard>.toolbar .seg,html[data-theme=light] .gcard>.toolb
 /* ---- zona de virada ---- */
 #gviewSeg button[data-gview=virada]{display:inline-flex;align-items:center;gap:6px}
 .wknav.vir em{background:color-mix(in srgb,var(--vio) 18%,transparent);color:var(--vio-tx)}
-.grid.vrd thead th.nm,.grid.vrd tbody td.nm,.grid.vrd tfoot td.nm{background-color:color-mix(in srgb,var(--vio) 6%,transparent)}
+.grid.vrd tbody td.nm{background-color:color-mix(in srgb,var(--vio) 6%,transparent)}
+.grid.vrd thead th.nm{background-color:color-mix(in srgb,var(--vio) 9%,var(--s2))!important}
+.grid.vrd tfoot td.nm{background-color:color-mix(in srgb,var(--vio) 7%,var(--s1))!important}
 .grid.vrd th.mb,.grid.vrd td.mb{box-shadow:inset 2px 0 0 var(--vio2)}
 .grid.vrd thead th .mo{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--vio-tx)}
 .grid.vrd thead th.mb .mo{color:var(--vio-tx)}
@@ -2203,6 +2205,45 @@ body:not(.nav-in) .meter i,body:not(.nav-in) .vb,body:not(.nav-in) .vbl,body:not
 }
 #hoursSub{overflow-x:auto;scrollbar-width:none;max-width:100%}#hoursSub::-webkit-scrollbar{display:none}#hoursSub button{white-space:nowrap}
 @media(max-width:560px){.jr-row{grid-template-columns:74px minmax(0,1fr) auto minmax(0,1fr) 32px!important;gap:5px}.jr-row.ho{grid-template-columns:74px 1fr!important}.jr-row pk-i{display:none!important}.jr-row pk-x>input.pk-in{padding-right:6px!important}.jr-row pk-v{right:6px!important;left:6px!important;text-align:center;justify-content:center}.pc .pk-time svg,.pc .pk-time .i,.pc .pk-time input::-webkit-calendar-picker-indicator{display:none}.pc .pk-time input::-webkit-datetime-edit{padding:0}.pc .pk-time .input{padding-left:6px!important;padding-right:6px!important;text-align:center;font-variant-numeric:tabular-nums}}
+/* ===== Avisos: grade e leitura mais confortáveis ===== */
+.nt-wrap{max-width:1240px;margin:0 auto}
+.nt-head{margin:6px 0 22px}
+.nt-grid{grid-template-columns:minmax(0,1fr) 360px;gap:24px}
+.nt-side{position:sticky;top:112px;gap:16px}
+.nt-main{border-radius:20px}
+.nt-bar{padding:14px 20px;background:color-mix(in srgb,var(--s2) 70%,var(--s1))}
+.nt-list{display:block;padding:4px 0 8px}
+#cwSlotN{margin:16px 20px 4px}
+.nt-day{display:flex;align-items:center;gap:12px;margin:18px 20px 6px;font-size:11px}
+.nt-day:after{content:'';flex:1;height:1px;background:var(--ln)}
+.nt-item{position:relative;grid-template-columns:42px minmax(0,1fr) auto!important;gap:16px!important;padding:16px 20px!important;border-radius:0!important;border:0!important;border-top:1px solid var(--ln)!important}
+.nt-day+.nt-item{border-top-color:transparent!important}
+.nt-item:hover{background:color-mix(in srgb,var(--s2) 75%,transparent)!important}
+.nt-item.unread{background:color-mix(in srgb,var(--ac) 4%,transparent)}
+.nt-item.unread:before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--ac)}
+.nt-ki{width:42px;height:42px;border-radius:13px}
+.nt-copy{gap:4px}
+.nt-top{gap:8px}
+.nt-kind{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fa)}
+.nt-title{font-size:15px;font-weight:700;color:var(--tx);line-height:1.35}
+.nt-item:not(.unread) .nt-title{font-weight:600;color:color-mix(in srgb,var(--tx) 82%,var(--mu))}
+.nt-body{max-width:68ch;font-size:13.5px;line-height:1.55}
+.nt-open{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12.5px;font-weight:700;color:var(--ac-ink,var(--ac));opacity:.8}
+.nt-item:hover .nt-open{opacity:1}
+.nt-when{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:2px;white-space:nowrap}
+.nt-when time{font-size:12px;color:var(--fa);font-variant-numeric:tabular-nums}
+.nt-when .nt-dot{margin:0}
+.nt-card{padding:18px;border-radius:18px;gap:14px}
+.nt-compose{gap:14px}
+@media(max-width:1180px){.nt-grid{grid-template-columns:minmax(0,1fr) 320px;gap:18px}}
+@media(max-width:980px){.nt-side{position:static}.nt-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.nt-head{margin-bottom:16px}.nt-bar{padding:12px 14px;overflow-x:auto}.nt-day{margin:16px 14px 6px}#cwSlotN{margin:12px 14px 4px}.nt-item{grid-template-columns:36px minmax(0,1fr)!important;gap:12px!important;padding:14px!important}.nt-ki{width:36px;height:36px}.nt-when{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;order:3}.nt-title{font-size:14.5px}}
+/* cabeçalho e rodapé fixos da grade sempre opacos (nada vaza ao rolar) */
+.grid thead th.hol{background:linear-gradient(var(--H-bg),var(--H-bg)),var(--s2)}
+.grid tfoot td.hol.past{background:color-mix(in srgb,var(--H-tx) 8%,var(--s2))}
+.grid tfoot td.hol.past.nm,.grid.vrd tfoot td.nm.hol{background:color-mix(in srgb,var(--H-tx) 10%,var(--s1))!important}
+@media(max-width:980px){.nt-side{grid-row:auto!important}}
+html[data-theme=light] .cw-p em{color:#c2410c}
 </style>
 </head>
 <body>
@@ -4560,7 +4601,8 @@ function renderNotifications(fromCheck){
  const list=NF.filter==='unread'?unread:NF.filter==='critical'?rows.filter(x=>x.priority==='critical'):rows;
  let last='',items='';
  list.forEach(n=>{const g=nfDayLabel(n.created_at);if(g!==last){items+='<h3 class="nt-day">'+g+'</h3>';last=g}const k=NF_KIND(n.type),p=NF_PRI[n.priority];
-  items+='<button type="button" class="nt-item'+(!n.read_at?' unread':'')+' '+k[2]+'" data-notif-id="'+hEsc(n.id)+'" data-notif-tab="'+hEsc(n.data&&n.data.tab||'escala')+'"><span class="nt-ki">'+IC(k[0],16)+'</span><span class="nt-copy"><span class="nt-top"><b>'+hEsc(n.title)+'</b>'+(p?'<em class="nt-pri '+p[1]+'">'+p[0]+'</em>':'')+'</span><span class="nt-body">'+hEsc(n.body)+'</span><small>'+k[1]+' · <time title="'+hEsc(notificationDate(n.created_at))+'">'+nfRel(n.created_at)+'</time>'+(n.data&&n.data.tab?' · abrir '+hEsc(({escala:'Escala',calendario:'Calendário',pessoas:'Pessoas',horas:'Apontamentos',ferias:'Férias',exportar:'Exportar'})[n.data.tab]||''):'')+'</small></span>'+(!n.read_at?'<i class="nt-dot" title="Não lido"></i>':'<span class="nt-go">'+IC('right',14)+'</span>')+'</button>'});
+  const tabs={escala:'Escala',calendario:'Calendário',pessoas:'Pessoas',horas:'Apontamentos',ferias:'Férias',exportar:'Exportar'},go=n.data&&n.data.tab&&tabs[n.data.tab];
+  items+='<button type="button" class="nt-item'+(!n.read_at?' unread':'')+' '+k[2]+'" data-notif-id="'+hEsc(n.id)+'" data-notif-tab="'+hEsc(n.data&&n.data.tab||'escala')+'"><span class="nt-ki">'+IC(k[0],17)+'</span><span class="nt-copy"><span class="nt-top"><span class="nt-kind">'+k[1]+'</span>'+(p?'<em class="nt-pri '+p[1]+'">'+p[0]+'</em>':'')+'</span><b class="nt-title">'+hEsc(n.title)+'</b><span class="nt-body">'+hEsc(n.body)+'</span>'+(go?'<span class="nt-open">Abrir '+go+IC('right',13)+'</span>':'')+'</span><span class="nt-when"><time title="'+hEsc(notificationDate(n.created_at))+'">'+nfRel(n.created_at)+'</time>'+(!n.read_at?'<i class="nt-dot" title="Não lido"></i>':'')+'</span></button>'});
  const empty=NF.filter==='unread'?'Nada pendente. Você leu todos os avisos.':NF.filter==='critical'?'Nenhum aviso urgente.':'Você está em dia. Mudanças na escala, decisões da gestão e lembretes aparecem aqui.';
  el.innerHTML='<div class="nt-wrap"><header class="nt-head"><div><h1>Avisos</h1><p>Mudanças na escala, decisões da gestão e lembretes de apontamento, num só lugar.</p></div><div class="nt-head-a">'+(unread.length?'<button type="button" class="btn btn-ghost btn-sm" data-notif-readall>'+IC('check',14)+'Marcar tudo como lido</button>':'')+apIconBtn('data-notif-refresh','refresh','Atualizar')+'</div></header>'+
   '<div class="nt-grid"><section class="card nt-main"><div class="nt-bar"><div class="seg nt-filter">'+[['all','Todos',rows.length],['unread','Não lidos',unread.length],['critical','Urgentes',crit.length]].map(([v,l,n])=>'<button type="button" data-nf-filter="'+v+'" class="'+(NF.filter===v?'on':'')+'">'+l+(n?'<em>'+n+'</em>':'')+'</button>').join('')+'</div>'+(HRS.notificationLoading?'<span class="nt-load">Atualizando…</span>':'')+'</div>'+
