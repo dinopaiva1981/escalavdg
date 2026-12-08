@@ -2751,7 +2751,7 @@ setInterval(()=>{if(!RO())snapshot('auto')},60*1000);
 addEventListener('storage',e=>{if(e.key!==SK||RO()||!e.newValue)return;try{const s=JSON.parse(e.newValue);S={people:s.people.map(normPerson),ov:s.ov||{},cfg:Object.assign({plS:'',plE:''},s.cfg||{}),comp:normComp(s.comp||COMP_PUB),seedV:s.seedV||3,kt:s.kt||{}};rebase();hist=[];fut=[];renderAll();toast('Atualizado com as alterações feitas em outra aba')}catch(x){}});
 /* ao fechar: grava campo em edição e avisa se há algo não publicado */
 addEventListener('beforeunload',e=>{hoursSaveEntryDraft();const a=document.activeElement;if(a&&(a.dataset.pf||a.dataset.vac||a.dataset.plcfg))fieldCommit(a);if(!RO()&&EDITED){save(1);snapshot('auto')}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hoursSaveEntryDraft()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hoursSaveEntryDraft();else if(hoursSigned()){if(MOM.ready)momReplay();else momConnect()}});
 addEventListener('pagehide',()=>{hoursSaveEntryDraft();if(!RO()&&EDITED)save(1)});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function commit(fn,msg,undoable=true){if(RO()){toast('Modo visualização: só o gestor pode alterar.');renderAll();return}hist.push(JSON.stringify(S));if(hist.length>100)hist.shift();fut=[];fn();save();renderAll();if(msg)toast(msg,undoable)}
@@ -5911,7 +5911,7 @@ const momCursorKey=()=> 'esc-mom-cursor-'+((HRS.profile&&HRS.profile.auth_user_i
 function momCursor(){try{return Number(localStorage.getItem(momCursorKey())||0)}catch(e){return 0}}
 function momSetCursor(id){if(!id)return;try{localStorage.setItem(momCursorKey(),String(Math.max(momCursor(),Number(id)||0)))}catch(e){}}
 async function momReplay(){
- if(!hoursSigned()||!HRS.client)return;
+ if(document.hidden||!hoursSigned()||!HRS.client)return;
  const after=momCursor(),r=await HRS.client.from('moment_broadcasts').select('id,payload').gt('id',after).gt('created_at',new Date(Date.now()-30*864e5).toISOString()).order('id').limit(100);
  if(r.error)return;
  for(const row of (r.data||[])){const p=Object.assign({},row.payload,{dbId:row.id,replay:true});momReceive(p);momSetCursor(row.id)}
