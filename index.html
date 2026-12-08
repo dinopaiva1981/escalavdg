@@ -3665,7 +3665,7 @@ async function hoursLoadProjects(){
  const r=await HRS.client.from('projects').select('id,name,description,active,created_at,updated_at').order('name');
  if(r.error)throw r.error;HRS.projects=r.data||[];return HRS.projects
 }
-async async function hoursLoadEntries(){
+async function hoursLoadEntries(){
  if(!hoursSigned())return[];
  const b=hoursMonthBounds(HRS.month),all=[];let offset=0;
  while(true){let q=HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,created_by,projects(name)').gte('work_date',b.from).lte('work_date',b.to).order('work_date',{ascending:false}).order('start_time',{ascending:true,nullsFirst:false});
