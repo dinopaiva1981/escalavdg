@@ -5849,7 +5849,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=document.g
 (function(){const _r=renderOnb;renderOnb=function(){_r.apply(this,arguments);const b=document.querySelector('#onb .onb-dots');if(b&&!document.querySelector('#onb [data-tutvideo]'))b.insertAdjacentHTML('beforebegin','<button type="button" class="onb-video" data-tutvideo><span class="onb-play">'+IC('arrow',14)+'</span><span><b>Ver o vídeo da plataforma</b><small>1 minuto · tudo o que ela faz</small></span></button>')}})();
 
 /* ============ Momentos: efeitos ao vivo, kits, toca aqui, gadget da semana ============ */
-const MOM={ch:null,ready:false,kits:[],kitsLocal:true,lastFire:0,lastHi:0,P:[],run:false,cv:null,cx:null,W:0,H:0,dpr:1,cache:{},bubPending:0,bubTotal:null,mood:null,cacada:null,panel:false,g:null};
+const MOM={ch:null,ready:false,connecting:null,kits:[],kitsLocal:true,lastFire:0,lastHi:0,P:[],run:false,cv:null,cx:null,W:0,H:0,dpr:1,cache:{},bubPending:0,bubTotal:null,mood:null,cacada:null,panel:false,g:null};
 const MOM_FX=[['float','Flutuar'],['rain','Chuva'],['burst','Explosão'],['stamp','Gigante'],['fireworks','Fogos'],['parade','Desfile']];
 const MOM_DEFAULT=[{name:'Sextou',emojis:'🍕🍻🎶😎',fx:'rain',phrase:'Bom fim de semana, time!'},{name:'Fechamento batido',emojis:'🏆✨🥇',fx:'stamp',phrase:'Todo mundo apontou!'},{name:'Aniversário',emojis:'🎂🎈🎁🥳',fx:'float',phrase:'Parabéns!'},{name:'Pausa pro café',emojis:'☕🍪🥐',fx:'parade',phrase:'10 minutinhos?'},{name:'Dia de jogo',emojis:'⚽🟢🟡🥅',fx:'burst',phrase:'Golaço!'},{name:'Mandaram bem',emojis:'🙌🔥✨',fx:'burst',phrase:'Que entrega, time!'}].map((k,i)=>Object.assign({id:'local-'+i,active:true,sort:i},k));
 const momSplit=s=>{try{return[...new Intl.Segmenter('pt',{granularity:'grapheme'}).segment(String(s||''))].map(x=>x.segment).filter(x=>x.trim())}catch(e){return Array.from(String(s||'')).filter(x=>x.trim())}};
@@ -5883,10 +5883,36 @@ const MOM_PLAY={
 function momPlay(fx,emojis,text){if(document.hidden)return;momCanvas();const es=momSplit(emojis);const list=es.length?es:['🎉','✨'];
  if(RM||momMuted()){toast((list[0]||'')+' '+(text||'Momento da equipe'));return}(MOM_PLAY[fx]||MOM_PLAY.burst)(list,text)}
 /* ---- ao vivo (canal do Supabase, sem tabela) ---- */
-function momConnect(){if(MOM.ch||!HRS.client||!hoursSigned())return;try{MOM.ch=HRS.client.channel('escala-momentos',{config:{broadcast:{self:true}}}).on('broadcast',{event:'fx'},m=>momReceive(m&&m.payload||{})).subscribe(st=>{MOM.ready=st==='SUBSCRIBED';if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){MOM.ch=null;MOM.ready=false}})}catch(e){MOM.ch=null}}
-async function momSend(p){p=Object.assign({id:Math.random().toString(36).slice(2),at:Date.now(),fromName:momMyName(),fromId:HRS.profile&&HRS.profile.auth_user_id},p);
- if(!MOM.ch)momConnect();if(!MOM.ch){momReceive(p);toast('Sem conexão ao vivo agora: o efeito apareceu só aqui.');return}
- try{const r=await MOM.ch.send({type:'broadcast',event:'fx',payload:p});if(r&&r!=='ok'&&r.error)throw r.error}catch(e){momReceive(p);toast('Não deu para enviar ao vivo agora.')}}
+function momConnect(){
+ if(MOM.ready&&MOM.ch)return Promise.resolve(true);
+ if(MOM.connecting)return MOM.connecting;
+ if(!HRS.client||!hoursSigned())return Promise.resolve(false);
+ MOM.connecting=new Promise(resolve=>{
+  let settled=false,timer;
+  const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);MOM.ready=ok;if(!ok){const old=MOM.ch;MOM.ch=null;if(old)try{HRS.client.removeChannel(old)}catch(e){}}MOM.connecting=null;resolve(ok)};
+  try{
+   const ch=HRS.client.channel('escala-momentos',{config:{broadcast:{self:true}}});
+   MOM.ch=ch;
+   ch.on('broadcast',{event:'fx'},m=>momReceive(m&&m.payload||{})).subscribe(st=>{
+    if(st==='SUBSCRIBED')finish(true);
+    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')finish(false);
+   });
+   timer=setTimeout(()=>finish(false),10000);
+  }catch(e){finish(false)}
+ });
+ return MOM.connecting;
+}
+async function momSend(p){
+ p=Object.assign({id:Math.random().toString(36).slice(2),at:Date.now(),fromName:momMyName(),fromId:HRS.profile&&HRS.profile.auth_user_id},p);
+ const connected=MOM.ready&&MOM.ch?true:await momConnect();
+ if(!connected||!MOM.ch){toast('Não foi possível conectar aos Momentos. Tente novamente em alguns segundos.');return}
+ try{
+  const status=await MOM.ch.send({type:'broadcast',event:'fx',payload:p});
+  if(status!=='ok')throw new Error('Broadcast status: '+status);
+  // Garante que quem disparou também veja o efeito, sem duplicar se o eco chegar.
+  momReceive(p);
+ }catch(e){toast('O momento não foi entregue. Verifique a conexão e tente novamente.')}
+}
 const MOM_SEEN=new Set();
 function momReceive(p){if(!p||!p.fx||MOM_SEEN.has(p.id))return;MOM_SEEN.add(p.id);const mine=p.fromId&&HRS.profile&&p.fromId===HRS.profile.auth_user_id;
  if(p.to){if(p.to===momMe()){momPlay('stamp',p.emojis||'🙌✨👏',p.text||('Toca aqui! · '+(p.fromName||'')));toast((p.fromName||'Alguém')+' mandou um toca aqui pra você')}else if(mine)toast('Toca aqui enviado para '+(p.toName||'a pessoa'));return}
@@ -5986,7 +6012,7 @@ function momAuto(){if(!hoursSigned())return;const t=today(),dd=pad(t.getDate())+
 /* liga tudo depois do login */
 (function(){const _n=renderNotifications;renderNotifications=function(){const o=_n.apply(this,arguments);momPaint();return o};
  const _go=go;go=function(tab){const o=_go.apply(this,arguments);setTimeout(()=>{momPill();momHide()},60);return o};
- let n=0;(function tick(){if(hoursSigned()&&S.people&&S.people.length){momConnect();momLoadKits().then(()=>{if(V.tab==='notificacoes')momPaint()});momPill();momHide();momAuto();setInterval(()=>{momPill();momAuto()},60000)}else if(n++<90)setTimeout(tick,2000)})()})();
+ let n=0;(function tick(){if(hoursSigned()&&S.people&&S.people.length){momConnect();momLoadKits().then(()=>{if(V.tab==='notificacoes')momPaint()});momPill();momHide();momAuto();setInterval(()=>{momPill();momAuto();if(!MOM.ready)momConnect()},60000)}else if(n++<90)setTimeout(tick,2000)})()})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MOM.panel)momPanel(false)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)momFlushBub()});
 
