@@ -1739,7 +1739,7 @@ pk-x:focus-within:not(.pk-open)>input.pk-in:focus-visible~pk-v{opacity:0}
 @media(max-width:560px){.jr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.jr-kpis .kpi{border-right:0;border-bottom:1px solid var(--ln)}}
 
 .ap-chip.ap-more{color:var(--mu);border-style:dashed}
-</style>
+\n/* Cabeçalho da escala permanece acessível durante a rolagem */\n#v-escala .vhead{position:sticky;top:var(--esc-sticky-top,88px);z-index:36;padding:12px 0 14px;margin-top:-10px;margin-bottom:12px;background:color-mix(in srgb,var(--bg) 91%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);border-bottom:1px solid color-mix(in srgb,var(--ln) 75%,transparent)}\n#v-escala .vhead h1,#v-escala .vhead p{ text-shadow:0 1px 8px var(--bg)}\n@media(max-width:860px){#v-escala .vhead{padding:10px 0 12px}}\n</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -4382,7 +4382,7 @@ document.addEventListener('click',e=>{
  const n=t.closest('[data-notif-id]');if(n)return notificationOpen(n.dataset.notifId,n.dataset.notifTab);
 });
 
-/* ============ navegação ============ */
+\n/* Mantém o cabeçalho da escala logo abaixo da barra fixa principal. */\nfunction syncEscalaStickyOffset(){const bar=document.querySelector('.topbar');const h=bar?Math.ceil(bar.getBoundingClientRect().height):0;document.documentElement.style.setProperty('--esc-sticky-top',(h+6)+'px')}\n syncEscalaStickyOffset();addEventListener('resize',syncEscalaStickyOffset,{passive:true});if('ResizeObserver'in window){const stickyBar=document.querySelector('.topbar');if(stickyBar)new ResizeObserver(syncEscalaStickyOffset).observe(stickyBar)}\n/* ============ navegação ============ */
 function renderAll(){const pt=document.querySelector('[data-tab="pessoas"]');if(pt)pt.classList.toggle('hours-mgr-visible',hoursManager()||canManageSchedule());renderCrawl();if(V.tab==='escala')renderEscala();else renderKpis();if(V.tab==='calendario')renderCal();if(V.tab==='pessoas')renderPeople();if(V.tab==='horas')renderHoursPage();if(V.tab==='notificacoes')renderNotifications();if(V.tab==='ferias'){renderVac();renderVacReq()}if(V.tab==='exportar')renderExport();if(V.tab==='admin'){renderAdminMaster();if(isAdminMaster()&&!HRS.adminAccounts.length)adminRefreshAccounts()}}
 function go(tab){if(tab==='admin'&&!isAdminMaster())tab='escala';if(tab==='horas'&&HRS.profile&&HRS.profile.role==='manager'&&!canManageHours())tab='escala';if(tab==='pessoas'&&RO()&&!hoursManager()&&!canManageSchedule())tab='escala';pendingRender=false;setTimeout(renderDock,0);if(V.tab===tab)return;V.tab=tab;closePop();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));moveInd();V.enter=true;V.dir=1;renderAll();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function nav(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.day=null;V.wk=null;V.dir=n;V.enter=true;closePop();save(1);renderAll()}
