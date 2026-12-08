@@ -5898,7 +5898,7 @@ function momConnect(){
    const ch=HRS.client.channel('escala-momentos',{config:{broadcast:{self:true}}});
    MOM.ch=ch;
    ch.on('broadcast',{event:'fx'},m=>momReceive(m&&m.payload||{})).subscribe(st=>{
-    if(st==='SUBSCRIBED')finish(true);
+    if(st==='SUBSCRIBED'){finish(true);momReplay();}
     else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')finish(false);
    });
    timer=setTimeout(()=>finish(false),10000);
@@ -5906,19 +5906,30 @@ function momConnect(){
  });
  return MOM.connecting;
 }
+const MOM_SEEN=new Set();
+const momCursorKey=()=> 'esc-mom-cursor-'+((HRS.profile&&HRS.profile.auth_user_id)||'anon');
+function momCursor(){try{return Number(localStorage.getItem(momCursorKey())||0)}catch(e){return 0}}
+function momSetCursor(id){if(!id)return;try{localStorage.setItem(momCursorKey(),String(Math.max(momCursor(),Number(id)||0)))}catch(e){}}
+async function momReplay(){
+ if(!hoursSigned()||!HRS.client)return;
+ const after=momCursor(),r=await HRS.client.from('moment_broadcasts').select('id,payload').gt('id',after).gt('created_at',new Date(Date.now()-30*864e5).toISOString()).order('id').limit(100);
+ if(r.error)return;
+ for(const row of (r.data||[])){const p=Object.assign({},row.payload,{dbId:row.id,replay:true});momReceive(p);momSetCursor(row.id)}
+}
 async function momSend(p){
  p=Object.assign({id:Math.random().toString(36).slice(2),at:Date.now(),fromName:momMyName(),fromId:HRS.profile&&HRS.profile.auth_user_id},p);
  const connected=MOM.ready&&MOM.ch?true:await momConnect();
  if(!connected||!MOM.ch){toast('Não foi possível conectar aos Momentos. Tente novamente em alguns segundos.');return}
  try{
+  const saved=await HRS.client.from('moment_broadcasts').insert({payload:p}).select('id').single();
+  if(saved.error)throw saved.error;
+  p.dbId=saved.data.id;
   const status=await MOM.ch.send({type:'broadcast',event:'fx',payload:p});
   if(status!=='ok')throw new Error('Broadcast status: '+status);
-  // Garante que quem disparou também veja o efeito, sem duplicar se o eco chegar.
   momReceive(p);
- }catch(e){toast('O momento não foi entregue. Verifique a conexão e tente novamente.')}
+ }catch(e){toast('Não foi possível registrar/entregar o momento. Verifique a conexão e tente novamente.')}
 }
-const MOM_SEEN=new Set();
-function momReceive(p){if(!p||!p.fx||MOM_SEEN.has(p.id))return;MOM_SEEN.add(p.id);const mine=p.fromId&&HRS.profile&&p.fromId===HRS.profile.auth_user_id;
+function momReceive(p){if(!p||!p.fx||MOM_SEEN.has(p.id))return;MOM_SEEN.add(p.id);if(p.dbId)momSetCursor(p.dbId);const mine=p.fromId&&HRS.profile&&p.fromId===HRS.profile.auth_user_id;
  if(p.to){if(p.to===momMe()){momPlay('stamp',p.emojis||'🙌✨👏',p.text||('Toca aqui! · '+(p.fromName||'')));toast((p.fromName||'Alguém')+' mandou um toca aqui pra você')}else if(mine)toast('Toca aqui enviado para '+(p.toName||'a pessoa'));return}
  momPlay(p.fx,p.emojis,p.text);if(!mine)toast((p.fromName||'A gestão')+' mandou um momento: '+(p.name||p.text||''))}
 function momFireKit(k){if(!momIsMgr())return toast('Só a gestão dispara momentos para a equipe.');const now=Date.now();if(now-MOM.lastFire<12000)return toast('Calma! Espere alguns segundos para o próximo.');MOM.lastFire=now;momSend({fx:k.fx,emojis:k.emojis,text:k.phrase,name:k.name})}
