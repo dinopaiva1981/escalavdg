@@ -88,7 +88,7 @@ html[data-theme=light] .seg button.on{background:var(--s1)}
 .brand small{display:block;font-size:11px;color:var(--mu)}
 .tabs{position:relative;display:flex;gap:2px;margin:0 auto;background:var(--s2);border:1px solid var(--ln);border-radius:13px;padding:3px;overflow-x:auto;scrollbar-width:none;box-shadow:var(--hl)}
 .tabs::-webkit-scrollbar{display:none}
-.tab-ind{position:absolute;top:3px;bottom:3px;left:0;border-radius:10px;background:var(--s3);box-shadow:0 0 0 1px var(--ln2),0 6px 16px -8px rgba(0,0,0,.6);transition:transform .42s var(--spring),width .42s var(--spring);z-index:0}
+.tab-ind{position:absolute;top:3px;bottom:3px;left:0;border-radius:10px;background:var(--s3);box-shadow:0 0 0 1px var(--ln2),0 6px 16px -8px rgba(0,0,0,.6);transition:transform .18s ease,width .18s ease;z-index:0}
 html[data-theme=light] .tab-ind{background:var(--s1);box-shadow:0 0 0 1px var(--ln2),0 4px 12px -6px rgba(0,0,0,.15)}
 .tab{position:relative;z-index:1;display:flex;align-items:center;gap:7px;height:32px;padding:0 14px;border-radius:10px;font-weight:650;font-size:13px;color:var(--mu);white-space:nowrap;transition:color .2s}
 .tab:hover,.tab.on{color:var(--tx)}
@@ -2085,8 +2085,6 @@ html[data-theme=light] .gcard>.toolbar .seg,html[data-theme=light] .gcard>.toolb
 .lg-t{min-width:112px}
 @media(max-width:900px){.legwrap .legend{grid-template-columns:1fr;gap:8px}.lg-grp{gap:7px 12px}}
 @media(max-width:640px){.lg-t{min-width:100%}}
-.theme-anim,.theme-anim *,.theme-anim *:before,.theme-anim *:after{transition-property:background-color,color,border-color,box-shadow,fill,stroke!important;transition-duration:220ms!important;transition-timing-function:ease!important}
-@media(prefers-reduced-motion:reduce){.theme-anim,.theme-anim *,.theme-anim *:before,.theme-anim *:after{transition:none!important}}
 
 /* UX/performance: multi-entry form and stable page transitions */
 .ap-extra-list{display:grid;gap:10px}
@@ -3483,7 +3481,7 @@ function hoursRestoreEntryDraft(key,personId,id){
 function hoursClearEntryDraft(key){try{if(key)localStorage.removeItem(key)}catch(e){}apRefreshBadge()}
 /* rascunhos guardados desta pessoa (novos apontamentos), do mais recente ao mais antigo */
 function hoursDraftList(personId){const uid=HRS.profile&&HRS.profile.auth_user_id||'unknown',pre=HDK+uid+':new:'+String(personId||'')+':',out=[];
- try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(pre))continue;const d=hoursReadDraft(k);if(d&&d.work_date&&(d.task||d.project_id))out.push({key:k,draft:d})}}catch(e){}
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(pre))continue;const d=hoursReadDraft(k);if(d&&d.work_date&&(d.task||d.project_id||(Array.isArray(d.items)&&d.items.length)))out.push({key:k,draft:d})}}catch(e){}
  return out.sort((a,b)=>String(b.draft.saved_at).localeCompare(String(a.draft.saved_at)))}
 function hoursDraftDates(personId){return new Set(hoursDraftList(personId).map(x=>x.draft.work_date))}
 function apDraftBar(mode,personId,date){
@@ -3667,13 +3665,15 @@ async function hoursLoadProjects(){
  const r=await HRS.client.from('projects').select('id,name,description,active,created_at,updated_at').order('name');
  if(r.error)throw r.error;HRS.projects=r.data||[];return HRS.projects
 }
-async function hoursLoadEntries(){
+async async function hoursLoadEntries(){
  if(!hoursSigned())return[];
- const b=hoursMonthBounds(HRS.month);
- let q=HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,created_by,projects(name)')  .gte('work_date',b.from).lte('work_date',b.to).order('work_date',{ascending:false}).order('start_time',{ascending:true,nullsFirst:false});
- if(HRS.projectFilter)q=q.eq('project_id',HRS.projectFilter);
- if(hoursManager()&&HRS.personFilter)q=q.eq('person_id',HRS.personFilter);
- const r=await q;if(r.error)throw r.error;HRS.entries=r.data||[];return HRS.entries
+ const b=hoursMonthBounds(HRS.month),all=[];let offset=0;
+ while(true){let q=HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,created_by,projects(name)').gte('work_date',b.from).lte('work_date',b.to).order('work_date',{ascending:false}).order('start_time',{ascending:true,nullsFirst:false});
+  if(HRS.projectFilter)q=q.eq('project_id',HRS.projectFilter);
+  if(hoursManager()&&HRS.personFilter)q=q.eq('person_id',HRS.personFilter);
+  const r=await q.range(offset,offset+999);if(r.error)throw r.error;all.push(...(r.data||[]));if(!r.data||r.data.length<1000)break;offset+=1000
+ }
+ HRS.entries=all;return HRS.entries
 }
 async function hoursLoadClosure(){
  if(!hoursSigned()){HRS.closure=null;HRS.closureEvents=[];HRS.periodStats=null;return null}
