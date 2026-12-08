@@ -5912,9 +5912,13 @@ function momCursor(){try{return Number(localStorage.getItem(momCursorKey())||0)}
 function momSetCursor(id){if(!id)return;try{localStorage.setItem(momCursorKey(),String(Math.max(momCursor(),Number(id)||0)))}catch(e){}}
 async function momReplay(){
  if(!hoursSigned()||!HRS.client)return;
- const after=momCursor(),r=await HRS.client.from('moment_broadcasts').select('id,payload').gt('id',after).gt('created_at',new Date(Date.now()-30*864e5).toISOString()).order('id').limit(500);
- if(r.error)return;
- for(const row of (r.data||[])){const p=Object.assign({},row.payload,{dbId:row.id,replay:true});momReceive(p)}
+ let last=momCursor();
+ while(true){
+  const r=await HRS.client.from('moment_broadcasts').select('id,payload').gt('id',last).order('id').limit(500);
+  if(r.error)return;
+  const rows=r.data||[];for(const row of rows){last=row.id;const p=Object.assign({},row.payload,{dbId:row.id,replay:true});momReceive(p)}
+  if(rows.length<500)break;
+ }
  momQueueRun();
 }
 async function momSend(p){
