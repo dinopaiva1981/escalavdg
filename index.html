@@ -2165,7 +2165,7 @@ html{scroll-behavior:auto!important}
 <main>
 <section class="view on" id="v-escala">
   <div class="vhead">
-    <div><h1>Escala mensal</h1><p>Escala 5x2 válida a partir de 14/12/2026 · Semanas de segunda a domingo · 3 plantonistas no sábado e 3 no domingo</p></div>
+    <div><h1>Escala mensal</h1><p>Escala 5x2 válida a partir de 01/12/2026 · Semanas de segunda a domingo · 3 plantonistas no sábado e 3 no domingo</p></div>
     <div class="monthnav">
       <div class="relbox gonly" id="relbox"></div>
       <button class="btn btn-ghost btn-icon" data-nav="-1" aria-label="Mês anterior" title="Mês anterior (←)"><svg class="i"><use href="#i-left"></use></svg></button>
@@ -2338,7 +2338,7 @@ const ST={T:{l:'Trabalho',s:'T',f:'TRAB',k:'T'},F:{l:'Folga',s:'F',f:'FOLGA',k:'
 const ORDER=['T','F','P','FC','FE'],GROUPS=['A','B','C','D','E'],ROT=['A','B','C','D'];
 const gname=g=>g==='E'?'Grupo E · Apoio':'Grupo '+g,gshort=g=>g==='E'?'Apoio':'Grupo '+g;
 const WORK=s=>s==='T'||s==='P';
-const SK='escala5x2-v6',ANCHOR=Date.UTC(2026,11,28),SCALE_START_DATE='2026-12-14',COMP_CREDIT_START_DATE='2026-11-01';
+const SK='escala5x2-v6',ANCHOR=Date.UTC(2026,11,28),SCALE_START_DATE='2026-12-01',COMP_CREDIT_START_DATE='2026-11-01';
 const SEED=[];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PDFLIB='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
@@ -2805,11 +2805,11 @@ const MINSH=2;
 function plGaps(a,b){const out=[],A=active();for(let d=new Date(a);d<=b;d=addD(d,1)){if(d.getDay()%6)continue;const ps=A.filter(p=>duty(p,d));if(ps.length>=3)continue;
  const wi=iso(d)<'2027-01-01'?weekInfoLegacy(d):weekInfo(d),g=d.getDay()===0?wi.sun:wi.sat,aus=A.filter(p=>assignedOnWeekendDay(p,d)&&!WORK(status(p,d)));out.push({d,g,n:ps.length,ps,aus})}return out}
 function coverCands(gp,used){const d=gp.d,w0=wStart(d),A=active(),sat=d.getDay()===6,other=addD(d,sat?1:-1),wk=[...Array(7)].map((_,i)=>addD(w0,i));
- return A.filter(o=>{const st=status(o,d);return groupAt(o,iso(d))!=='E'&&!assignedOnWeekendDay(o,d)&&!WORK(st)&&st!=='FE'&&st!=='FC'&&!wk.some(x=>['FE','FC'].includes(status(o,x)))})
+ return A.filter(o=>{const st=status(o,d);return (groupAt(o,iso(d))!=='E'||o.name==='Eyriam Crespo')&&!assignedOnWeekendDay(o,d)&&!WORK(st)&&st!=='FE'&&st!=='FC'&&!wk.some(x=>['FE','FC'].includes(status(o,x)))})
   .map(o=>{const comp=(sat?[5,4,3,2,1]:[1,2,3,4,5]).map(i=>addD(w0,i)).find(x=>status(o,x)==='T'&&!holOn(x)&&(([m,t])=>m>=MINSH&&t>=MINSH)(shiftCov(x,p=>p===o)));
    let pl=0,ex=0;for(let k=-42;k<=42;k++){const x=addD(d,k);if(duty(o,x)){pl++;if(isOv(o,x))ex++}}
    return{o,comp,dbl:duty(o,other),near:[-7,7,-6,6,-8,8].some(k=>duty(o,addD(d,k))),pl,ex,used:(used&&used[o.id])||0}})
-  .filter(c=>c.comp).sort((a,b)=>(a.used-b.used)||(a.dbl-b.dbl)||(a.near-b.near)||(a.ex-b.ex)||(a.pl-b.pl)||a.o.name.localeCompare(b.o.name))}
+  .filter(c=>c.comp).sort((a,b)=>((a.o.name==='Eyriam Crespo'?-1:0)-(b.o.name==='Eyriam Crespo'?-1:0))||(a.used-b.used)||(a.dbl-b.dbl)||(a.near-b.near)||(a.ex-b.ex)||(a.pl-b.pl)||a.o.name.localeCompare(b.o.name))}
 function applyCover(pid,dd,cd){const o=S.people.find(x=>x.id===pid),d=pISO(dd),c=pISO(cd);if(!o)return;
  commit(()=>{rawSet(o,d,'P');rawSet(o,c,'F')},`${o.name} cobre o plantão de ${WD[d.getDay()].toLowerCase()} ${dm(dd)} · folga na ${WDL[c.getDay()]} ${dm(cd)} (mesma semana)`)}
 function renderCover(){const el=document.getElementById('cover');if(RO()){el.innerHTML='';return}
@@ -2825,27 +2825,27 @@ let CP=null,FCA=null;
 function compInit(){const Y=V.m===0?V.y-1:V.y,hs=[];for(let d=1;d<=dim(Y,10);d++){const dt=D(Y,10,d),is=iso(dt),h=holOn(dt);if(h&&is>=COMP_CREDIT_START_DATE)hs.push({d:is,name:h.name,on:true})}
  const h1=D(Y,11,25),h2=D(Y+1,0,1);CP={Y,hs,hol:[h1,h2],win:[h1,h2].map(h=>[-2,-1,0,1].map(k=>addD(h,k))),weeks:[wStart(h1),wStart(h2)],turma:{},min:MINSH};compAuto()}
 const cpWeekDays=w=>[1,2,3,4,5].map(i=>addD(w,i));
-function cpPrefs(t){const h=CP.hol[t],win=[0,-1,-2,1].map(k=>addD(h,k)),rest=cpWeekDays(CP.weeks[t]).filter(d=>!win.some(x=>iso(x)===iso(d))).sort((a,b)=>Math.abs(a-h)-Math.abs(b-h));return[...win,...rest]}
-function cpPeople(){const A=active(),hs=CP.hs.filter(h=>h.on),start=iso(CP.win[0][0]),end=iso(CP.win[1][3]);
- return A.map(p=>{const worked=hs.filter(h=>WORK(status(p,pISO(h.d)))).map(h=>h.d),linked=worked.filter(d=>!!compLink(p,d)),pending=worked.filter(d=>!compLink(p,d)&&!compKeyClosed(p,d)),
-  legacyFC=compUnlinkedFC(p,start,end),av=[0,1].map(t=>CP.win[t].filter(d=>d.getDay()%6&&status(p,d)==='T').length),
-  fe=[0,1].map(t=>CP.win[t].some(d=>status(p,d)==='FE')),wkd=[0,1].map(t=>CP.win[t].some(d=>d.getDay()%6===0&&duty(p,d)));
-  return{p,g:groupAt(p,iso(CP.weeks[0])),worked,pending,legacyFC,cred:pending.length,given:linked.length,av,fe,wkd}
- }).filter(x=>x.worked.length||x.legacyFC.length)}
-function compAuto(){CP.turma={};const L=cpPeople(),load={};const opts=x=>[0,1].filter(t=>x.av[t]&&!x.fe[t]);
- [...ROT,'E'].forEach(g=>{const ms=L.filter(x=>x.g===g&&x.cred>0).sort((a,b)=>opts(a).length-opts(b).length||a.p.name.localeCompare(b.p.name)),c=[0,0];
-  ms.forEach(x=>{const o=opts(x);let t;if(!o.length)t=-1;else if(o.length===1)t=o[0];else{const sc=t=>c[t]*10+(x.wkd[t]?6:0)+(load[t]||0)*.1;t=sc(0)<=sc(1)?0:1}CP.turma[x.p.id]=t;if(t>=0){c[t]++;load[t]=(load[t]||0)+1}})})}
-function compPlan(){const L=cpPeople(),plan={},A=active(),off=x=>p=>(plan[p.id]||[]).includes(iso(x)),blocked=L.some(r=>r.cred>0&&r.legacyFC.length>0);
- const ok=(p,d)=>{const[m,t]=shiftCov(d,q=>q===p||off(d)(q));return m>=CP.min&&t>=CP.min};
- const rows=L.map(x=>{const t=CP.turma[x.p.id];plan[x.p.id]=[];return Object.assign(x,{t,prefs:!blocked&&t>=0&&t!=null?cpPrefs(t).filter(d=>status(x.p,d)==='T'):[]})});
- if(!blocked)for(let round=0;round<6;round++)rows.filter(r=>r.t>=0&&plan[r.p.id].length<r.cred).sort((a,b)=>plan[a.p.id].length-plan[b.p.id].length||a.prefs.length-b.prefs.length||a.p.name.localeCompare(b.p.name)).forEach(r=>{const d=r.prefs.find(d=>!plan[r.p.id].includes(iso(d))&&ok(r.p,d));if(d)plan[r.p.id].push(iso(d))});
- rows.forEach(r=>{r.days=plan[r.p.id].slice().sort();r.left=r.cred-r.days.length;r.assignments=r.days.map((date,i)=>({date,source:r.pending[i]}));const w=r.t>=0?CP.win[r.t]:[];r.rest=w.filter(d=>r.days.includes(iso(d))||(!WORK(status(r.p,d))&&status(r.p,d)!=='FE')).length});
- const all=[0,1].flatMap(t=>[1,2,3,4,5,6].map(i=>addD(CP.weeks[t],i)));
- const cov=all.map(d=>{const[m,t]=shiftCov(d,off(d));return{d,m,t,n:A.filter(p=>WORK(status(p,d))&&!off(d)(p)).length,off:A.filter(p=>off(d)(p)).length,win:CP.win.some(w=>w.some(x=>iso(x)===iso(d)))}});
- return{rows:rows.sort((a,b)=>GROUPS.indexOf(a.g)-GROUPS.indexOf(b.g)||a.p.name.localeCompare(b.p.name)),cov,plan,blocked}}
+const cpBlockDays=w=>[0,1,2,3,4,5,6].map(i=>addD(w,i));
+function cpPrefs(t){return cpBlockDays(CP.weeks[t])}
+function cpPeople(){const hs=CP.hs.filter(h=>h.on),start=iso(CP.win[0][0]),end=iso(CP.win[1][3]),coords=['Dino Paiva','Aércio Guedes'];
+ return active().filter(p=>{const g=groupAt(p,iso(CP.weeks[0])),coord=coords.includes(p.name);if(!ROT.includes(g)&&!coord)return false;const fe=CP.weeks.map(w=>cpBlockDays(w).some(d=>status(p,d)==='FE'));return coord||(!fe[0]&&!fe[1])})
+ .map(p=>{const g=groupAt(p,iso(CP.weeks[0])),worked=hs.filter(h=>WORK(status(p,pISO(h.d)))).map(h=>h.d),linked=worked.filter(d=>!!compLink(p,d)),pending=worked.filter(d=>!compLink(p,d)&&!compKeyClosed(p,d)),legacyFC=compUnlinkedFC(p,start,end),
+  fe=CP.weeks.map(w=>cpBlockDays(w).some(d=>status(p,d)==='FE')),wkd=CP.weeks.map(w=>cpBlockDays(w).some(d=>d.getDay()%6===0&&duty(p,d)));
+  return{p,g,worked,pending,legacyFC,cred:pending.length,given:linked.length,av:fe.map(x=>!x),fe,wkd}
+ })}
+function compAuto(){CP.turma={};const L=cpPeople(),counts={A:[0,0],B:[0,0],C:[0,0],D:[0,0]};
+ L.forEach(x=>{let t=-1;if(x.p.name==='Dino Paiva')t=0;else if(x.p.name==='Aércio Guedes')t=1;else{const fc=CP.weeks.map(w=>cpBlockDays(w).filter(d=>status(x.p,d)==='FC').length);
+  if(fc[0]!==fc[1])t=fc[0]>fc[1]?0:1;else{const c=counts[x.g]||[0,0];t=c[0]<=c[1]?0:1}}
+  CP.turma[x.p.id]=t;if(t>=0&&counts[x.g])counts[x.g][t]++
+ })}
+function compPlan(){const L=cpPeople(),plan={},A=active(),off=d=>p=>(plan[p.id]||[]).includes(iso(d));
+ const rows=L.map(x=>{const t=CP.turma[x.p.id],days=t===0||t===1?cpPrefs(t).map(iso):[];plan[x.p.id]=days.slice();return Object.assign(x,{t,prefs:[],days,left:0,assignments:[],rest:days.length})});
+ const all=[0,1].flatMap(t=>cpBlockDays(CP.weeks[t]));
+ const cov=all.map(d=>{const isOff=p=>rows.some(r=>r.p===p&&off(d)(p)),[m,t]=shiftCov(d,isOff);return{d,m,t,n:A.filter(p=>WORK(status(p,d))&&!isOff(p)).length,off:A.filter(p=>isOff(p)).length,win:true}});
+ return{rows:rows.sort((a,b)=>GROUPS.indexOf(a.g)-GROUPS.indexOf(b.g)||a.p.name.localeCompare(b.p.name)),cov,plan,blocked:false}}
 function compLedger(){const rows=compHolidayRows(null),todayKey=todayISO(),legacy=compUnlinkedFC(null,COMP_CREDIT_START_DATE,todayKey);return{rows,pending:rows.filter(r=>r.state==='pending').length,overdue:rows.filter(r=>r.state==='overdue').length,done:rows.filter(r=>r.state==='done'||r.state==='late').length,legacy}}
 function openComp(){if(RO())return;compInit();FCA=null;MV=null;renderComp();document.getElementById('mbg').classList.add('on')}
-function applyComp(){const P=compPlan();if(P.blocked)return toast('Vincule as FC antigas do ciclo aos feriados de origem antes de aplicar o planejamento.');const assignments=P.rows.flatMap(r=>r.assignments.map(a=>({p:r.p,date:a.date,source:a.source})));if(!assignments.length)return;snapshot('antes da compensação de feriados',true);commit(()=>assignments.forEach(a=>{rawSet(a.p,pISO(a.date),'FC');if(a.source)compSetLink(a.p,a.source,a.date,'yearEnd')}),plural(assignments.length,'folga compensada vinculada','folgas compensadas vinculadas')+' aos feriados de novembro');document.getElementById('mbg').classList.remove('on');document.getElementById('modal').classList.remove('wide','cpx');CP=null;renderAll()}
+function applyComp(){const P=compPlan(),rows=P.rows.filter(r=>r.t===0||r.t===1);if(!rows.length)return toast('Não há pessoas com bloco de descanso definido.');const dates=rows.reduce((n,r)=>n+r.days.length,0);snapshot('antes do descanso integral de fim de ano',true);commit(()=>rows.forEach(r=>r.days.forEach(is=>{const d=pISO(is),cur=status(r.p,d);if(cur==='FC'||cur==='FE'||cur==='AB')return;rawSet(r.p,d,'F')})),plural(rows.length,'pessoa com descanso integral aplicado','pessoas com descanso integral aplicado')+' · '+plural(dates,'dia','dias')+' · FC existentes preservadas');document.getElementById('mbg').classList.remove('on');document.getElementById('modal').classList.remove('wide','cpx');CP=null;renderAll()}
 document.getElementById('mbg').addEventListener('click',e=>{if(!FCA)return;const t=e.target;if(t.closest('[data-fc-cancel]')||t.id==='mbg'){compCloseLink();return}if(t.closest('[data-fc-save]')){const p=S.people.find(x=>x.id===FCA.pid),source=document.getElementById('fcHoliday')?.value,date=FCA.date,existing=FCA.existing;if(!p||!source)return;const credit=compHolidayRows(p).find(r=>r.date===source&&!r.link);if(!credit)return toast('Este crédito já foi vinculado. Atualize a tela e tente novamente.');if(existing&&status(p,pISO(date))!=='FC')return toast('A folga FC foi alterada. Atualize a tela e tente novamente.');FCA=null;commit(()=>{if(!existing)rawSet(p,pISO(date),'FC');compSetLink(p,source,date,'manual')},p.name+' · FC de '+dm(date)+' vinculada a '+credit.name+' ('+dm(source)+')');compCloseLink();}});
 document.getElementById('mbg').addEventListener('click',e=>{if(!CP)return;const t=e.target;const tb=t.closest('[data-cpt]');if(tb&&!tb.disabled){CP.turma[tb.dataset.cpt]=+tb.dataset.t;return renderComp()}if(t.closest('[data-cpauto]')){compAuto();return renderComp()}if(t.closest('[data-cpapply]'))return applyComp();if(t.closest('[data-mv="cancel"]')||t.id==='mbg'){document.getElementById('modal').classList.remove('wide','cpx');CP=null}});
 document.getElementById('mbg').addEventListener('change',e=>{if(!CP)return;const t=e.target;if(t.dataset.cph!=null){CP.hs[+t.dataset.cph].on=t.checked;return renderComp()}if(t.matches('[data-cpmin]')){CP.min=Math.max(1,+t.value||1);return renderComp()}});
@@ -3836,7 +3836,7 @@ async function openHoursEntry(date,id,forPerson){
  const manager=hoursManager(),personId=HRS.profile.person_id;let record=null;
  if(id){const found=await HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,projects(name)').eq('id',id).maybeSingle();if(found.error||!found.data)return toast(found.error&&found.error.message||'Apontamento não encontrado.');record=found.data}
  const entryDate=record?record.work_date:(date||todayISO());
- if(entryDate<HOURS_START_DATE)return toast('A escala 5x2 e os apontamentos começam em 14/12/2026. Datas anteriores permanecem apenas como histórico.');
+ if(entryDate<HOURS_START_DATE)return toast('A escala 5x2 e os apontamentos começam em 01/12/2026. Datas anteriores permanecem apenas como histórico.');
  if(!manager&&entryDate>todayISO())return toast('Você só pode fazer apontamentos até o dia de hoje.');
  try{if(await hoursIsDateClosed(entryDate))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(e){return toast(e.message||'Não foi possível verificar o fechamento do mês.')}
  if(!manager&&!personId)return toast('Seu acesso ainda não está vinculado a uma pessoa.');
@@ -4296,7 +4296,7 @@ function hoursProjectName(id){const p=HRS.projects.find(x=>x.id===id);return p?p
 async function submitHoursEntry(e){
  e.preventDefault();if(!hoursSigned())return;
  const date=document.getElementById('heDate').value,id=document.getElementById('heId').value;
- if(date<HOURS_START_DATE)return toast('A escala 5x2 e os apontamentos começam em 14/12/2026. Datas anteriores permanecem apenas como histórico.');
+ if(date<HOURS_START_DATE)return toast('A escala 5x2 e os apontamentos começam em 01/12/2026. Datas anteriores permanecem apenas como histórico.');
  if(!hoursManager()&&date>todayISO())return toast('Você só pode registrar apontamentos até o dia de hoje.');
  try{if(await hoursIsDateClosed(date))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(err){return toast(err.message||'Não foi possível verificar o fechamento do mês.')}
  const person_id=hoursManager()?(document.getElementById('hePerson')?.value||HRS.profile.person_id):HRS.profile.person_id;
@@ -4914,16 +4914,16 @@ const ONB={colab:[
  ['grid','Bem-vindo à Escala do Videografismo','Aqui você acompanha a escala mensal publicada pelo gestor: dias de trabalho, plantões, folgas, feriados e férias. A plataforma mostra somente os meses liberados para a equipe.'],
  ['me','Sua escala em destaque','Sua identidade já vem vinculada ao acesso. No mês liberado, sua linha fica destacada e você acompanha seus dias, plantões e próximas férias.'],
  ['legend','Como ler a escala','O número na célula é o horário de entrada. Laranja é plantão, turquesa com casinha é home office, cinza é folga, roxo é férias e a coluna vermelha marca feriado. Clique em um dia para ver os detalhes.'],
- ['hours','Apontamentos de trabalho','A partir de 14/12/2026, registre pelo menos uma atividade em cada dia previsto de trabalho. Você pode fazer vários apontamentos no mesmo dia, por projeto e demanda. Quando preencher início e fim, o sistema soma a duração de cada atividade.'],
+ ['hours','Apontamentos de trabalho','A partir de 01/12/2026, registre pelo menos uma atividade em cada dia previsto de trabalho. Você pode fazer vários apontamentos no mesmo dia, por projeto e demanda. Quando preencher início e fim, o sistema soma a duração de cada atividade.'],
  ['draft','Seu rascunho fica protegido','Se fechar o modal sem querer, clicar fora ou pressionar Esc, o que você já preencheu fica salvo neste dispositivo. Ao abrir novamente o apontamento, o formulário recupera os dados para você continuar e concluir. O rascunho só é apagado depois que o apontamento é salvo com sucesso.'],
- ['take','Jornada, pendências e banco de horas','O sistema compara a soma dos apontamentos com a sua jornada diária. Se faltar registro ou horas, o dia aparece com atenção e o Cooke lembra no dia seguinte, sempre cobrando o dia anterior. Se passar da jornada, o excedente entra como crédito de horas extras e aparece nos relatórios. Dias anteriores a 14/12/2026 não são cobrados.']],
+ ['take','Jornada, pendências e banco de horas','O sistema compara a soma dos apontamentos com a sua jornada diária. Se faltar registro ou horas, o dia aparece com atenção e o Cooke lembra no dia seguinte, sempre cobrando o dia anterior. Se passar da jornada, o excedente entra como crédito de horas extras e aparece nos relatórios. Dias anteriores a 01/12/2026 não são cobrados.']],
  gestor:[
  ['grid','Painel do gestor','Você edita a escala, as pessoas, as jornadas e as férias. As alterações da escala são salvas e sincronizadas automaticamente com a equipe.'],
  ['edit','Edite qualquer dia','Clique numa célula para trocar o status, definir um horário especial ou ver quem pode cobrir um plantão. Só aquele dia muda.'],
  ['people','Pessoas, jornadas e férias','Em Pessoas você cadastra jornada, horário do plantão e férias por ano. Arraste um card ou uma linha para mudar a pessoa de grupo.'],
  ['hours','Apontamentos e jornada diária','Cada colaborador pode registrar várias atividades no mesmo dia. A plataforma soma os períodos informados e compara com a jornada prevista. Um dia incompleto indica que o registro precisa ser complementado; não significa, por si só, ausência de trabalho.'],
  ['draft','Rascunhos e continuidade','Se o modal de apontamento for fechado antes de salvar, os campos preenchidos são preservados no dispositivo e recuperados ao reabrir. O rascunho é removido somente depois da confirmação de gravação.'],
- ['sync','Banco de horas e relatórios','O excedente diário sobre a jornada é computado como crédito de horas extras. O Excel inclui Banco de horas e Detalhe diário; o PDF apresenta o resumo. A apuração começa em 14/12/2026.'],
+ ['sync','Banco de horas e relatórios','O excedente diário sobre a jornada é computado como crédito de horas extras. O Excel inclui Banco de horas e Detalhe diário; o PDF apresenta o resumo. A apuração começa em 01/12/2026.'],
  ['keys','Atalhos que poupam tempo','Shift+clique edita um intervalo, as setas navegam pela grade, T/F/P aplicam o status e Ctrl+Z desfaz. O botão ? reabre este guia.']]};
 let OB={i:0,role:'colab'};
 function onbKey(){return'esc-onb-'+(RO()?'colab-v3':'gestor-v2')}
@@ -5399,29 +5399,29 @@ function cpTabFC(sug){if(!sug.length)return'<div class="cpx-empty">'+IC('check',
   (x.sug?'<span class="cpx-sug"><b>'+dm(x.sug.date)+'</b> '+esc(x.sug.name)+(x.sug.state==='overdue'?' <em>vencido</em>':'')+'</span><button type="button" class="ap-tbtn primary" data-cplink="'+x.p.id+'" data-fc="'+x.date+'" data-src="'+x.sug.date+'">Vincular</button>':'<span class="cpx-sug none">Sem feriado trabalhado em aberto antes desta data</span>')+
   '<button type="button" class="ap-tbtn" data-cpother="'+x.p.id+'" data-fc="'+x.date+'">Escolher outro</button></div>').join('')+'</div>'}
 function cpTabFimDeAno(P){const rows=P.rows,cov=P.cov,wl=['Natal','Ano Novo'],cnt=[0,1].map(t=>rows.filter(r=>r.t===t).length);
- const rowsHTML=rows.map(r=>{const holidayHTML=r.worked.map(d=>{const h=holOn(pISO(d));return'<span class="cp-h" title="'+esc(h?h.name:'Feriado')+'">'+dm(d)+'</span>'}).join(''),daysHTML=r.days.map((d,i)=>{const src=r.pending[i],h=src?holOn(pISO(src)):null;return'<span class="cp-d" title="'+(src?'Compensa '+esc(h?h.name:'feriado')+' de '+dm(src):'')+'">'+WD[pISO(d).getDay()].toLowerCase()+' '+dm(d)+'</span>'}).join('');
-  const teamCell=r.t===-1?'<span class="cp-x">Sem disponibilidade nos dois blocos</span>':'<div class="seg cpx-seg">'+[0,1].map(t=>'<button type="button" class="'+(r.t===t?'on':'')+'" data-cpt="'+r.p.id+'" data-t="'+t+'" '+(!r.av[t]||r.fe[t]?'disabled title="De férias ou sem dia útil neste bloco"':r.wkd[t]?'title="Tem plantão no fim de semana deste bloco"':'')+'>'+wl[t]+(r.wkd[t]?' ·P':'')+'</button>').join('')+'</div>';
-  const note=r.left>0?'<span class="cp-x">'+(P.blocked?'vincule as FC sem origem primeiro':r.t===-1?'compensar depois':'+'+r.left+' a combinar (turno ficaria abaixo de '+CP.min+')')+'</span>':'';
-  return'<div class="cpx-yr" style="--g:var(--g'+r.g+')"><div class="cpx-pn"><i class="gd"></i><b>'+esc(r.p.name)+'</b><small>'+gshort(r.g)+'</small></div><div class="cpx-yc"><small>Feriados</small><div>'+holidayHTML+'</div></div><div class="cpx-yc n"><small>Créditos</small><b>'+r.cred+'</b>'+(r.given?'<em>'+r.given+' já vinculados</em>':'')+'</div><div class="cpx-yc"><small>Descansa no</small>'+teamCell+'</div><div class="cpx-yc wide"><small>Folgas propostas</small><div>'+(daysHTML||'<span class="cp-x">—</span>')+'</div>'+(r.t>=0&&r.cred?'<em class="cp-rest'+(r.rest<3?' low':'')+'">'+plural(r.rest,'dia','dias')+' de descanso no bloco</em>':'')+note+'</div></div>'}).join('');
+ const rowsHTML=rows.map(r=>{const holidayHTML=r.worked.map(d=>{const h=holOn(pISO(d));return'<span class="cp-h" title="'+esc(h?h.name:'Feriado')+'">'+dm(d)+'</span>'}).join(''),daysHTML=r.days.map(d=>'<span class="cp-d" title="Descanso integral · sem trabalho e sem plantão">'+WD[pISO(d).getDay()].toLowerCase()+' '+dm(d)+'</span>').join('');
+  const teamCell=r.t===-1?'<span class="cp-x">Sem bloco definido</span>':'<div class="seg cpx-seg">'+[0,1].map(t=>'<button type="button" class="'+(r.t===t?'on':'')+'" data-cpt="'+r.p.id+'" data-t="'+t+'" '+(r.fe[t]?'disabled title="Pessoa de férias neste bloco"':'')+'>'+wl[t]+'</button>').join('')+'</div>';
+  const note=r.g==='E'?'<span class="cp-x">Coordenação · cobertura alternada</span>':'';
+  return'<div class="cpx-yr" style="--g:var(--g'+r.g+')"><div class="cpx-pn"><i class="gd"></i><b>'+esc(r.p.name)+'</b><small>'+gshort(r.g)+'</small></div><div class="cpx-yc"><small>Feriados trabalhados</small><div>'+(holidayHTML||'<span class="cp-x">—</span>')+'</div></div><div class="cpx-yc n"><small>Créditos</small><b>'+r.cred+'</b>'+(r.given?'<em>'+r.given+' já vinculados</em>':'')+'</div><div class="cpx-yc"><small>Descansa no</small>'+teamCell+'</div><div class="cpx-yc wide"><small>Semana inteira · 7 dias</small><div>'+(daysHTML||'<span class="cp-x">—</span>')+'</div>'+(r.t>=0?'<em class="cp-rest">'+plural(r.rest,'dia','dias')+' de descanso integral</em>':'')+note+'</div></div>'}).join('');
  const holChips=CP.hs.map((h,i)=>'<label class="cp-chip'+(h.on?' on':'')+'"><input type="checkbox" data-cph="'+i+'" '+(h.on?'checked':'')+'>'+dm(h.d)+' '+esc(h.name)+'</label>').join('');
- const covHTML=cov.map((c,i)=>(i===6?'<i class="cp-sep"></i>':'')+'<div class="cp-day'+(holOn(c.d)?' hol':'')+(c.win?' win':'')+(c.m<CP.min||c.t<CP.min?' low':'')+'" title="'+c.n+' trabalhando · '+c.off+' de folga compensada"><span>'+WD[c.d.getDay()]+' '+pad(c.d.getDate())+(holOn(c.d)?' ★':'')+'</span><b>'+c.n+'</b><small>'+(c.off?c.off+' FC':'—')+'</small><em><i>manhã '+c.m+'</i><i>tarde '+c.t+'</i></em></div>').join('');
- return'<p class="cpx-hint">Quem trabalhou nos feriados de novembro de '+CP.Y+' descansa no bloco do <b>Natal</b> ou do <b>Ano Novo</b>. O sistema divide cada grupo ao meio, propõe as folgas mais perto do feriado e nunca deixa um turno abaixo do mínimo.</p>'+
- '<div class="cpx-cfg"><div><small>Feriados de novembro</small><div class="cp-hs">'+(holChips||'<span class="cp-x">Nenhum feriado em novembro</span>')+'</div></div><div><small>Mínimo por turno</small><input type="number" min="1" max="20" value="'+CP.min+'" data-cpmin class="input"></div><div><small>Turmas</small><span class="cpx-tm"><b>'+cnt[0]+'</b> Natal · <b>'+cnt[1]+'</b> Ano Novo</span></div><button type="button" class="btn btn-sm btn-ghost" data-cpauto>'+IC('refresh',14)+'Redistribuir</button></div>'+
- (P.blocked?'<div class="cp-block-note">Há folgas FC sem origem neste período para quem tem crédito de novembro. Vincule-as antes de aplicar, para não compensar o mesmo feriado duas vezes. <button type="button" class="btn btn-sm btn-ghost" data-cptab="fc">Abrir FC sem origem</button></div>':'')+
- '<div class="cpx-yrs">'+(rowsHTML||'<div class="cpx-empty">'+IC('check',22)+'<b>Ninguém trabalhou nos feriados selecionados</b></div>')+'</div>'+
- (rows.length?'<div class="cpx-covt"><small>Cobertura nas duas semanas</small><span>manhã e tarde por dia · vermelho = abaixo do mínimo</span></div><div class="cp-cov">'+covHTML+'</div>':'')}
+ const covHTML=cov.map((c,i)=>(i===7?'<i class="cp-sep"></i>':'')+'<div class="cp-day'+(holOn(c.d)?' hol':'')+(c.m<CP.min||c.t<CP.min?' low':'')+'" title="'+c.n+' trabalhando · '+c.off+' em descanso integral"><span>'+WD[c.d.getDay()]+' '+pad(c.d.getDate())+(holOn(c.d)?' ★':'')+'</span><b>'+c.n+'</b><small>'+(c.off?c.off+' em descanso':'—')+'</small><em><i>manhã '+c.m+'</i><i>tarde '+c.t+'</i></em></div>').join('');
+ return'<p class="cpx-hint">A divisão A–D garante uma semana inteira de descanso: quem folga no Natal trabalha no Ano Novo, e vice-versa. Silvio e Bruno permanecem de férias. No grupo E, Dino descansa no Natal e Aércio Guedes no Ano Novo; Eyriam fica como prioridade para cobrir desfalques de plantão. Os créditos FC existentes são preservados, sem criar créditos novos.</p>'+
+ '<div class="cpx-cfg"><div><small>Feriados de novembro · referência de créditos</small><div class="cp-hs">'+(holChips||'<span class="cp-x">Nenhum feriado em novembro</span>')+'</div></div><div><small>Mínimo por turno</small><input type="number" min="1" max="20" value="'+CP.min+'" data-cpmin class="input"></div><div><small>Distribuição principal</small><span class="cpx-tm"><b>'+cnt[0]+'</b> Natal · <b>'+cnt[1]+'</b> Ano Novo</span></div><button type="button" class="btn btn-sm btn-ghost" data-cpauto>'+IC('refresh',14)+'Redistribuir</button></div>'+
+ '<div class="cp-block-note">As FC já registradas continuam como FC e mantêm seus vínculos. Os outros dias da semana de descanso serão marcados como F. Eyriam será priorizada nas sugestões de cobertura de plantão.</div>'+
+ '<div class="cpx-yrs">'+(rowsHTML||'<div class="cpx-empty">'+IC('check',22)+'<b>Ninguém elegível para a divisão</b></div>')+'</div>'+
+ (rows.length?'<div class="cpx-covt"><small>Cobertura nas duas semanas</small><span>pessoas e turnos disponíveis · vermelho = abaixo do mínimo</span></div><div class="cp-cov">'+covHTML+'</div>':'')}
 function renderComp(){if(!CP.tab)CP.tab='saldo';if(!CP.f)CP.f='abertos';if(!CP.span)CP.span='12m';
  const led=compLedger(),from=CP.span==='12m'?iso(addD(today(),-365)):'0000-00-00',rows=led.rows.filter(r=>r.date>=from),soon=iso(addD(today(),15)),sug=compSuggest(led);
  const K={open:rows.filter(r=>r.state==='pending').length,soon:rows.filter(r=>r.state==='pending'&&r.due<=soon).length,over:rows.filter(r=>r.state==='overdue').length,done:rows.filter(r=>r.state==='done'||r.state==='late').length,fc:sug.length};
- const P=CP.tab==='fimdeano'?compPlan():null,tot=P?P.rows.reduce((s,r)=>s+r.days.length,0):0;
+ const P=CP.tab==='fimdeano'?compPlan():null,tot=P?P.rows.filter(r=>r.t===0||r.t===1).length:0;
  const nP=new Set(rows.filter(r=>r.state==='pending'||r.state==='overdue').map(r=>r.p.id)).size,tabs=[['saldo','Por pessoa',nP],['feriados','Por feriado',0],['fc','FC sem origem',K.fc],['fimdeano','Fim de ano',0]];
  const body=CP.tab==='saldo'?cpTabSaldo(rows,led.legacy):CP.tab==='feriados'?cpTabFeriados(rows):CP.tab==='fc'?cpTabFC(sug):cpTabFimDeAno(P);
  const m=document.getElementById('modal');m.classList.add('wide','cpx');
- m.innerHTML='<div class="cpx-head"><div><h2>Compensações de feriado</h2><p>Para esta implantação, entram somente feriados trabalhados a partir de <b>01/11/2026</b>. A nova escala 5x2 passa a valer em <b>14/12/2026</b>. Cada crédito elegível gera uma folga a compensar em até dois meses.</p></div><div class="seg cpx-span"><button type="button" class="'+(CP.span==='12m'?'on':'')+'" data-cpspan="12m">12 meses</button><button type="button" class="'+(CP.span==='tudo'?'on':'')+'" data-cpspan="tudo">Tudo</button></div></div>'+
+ m.innerHTML='<div class="cpx-head"><div><h2>Compensações de feriado</h2><p>Para esta implantação, entram somente feriados trabalhados a partir de <b>01/11/2026</b>. A nova escala 5x2 passa a valer em <b>01/12/2026</b>. Cada crédito elegível gera uma folga a compensar em até dois meses.</p></div><div class="seg cpx-span"><button type="button" class="'+(CP.span==='12m'?'on':'')+'" data-cpspan="12m">12 meses</button><button type="button" class="'+(CP.span==='tudo'?'on':'')+'" data-cpspan="tudo">Tudo</button></div></div>'+
  '<div class="cpx-kpis"><div><b>'+K.open+'</b><span>A compensar</span><small>'+(K.soon?K.soon+' vencem em 15 dias':'dentro do prazo')+'</small></div><div class="'+(K.over?'bad':'')+'"><b>'+K.over+'</b><span>Vencidos</span><small>passaram dos 2 meses</small></div><div class="ok"><b>'+K.done+'</b><span>Compensados</span><small>'+(CP.span==='12m'?'nos últimos 12 meses':'desde o início')+'</small></div><div class="'+(K.fc?'warn':'')+'"><b>'+K.fc+'</b><span>FC sem origem</span><small>folgas para vincular</small></div></div>'+
  '<div class="cpx-tabs" role="tablist">'+tabs.map(([k,l,n])=>'<button type="button" role="tab" class="'+(CP.tab===k?'on':'')+'" data-cptab="'+k+'">'+l+(n?'<em>'+n+'</em>':'')+'</button>').join('')+'</div>'+
  '<div class="cpx-body">'+body+'</div>'+
- '<div class="mfoot cpx-foot"><span class="cp-sum">'+(P?plural(tot,'folga proposta','folgas propostas')+(P.blocked?' · vincule as FC sem origem antes de aplicar':''):'Alterações aqui entram na escala e podem ser desfeitas com Ctrl+Z.')+'</span><button type="button" class="btn btn-ghost" data-mv="cancel">Fechar</button>'+(P?'<button type="button" class="btn btn-primary" data-cpapply '+(tot&&!P.blocked?'':'disabled')+'>Aplicar na escala</button>':'')+'</div>'}
+ '<div class="mfoot cpx-foot"><span class="cp-sum">'+(P?plural(tot,'pessoa com descanso integral','pessoas com descanso integral')+' · FC existentes preservadas':'Alterações aqui entram na escala e podem ser desfeitas com Ctrl+Z.')+'</span><button type="button" class="btn btn-ghost" data-mv="cancel">Fechar</button>'+(P?'<button type="button" class="btn btn-primary" data-cpapply '+(tot&&!P.blocked?'':'disabled')+'>Aplicar na escala</button>':'')+'</div>'}
 function cpSetClosed(pid,src,on){const p=S.people.find(x=>x.id===pid);if(!p)return;const h=holOn(pISO(src));
  commit(()=>{S.comp=normComp(S.comp||{});const k=compLinkKey(p,src);if(on)S.comp.closed[k]={at:todayISO(),by:cpWho(),why:'baixa manual'};else delete S.comp.closed[k]},p.name+' · '+(h?h.name:'feriado')+' de '+dm(src)+(on?' baixado':' reaberto'))}
 document.getElementById('mbg').addEventListener('click',e=>{if(!CP||FCA)return;const t=e.target,el=s=>t.closest(s);let x;
