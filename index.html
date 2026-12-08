@@ -2165,7 +2165,7 @@ html{scroll-behavior:auto!important}
 <main>
 <section class="view on" id="v-escala">
   <div class="vhead">
-    <div><h1>Escala mensal</h1><p>Escala 5x2 válida a partir de 01/12/2026 · Semanas de segunda a domingo · 3 plantonistas no sábado e 3 no domingo</p></div>
+    <div><h1>Escala mensal</h1><p>Escala 5x2 válida a partir de 14/12/2026 · Semanas de segunda a domingo · 3 plantonistas no sábado e 3 no domingo</p></div>
     <div class="monthnav">
       <div class="relbox gonly" id="relbox"></div>
       <button class="btn btn-ghost btn-icon" data-nav="-1" aria-label="Mês anterior" title="Mês anterior (←)"><svg class="i"><use href="#i-left"></use></svg></button>
@@ -3836,7 +3836,7 @@ async function openHoursEntry(date,id,forPerson){
  const manager=hoursManager(),personId=HRS.profile.person_id;let record=null;
  if(id){const found=await HRS.client.from('time_entries').select('id,person_id,project_id,work_date,task,start_time,end_time,projects(name)').eq('id',id).maybeSingle();if(found.error||!found.data)return toast(found.error&&found.error.message||'Apontamento não encontrado.');record=found.data}
  const entryDate=record?record.work_date:(date||todayISO());
- if(entryDate<HOURS_START_DATE)return toast('A escala 5x2 e os apontamentos começam em 01/12/2026. Datas anteriores permanecem apenas como histórico.');
+ if(entryDate<HOURS_START_DATE)return toast('Os apontamentos estão liberados a partir de 01/12/2026. Datas anteriores permanecem apenas como histórico.');
  if(!manager&&entryDate>todayISO())return toast('Você só pode fazer apontamentos até o dia de hoje.');
  try{if(await hoursIsDateClosed(entryDate))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(e){return toast(e.message||'Não foi possível verificar o fechamento do mês.')}
  if(!manager&&!personId)return toast('Seu acesso ainda não está vinculado a uma pessoa.');
@@ -4296,7 +4296,7 @@ function hoursProjectName(id){const p=HRS.projects.find(x=>x.id===id);return p?p
 async function submitHoursEntry(e){
  e.preventDefault();if(!hoursSigned())return;
  const date=document.getElementById('heDate').value,id=document.getElementById('heId').value;
- if(date<HOURS_START_DATE)return toast('A escala 5x2 e os apontamentos começam em 01/12/2026. Datas anteriores permanecem apenas como histórico.');
+ if(date<HOURS_START_DATE)return toast('Os apontamentos estão liberados a partir de 01/12/2026. Datas anteriores permanecem apenas como histórico.');
  if(!hoursManager()&&date>todayISO())return toast('Você só pode registrar apontamentos até o dia de hoje.');
  try{if(await hoursIsDateClosed(date))return toast('Esta competência está fechada. Solicite a reabertura ao gestor de horas.')}catch(err){return toast(err.message||'Não foi possível verificar o fechamento do mês.')}
  const person_id=hoursManager()?(document.getElementById('hePerson')?.value||HRS.profile.person_id):HRS.profile.person_id;
