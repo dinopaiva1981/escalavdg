@@ -2898,7 +2898,7 @@ let GVIEW='semana';try{GVIEW=localStorage.getItem('esc-gview')||'semana'}catch(e
 function wkStart(){const t=today();if(!V.wk){const inM=t.getFullYear()===V.y&&t.getMonth()===V.m;V.wk=iso(wStart(inM?t:D(V.y,V.m,1)))}return V.wk}
 function viradaDays(){const last=D(V.y,V.m,dim(V.y,V.m)),s=wStart(addD(last,-9));return[...Array(21)].map((_,i)=>addD(s,i))}
 function virStep(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}V.dir=n;V.enter=true;save(1);closePop();renderEscala()}
-function setGView(v){if(v==='virada'&&GVIEW!=='virada'){const t=today();if(t.getFullYear()===V.y&&t.getMonth()===V.m&&t.getDate()<=10){V.m--;if(V.m<0){V.m=11;V.y--}save(1)}}GVIEW=v;try{localStorage.setItem('esc-gview',v)}catch(e){}autoKey='';V.enter=true;closePop();renderEscala()}
+function setGView(v){GVIEW=v;try{localStorage.setItem('esc-gview',v)}catch(e){}autoKey='';V.enter=true;closePop();renderEscala()}
 function wkStep(n){const w=addD(pISO(wkStart()),7*n),mid=addD(w,3);V.wk=iso(w);if(mid.getMonth()!==V.m||mid.getFullYear()!==V.y){V.y=mid.getFullYear();V.m=mid.getMonth();save(1)}V.dir=n;V.enter=true;closePop();renderEscala()}
 function renderWkNav(days){const el=document.getElementById('wknav');if(!el)return;document.querySelectorAll('#gviewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.gview===GVIEW));
  const more=document.getElementById('gmore');if(more)more.hidden=GVIEW!=='semana';
@@ -5853,7 +5853,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=document.g
 (function(){const _r=renderOnb;renderOnb=function(){_r.apply(this,arguments);const b=document.querySelector('#onb .onb-dots');if(b&&!document.querySelector('#onb [data-tutvideo]'))b.insertAdjacentHTML('beforebegin','<button type="button" class="onb-video" data-tutvideo><span class="onb-play">'+IC('arrow',14)+'</span><span><b>Ver o vídeo da plataforma</b><small>1 minuto · tudo o que ela faz</small></span></button>')}})();
 
 /* ============ Momentos: efeitos ao vivo, kits, toca aqui, gadget da semana ============ */
-const MOM={ch:null,ready:false,connecting:null,kits:[],kitsLocal:true,lastFire:0,lastHi:0,P:[],run:false,cv:null,cx:null,W:0,H:0,dpr:1,cache:{},bubPending:0,bubTotal:null,mood:null,cacada:null,panel:false,g:null};
+const MOM={ch:null,ready:false,connecting:null,kits:[],kitsLocal:true,lastFire:0,lastHi:0,P:[],run:false,cv:null,cx:null,W:0,H:0,dpr:1,cache:{},bubPending:0,bubTotal:null,mood:null,cacada:null,panel:false,g:null,queue:[],queueRunning:false,queueTimer:null};
 const MOM_FX=[['float','Flutuar'],['rain','Chuva'],['burst','Explosão'],['stamp','Gigante'],['fireworks','Fogos'],['parade','Desfile']];
 const MOM_DEFAULT=[{name:'Sextou',emojis:'🍕🍻🎶😎',fx:'rain',phrase:'Bom fim de semana, time!'},{name:'Fechamento batido',emojis:'🏆✨🥇',fx:'stamp',phrase:'Todo mundo apontou!'},{name:'Aniversário',emojis:'🎂🎈🎁🥳',fx:'float',phrase:'Parabéns!'},{name:'Pausa pro café',emojis:'☕🍪🥐',fx:'parade',phrase:'10 minutinhos?'},{name:'Dia de jogo',emojis:'⚽🟢🟡🥅',fx:'burst',phrase:'Golaço!'},{name:'Mandaram bem',emojis:'🙌🔥✨',fx:'burst',phrase:'Que entrega, time!'}].map((k,i)=>Object.assign({id:'local-'+i,active:true,sort:i},k));
 const momSplit=s=>{try{return[...new Intl.Segmenter('pt',{granularity:'grapheme'}).segment(String(s||''))].map(x=>x.segment).filter(x=>x.trim())}catch(e){return Array.from(String(s||'')).filter(x=>x.trim())}};
@@ -5884,8 +5884,8 @@ const MOM_PLAY={
  fireworks(es){let n=0;const go=()=>{const x=momRand(MOM.W*.15,MOM.W*.85),y=momRand(MOM.H*.15,MOM.H*.45);for(let i=0;i<44;i++){const a=i/44*6.283,v=momRand(220,380);momAdd({kind:'dot',col:momPick(MOM_COLS),x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:180,drag:.97,s:momRand(2,4),life:momRand(1.2,1.8)})}momAdd({e:momPick(es),x,y,s:60,life:1.2,vy:-20});if(++n<6)setTimeout(go,momRand(220,420))};go()},
  parade(es){for(let i=0;i<9;i++)momAdd({e:i%3===0?es[0]:momPick(es),x:-80-i*110,y:MOM.H-90-(i%2)*30,vx:300,s:i%3===0?90:56,life:9})},
  snow(){for(let i=0;i<90;i++)momAdd({e:momPick(['❄️','❄️','✨']),x:momRand(0,MOM.W),y:momRand(-MOM.H,-20),vy:momRand(40,110),wob:momRand(30,70),wf:momRand(.5,1.5),ph:momRand(0,6),s:momRand(14,32),life:13,vr:momRand(-.5,.5)})}};
-function momPlay(fx,emojis,text){if(document.hidden)return;momCanvas();const es=momSplit(emojis);const list=es.length?es:['🎉','✨'];
- if(RM||momMuted()){toast((list[0]||'')+' '+(text||'Momento da equipe'));return}(MOM_PLAY[fx]||MOM_PLAY.burst)(list,text)}
+function momPlay(fx,emojis,text){if(document.hidden)return false;momCanvas();const es=momSplit(emojis);const list=es.length?es:['🎉','✨'];
+ if(RM||momMuted()){toast((list[0]||'')+' '+(text||'Momento da equipe'));return true}(MOM_PLAY[fx]||MOM_PLAY.burst)(list,text);return true}
 /* ---- ao vivo (canal do Supabase, sem tabela) ---- */
 function momConnect(){
  if(MOM.ready&&MOM.ch)return Promise.resolve(true);
@@ -5911,10 +5911,11 @@ const momCursorKey=()=> 'esc-mom-cursor-'+((HRS.profile&&HRS.profile.auth_user_i
 function momCursor(){try{return Number(localStorage.getItem(momCursorKey())||0)}catch(e){return 0}}
 function momSetCursor(id){if(!id)return;try{localStorage.setItem(momCursorKey(),String(Math.max(momCursor(),Number(id)||0)))}catch(e){}}
 async function momReplay(){
- if(document.hidden||!hoursSigned()||!HRS.client)return;
- const after=momCursor(),r=await HRS.client.from('moment_broadcasts').select('id,payload').gt('id',after).gt('created_at',new Date(Date.now()-30*864e5).toISOString()).order('id').limit(100);
+ if(!hoursSigned()||!HRS.client)return;
+ const after=momCursor(),r=await HRS.client.from('moment_broadcasts').select('id,payload').gt('id',after).gt('created_at',new Date(Date.now()-30*864e5).toISOString()).order('id').limit(500);
  if(r.error)return;
- for(const row of (r.data||[])){const p=Object.assign({},row.payload,{dbId:row.id,replay:true});momReceive(p);momSetCursor(row.id)}
+ for(const row of (r.data||[])){const p=Object.assign({},row.payload,{dbId:row.id,replay:true});momReceive(p)}
+ momQueueRun();
 }
 async function momSend(p){
  p=Object.assign({id:Math.random().toString(36).slice(2),at:Date.now(),fromName:momMyName(),fromId:HRS.profile&&HRS.profile.auth_user_id},p);
@@ -5929,9 +5930,12 @@ async function momSend(p){
   momReceive(p);
  }catch(e){toast('Não foi possível registrar/entregar o momento. Verifique a conexão e tente novamente.')}
 }
-function momReceive(p){if(!p||!p.fx||MOM_SEEN.has(p.id))return;MOM_SEEN.add(p.id);if(p.dbId)momSetCursor(p.dbId);const mine=p.fromId&&HRS.profile&&p.fromId===HRS.profile.auth_user_id;
- if(p.to){if(p.to===momMe()){momPlay('stamp',p.emojis||'🙌✨👏',p.text||('Toca aqui! · '+(p.fromName||'')));toast((p.fromName||'Alguém')+' mandou um toca aqui pra você')}else if(mine)toast('Toca aqui enviado para '+(p.toName||'a pessoa'));return}
- momPlay(p.fx,p.emojis,p.text);if(!mine)toast((p.fromName||'A gestão')+' mandou um momento: '+(p.name||p.text||''))}
+function momReceive(p){if(!p||!p.fx||MOM_SEEN.has(p.id))return;MOM_SEEN.add(p.id);MOM.queue.push(p);MOM.queue.sort((a,b)=>(Number(a.dbId)||Number.MAX_SAFE_INTEGER)-(Number(b.dbId)||Number.MAX_SAFE_INTEGER));momQueueRun()}
+function momQueueRun(){if(MOM.queueRunning||document.hidden||!hoursSigned()||!MOM.queue.length)return;MOM.queueRunning=true;const p=MOM.queue.shift(),mine=p.fromId&&HRS.profile&&p.fromId===HRS.profile.auth_user_id;
+ if(p.to){if(p.to===momMe()){momPlay('stamp',p.emojis||'🙌✨👏',p.text||('Toca aqui! · '+(p.fromName||'')));toast((p.fromName||'Alguém')+' mandou um toca aqui pra você')}else if(mine)toast('Toca aqui enviado para '+(p.toName||'a pessoa'))}
+ else{momPlay(p.fx,p.emojis,p.text);if(!mine)toast((p.fromName||'A gestão')+' mandou um momento: '+(p.name||p.text||''))}
+ if(p.dbId)momSetCursor(p.dbId);
+ MOM.queueTimer=setTimeout(()=>{MOM.queueRunning=false;momQueueRun()},p.replay?3500:900)}
 function momFireKit(k){if(!momIsMgr())return toast('Só a gestão dispara momentos para a equipe.');const now=Date.now();if(now-MOM.lastFire<12000)return toast('Calma! Espere alguns segundos para o próximo.');MOM.lastFire=now;momSend({fx:k.fx,emojis:k.emojis,text:k.phrase,name:k.name})}
 function momHighFive(pid){const p=S.people.find(x=>x.id===pid);if(!p)return toast('Escolha alguém.');if(pid===momMe())return toast('Toca aqui em você mesmo não vale 😄');const now=Date.now();if(now-MOM.lastHi<20000)return toast('Espere um pouquinho para o próximo toca aqui.');MOM.lastHi=now;momSend({fx:'stamp',emojis:'🙌✨👏',text:'Toca aqui, '+p.name.split(' ')[0]+'!',to:pid,toName:p.name.split(' ')[0]})}
 /* ---- kits (tabela moment_kits; sem ela, lista padrão) ---- */
@@ -6030,7 +6034,7 @@ function momAuto(){if(!hoursSigned())return;const t=today(),dd=pad(t.getDate())+
  const _go=go;go=function(tab){const o=_go.apply(this,arguments);setTimeout(()=>{momPill();momHide()},60);return o};
  let n=0;(function tick(){if(hoursSigned()&&S.people&&S.people.length){momConnect();momLoadKits().then(()=>{if(V.tab==='notificacoes')momPaint()});momPill();momHide();momAuto();setInterval(()=>{momPill();momAuto();if(!MOM.ready)momConnect()},60000)}else if(n++<90)setTimeout(tick,2000)})()})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MOM.panel)momPanel(false)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)momFlushBub()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){momFlushBub();if(MOM.queueTimer){clearTimeout(MOM.queueTimer);MOM.queueTimer=null;MOM.queueRunning=false}}else momQueueRun()});
 
 /* ============ secure startup ============ */
 ROLE='colab';fromPub();renderLegend();setThemeIcon();applyRole();
