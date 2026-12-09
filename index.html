@@ -211,7 +211,7 @@ tr.prow:hover .grip,.grip:focus-visible{opacity:1}
 .pname .m{font-size:10.5px;color:var(--mu);display:flex;gap:6px;align-items:center;white-space:nowrap;max-width:100%;overflow:hidden}
 .pname .m .fe{color:var(--vio-tx);font-weight:700}.pname .m .mv{color:var(--ac-ink);font-weight:700}
 .c{display:grid;place-items:center;width:100%;height:28px;border-radius:7px;font:800 10.5px var(--sans);position:relative;transition:box-shadow .15s,transform .15s var(--ease),filter .15s}
-.c:hover{box-shadow:0 0 0 1.5px var(--tx);transform:translateY(-1px);z-index:1}
+.c:hover{box-shadow:inset 0 0 0 1.5px var(--tx);transform:none;z-index:1}
 .c.ov:after{content:'';position:absolute;top:3px;right:3px;width:4px;height:4px;border-radius:50%;background:currentColor}
 .c.open{box-shadow:0 0 0 2px var(--ac);z-index:2}
 .c:focus-visible{outline:0;box-shadow:0 0 0 2px var(--tx);z-index:2}
@@ -3129,8 +3129,10 @@ document.addEventListener('click',e=>{if(e.target.closest('#notesH')){NOTES=!NOT
 function renderEscala(){renderLegend();renderMe();renderCover();renderRel();document.querySelectorAll('#cellSeg button').forEach(b=>b.classList.toggle('on',b.dataset.cellmode===CELLMODE));setLabel('mLabel',MONTHS[V.m]+' '+V.y);renderNow();renderKpis();renderHealth();renderNotes();renderSeg('grpSeg',V.grp,'grp',1);renderGrid()}
 // cruz de leitura (linha + coluna)
 (function(){const g=document.getElementById('grid');let th=null,tr=null;
- g.addEventListener('pointerover',e=>{const row=e.target.closest('tr.prow');if(!row){clear();return}const td=e.target.closest('td');if(td){const ix=td.cellIndex,h=g.tHead&&g.tHead.rows[0].cells[ix];if(h!==th){th&&th.classList.remove('xh');th=h&&ix>0&&ix<=dim(V.y,V.m)?h:null;th&&th.classList.add('xh')}}if(row!==tr){tr&&tr.classList.remove('xh');tr=row;tr.classList.add('xh')}});
- function clear(){th&&th.classList.remove('xh');tr&&tr.classList.remove('xh');th=tr=null}g.addEventListener('pointerleave',clear)})();
+ function clear(){if(th)th.classList.remove('xh');if(tr)tr.classList.remove('xh');th=tr=null}
+ function update(e){const el=document.elementFromPoint(e.clientX,e.clientY),row=el&&el.closest('#grid tbody tr.prow'),td=el&&el.closest('#grid tbody tr.prow td');if(row!==tr){if(tr)tr.classList.remove('xh');tr=row;if(tr)tr.classList.add('xh')}
+  const ix=td?td.cellIndex:-1,h=ix>0&&g.tHead?g.tHead.rows[0].cells[ix]:null,next=h&&ix<=dim(V.y,V.m)?h:null;if(next!==th){if(th)th.classList.remove('xh');th=next;if(th)th.classList.add('xh')}}
+ g.addEventListener('pointermove',update,{passive:true});g.addEventListener('pointerleave',clear)})();
 
 /* ============ popover ============ */
 let popT=null,anchorCell=null;
