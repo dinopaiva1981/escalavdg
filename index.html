@@ -178,7 +178,7 @@ main{max-width:1880px;margin:auto;padding:22px clamp(12px,2vw,32px) 70px}
 .s-CW{background:var(--cw);box-shadow:inset 0 2px var(--ac)}.s-HO{background:var(--HO-bg);color:var(--HO-tx)}
 
 /* grid */
-.tw{overflow:auto;max-height:calc(100vh - 200px);border-radius:0 0 var(--r) var(--r);container-type:inline-size;scroll-behavior:smooth}
+.tw{overflow:auto;max-height:calc(100vh - 200px);border-radius:0 0 var(--r) var(--r);scroll-behavior:smooth}
 table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:1080px;table-layout:fixed;font-size:12px}
 .grid th,.grid td{padding:3px 2px;text-align:center;border-bottom:1px solid var(--ln)}
 .grid thead th{position:sticky;top:0;z-index:3;background:var(--s2);padding:7px 1px 6px;font-weight:600;color:var(--mu);border-bottom:1px solid var(--ln2);transition:background-color .15s,color .15s}
@@ -218,7 +218,7 @@ tr.prow:hover .grip,.grip:focus-visible{opacity:1}
 .c .f{display:none}
 .c.hh{font:700 10.5px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .c.hx:before{content:'';position:absolute;top:0;left:0;width:0;height:0;border-style:solid;border-width:6px 6px 0 0;border-color:currentColor transparent transparent transparent;border-top-left-radius:6px;opacity:.85}
-@container (min-width:1650px){.c .s{display:none!important}.c .f{display:inline;font-size:9.5px;letter-spacing:.02em}}
+@media(min-width:1700px){#grid:not(.wkm) .c .s{display:none!important}#grid:not(.wkm) .c .f{display:inline;font-size:9.5px;letter-spacing:.02em}}
 .grid.enter tbody .c{animation:cin .5s var(--ease) both;animation-delay:calc(var(--x,0)*11ms + var(--y,0)*7ms)}
 @keyframes cin{from{opacity:0;transform:translateX(calc(var(--dir,1)*14px)) scale(.86)}}
 .c.bump{animation:bump .55s var(--spring)}
@@ -2188,6 +2188,9 @@ body:not(.nav-in) .meter i,body:not(.nav-in) .vb,body:not(.nav-in) .vbl,body:not
 /* responsividade */
 @media(max-width:900px){.grid.wkm .cname{width:190px}}
 @media(max-width:560px){.grid.wkm .cname,.grid .cname{width:118px}#grid .pname .n{font-size:13px}#grid .pname .m{font-size:10.5px}}
+/* largura explícita da coluna fixa da escala mensal */
+#grid:not(.wkm) col.cname{width:clamp(170px,14vw,230px)}
+@media(max-width:560px){#grid:not(.wkm) col.cname{width:118px}}
 @media(max-width:640px){
  .ap3 .ap-foot .ap-draftline{display:none}
  .ap3 .ap-foot-b [data-mv=cancel]{display:none}
