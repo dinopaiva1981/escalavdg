@@ -4276,8 +4276,8 @@ function admRows(){
  const q=ADM.q.trim().toLowerCase(),acc=(HRS.adminAccounts||[]).filter(a=>!q||(a.display_name+' '+hoursPersonName(a.person_id)+' '+admRole(a)).toLowerCase().includes(q));
  if(!(HRS.adminAccounts||[]).length)return'<div class="ap-empty"><span class="ap-empty-ic">'+IC('users',22)+'</span><b>Carregando contas…</b></div>';
  if(!acc.length)return'<div class="ap-empty"><b>Nenhuma conta encontrada</b><p>Tente outro nome.</p></div>';
- return acc.sort((a,b)=>(a.role==='admin_master'?-1:0)-(b.role==='admin_master'?-1:0)||(b.is_active-a.is_active)||a.display_name.localeCompare(b.display_name)).map(a=>{const person=a.person_id?hoursPersonName(a.person_id):'Sem vínculo';
-  return'<div class="adm-row'+(a.is_active?'':' off')+'">'+admAvatar(a)+'<div class="adm-row-t"><b>'+hEsc(a.display_name)+'</b><small>'+hEsc(person==='Pessoa removida'?'Sem vínculo':person)+'</small></div><span class="adm-role r-'+a.role+'">'+admRole(a)+'</span><div class="adm-perm">'+admPerms(a)+'</div><span class="pill '+(a.is_active?'ok':'warn')+'">'+(a.is_active?'Ativa':'Bloqueada')+'</span>'+
+ return acc.sort((a,b)=>(a.role==='admin_master'?-1:0)-(b.role==='admin_master'?-1:0)||(b.is_active-a.is_active)||a.display_name.localeCompare(b.display_name)).map(a=>{const person=a.person_id?hoursPersonName(a.person_id):'Sem vínculo',access=a.must_change_password?'Primeiro acesso pendente':a.last_sign_in_at?'Último acesso: '+new Date(a.last_sign_in_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Nunca acessou';
+  return'<div class="adm-row'+(a.is_active?'':' off')+'">'+admAvatar(a)+'<div class="adm-row-t"><b>'+hEsc(a.display_name)+'</b><small>'+hEsc(person==='Pessoa removida'?'Sem vínculo':person)+' · '+hEsc(access)+'</small></div><span class="adm-role r-'+a.role+'">'+admRole(a)+'</span><div class="adm-perm">'+admPerms(a)+'</div><span class="pill '+(a.is_active?'ok':'warn')+'">'+(a.is_active?'Ativa':'Bloqueada')+'</span>'+
   (a.role==='admin_master'?'<span class="adm-prot">'+IC('lock',13)+'Protegida</span>':'<button type="button" class="btn btn-ghost btn-sm" data-admin-manage="'+hEsc(a.auth_user_id)+'">Gerenciar</button>')+'</div>'}).join('');
 }
 function openAdminEdit(id){
@@ -4292,7 +4292,8 @@ function openAdminEdit(id){
  '<div class="adm-quick"><span class="adm-quick-h">Ações da conta</span>'+
  '<button type="button" class="adm-q" data-admin-code="'+hEsc(id)+'">'+IC('key',16)+'<span><b>Alterar código de acesso</b><small>A senha atual continua valendo.</small></span>'+IC('right',14)+'</button>'+
  '<button type="button" class="adm-q" data-admin-reset="'+hEsc(id)+'">'+IC('reset',16)+'<span><b>Redefinir senha</b><small>Gera uma senha temporária nova.</small></span>'+IC('right',14)+'</button>'+
- '<button type="button" class="adm-q '+(a.is_active?'danger':'')+'" data-admin-active="'+hEsc(id)+'" data-active="'+(a.is_active?'1':'0')+'">'+IC(a.is_active?'lock':'check',16)+'<span><b>'+(a.is_active?'Bloquear acesso':'Reativar acesso')+'</b><small>'+(a.is_active?'A pessoa não consegue mais entrar.':'A pessoa volta a entrar com o mesmo código.')+'</small></span>'+IC('right',14)+'</button></div>';
+ '<button type="button" class="adm-q '+(a.is_active?'danger':'')+'" data-admin-active="'+hEsc(id)+'" data-active="'+(a.is_active?'1':'0')+'">'+IC(a.is_active?'lock':'check',16)+'<span><b>'+(a.is_active?'Bloquear acesso':'Reativar acesso')+'</b><small>'+(a.is_active?'A pessoa não consegue mais entrar.':'A pessoa volta a entrar com o mesmo código.')+'</small></span>'+IC('right',14)+'</button>'+
+ '<button type="button" class="adm-q danger" data-admin-delete="'+hEsc(id)+'">'+IC('trash',16)+'<span><b>Excluir conta definitivamente</b><small>Remove o acesso e os vínculos de autenticação. A pessoa permanece na escala.</small></span>'+IC('right',14)+'</button></div>';
  document.getElementById('mbg').classList.add('on');
 }
 /* ---- backups ---- */
@@ -4633,9 +4634,12 @@ async function saveAdminPermissions(e){
 async function adminAccountAction(action,id,active){
  if(!isAdminMaster())return;const a=(HRS.adminAccounts||[]).find(x=>x.auth_user_id===id);if(!a)return;
  if(action==='active'&&!confirm((active?'Reativar':'Bloquear')+' o acesso de '+a.display_name+'?'))return;
- if(action==='reset_password'&&!confirm('Gerar nova senha temporária para '+a.display_name+'? A senha atual deixará de funcionar.'))return;
- try{if(action==='active'){await adminApi({action:'active',auth_user_id:id,is_active:!active});closeModal();await adminRefreshAccounts();toast(active?'Conta bloqueada.':'Conta reativada.')}
-  else if(action==='reset_password'){const d=await adminApi({action:'reset_password',auth_user_id:id});adminCredentialCard('Senha temporária redefinida',{temporary_password:d.temporary_password},'O código de acesso permanece o mesmo. O usuário deverá trocar a senha ao entrar.')}
+ if(action==='reset_password'&&!confirm('Gerar uma nova senha temporária para '+a.display_name+'? A senha atual deixará de funcionar. Use apenas uma vez e entregue a senha exibida ao usuário.'))return;
+ if(action==='delete'&&!confirm('Excluir definitivamente a conta de '+a.display_name+'?\n\nA pessoa continuará cadastrada na escala, mas o acesso, o perfil de autenticação e as notificações vinculadas serão removidos. Esta ação não pode ser desfeita.'))return;
+ try{
+  if(action==='active'){await adminApi({action:'active',auth_user_id:id,is_active:!active});closeModal();await adminRefreshAccounts();toast(active?'Conta bloqueada.':'Conta reativada.')}
+  else if(action==='reset_password'){const d=await adminApi({action:'reset_password',auth_user_id:id});adminCredentialCard('Senha temporária redefinida',{temporary_password:d.temporary_password},'O código de acesso permanece o mesmo. Entregue esta senha ao usuário; ela só será exibida agora. O primeiro acesso exigirá a troca da senha.')}
+  else if(action==='delete'){await adminApi({action:'delete',auth_user_id:id});closeModal();await adminRefreshAccounts();toast('Conta excluída. O cadastro da pessoa na escala foi preservado.')}
  }catch(err){toast(err.message||'Não foi possível executar a ação.')}
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-password-toggle]');if(!t)return;const input=document.getElementById(t.dataset.passwordToggle);if(!input)return;const show=input.type==='password';input.type=show?'text':'password';t.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');t.title=show?'Ocultar senha':'Mostrar senha'});
@@ -4648,6 +4652,7 @@ document.addEventListener('click',e=>{
  const code=e.target.closest('[data-admin-code]');if(code)return openAdminCodeEdit(code.dataset.adminCode);
  const reset=e.target.closest('[data-admin-reset]');if(reset)return adminAccountAction('reset_password',reset.dataset.adminReset);
  const active=e.target.closest('[data-admin-active]');if(active)return adminAccountAction('active',active.dataset.adminActive,active.dataset.active==='1');
+ const del=e.target.closest('[data-admin-delete]');if(del)return adminAccountAction('delete',del.dataset.adminDelete);
  if(e.target.closest('[data-admin-credential-close]')){const el=document.getElementById('adminCredentials');if(el)el.hidden=true}
 });
 
@@ -5877,7 +5882,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=document.g
 (function(){const _r=renderOnb;renderOnb=function(){_r.apply(this,arguments);const b=document.querySelector('#onb .onb-dots');if(b&&!document.querySelector('#onb [data-tutvideo]'))b.insertAdjacentHTML('beforebegin','<button type="button" class="onb-video" data-tutvideo><span class="onb-play">'+IC('arrow',14)+'</span><span><b>Ver o vídeo da plataforma</b><small>1 minuto · tudo o que ela faz</small></span></button>')}})();
 
 /* ============ Momentos: efeitos ao vivo, kits, toca aqui, gadget da semana ============ */
-const MOM={ch:null,ready:false,connecting:null,kits:[],kitsLocal:true,lastFire:0,lastHi:0,P:[],run:false,cv:null,cx:null,W:0,H:0,dpr:1,cache:{},bubPending:0,bubTotal:null,mood:null,cacada:null,panel:false,g:null,queue:[],queueRunning:false,queueTimer:null,compact:false,compactTimer:null,online:[]};
+const MOM={ch:null,ready:false,connecting:null,kits:[],kitsLocal:true,lastFire:0,lastHi:0,P:[],run:false,cv:null,cx:null,W:0,H:0,dpr:1,cache:{},bubPending:0,bubTotal:null,mood:null,cacada:null,panel:false,g:null,queue:[],queueRunning:false,queueTimer:null,compact:false,compactTimer:null,online:[],saveTimers:{},saveSeq:{}};
 const MOM_FX=[['float','Flutuar'],['rain','Chuva'],['burst','Explosão'],['stamp','Gigante'],['fireworks','Fogos'],['parade','Desfile']];
 const MOM_DEFAULT=[{name:'Sextou',emojis:'🍕🍻🎶😎',fx:'rain',phrase:'Bom fim de semana, time!'},{name:'Fechamento batido',emojis:'🏆✨🥇',fx:'stamp',phrase:'Todo mundo apontou!'},{name:'Aniversário',emojis:'🎂🎈🎁🥳',fx:'float',phrase:'Parabéns!'},{name:'Pausa pro café',emojis:'☕🍪🥐',fx:'parade',phrase:'10 minutinhos?'},{name:'Dia de jogo',emojis:'⚽🟢🟡🥅',fx:'burst',phrase:'Golaço!'},{name:'Mandaram bem',emojis:'🙌🔥✨',fx:'burst',phrase:'Que entrega, time!'}].map((k,i)=>Object.assign({id:'local-'+i,active:true,sort:i},k));
 const momSplit=s=>{try{return[...new Intl.Segmenter('pt',{granularity:'grapheme'}).segment(String(s||''))].map(x=>x.segment).filter(x=>x.trim())}catch(e){return Array.from(String(s||'')).filter(x=>x.trim())}};
@@ -5982,22 +5987,53 @@ function momCardHTML(){if(!hoursSigned())return'';const mgr=momIsMgr(),kits=MOM.
   (mgr?'<div class="mom-kits">'+kits.map(k=>'<button type="button" class="mom-kit" data-mom-kit="'+hEsc(k.id)+'" title="'+hEsc(k.phrase||'')+'"><span>'+hEsc(momSplit(k.emojis)[0]||'✨')+'</span><b>'+hEsc(k.name)+'</b></button>').join('')+'</div><div class="mom-mgr-actions"><button type="button" class="btn btn-ghost btn-sm" data-mom-panel>✨ Gadget da semana</button><button type="button" class="btn btn-ghost btn-sm mom-edit" data-mom-edit>'+IC('edit',14)+'Editar kits</button></div>':'')+
   '<div class="mom-hi"><span>Toca aqui</span><div><select class="input" id="momHiTo"><option value="">Mandar para…</option>'+ppl.map(p=>'<option value="'+p.id+'">'+hEsc(p.name)+'</option>').join('')+'</select><button type="button" class="btn btn-primary btn-sm" data-mom-hi>🙌</button></div></div></section>'}
 function momPaint(){const side=document.querySelector('#notificationsPanel .nt-side');if(!side)return;let s=document.getElementById('momSlot');if(!s){s=document.createElement('div');s.id='momSlot';side.prepend(s)}s.innerHTML=momCardHTML()}
+function momKitRowHTML(k){
+ const id=String(k.id),isNew=id==='new',local=MOM.kitsLocal;
+ return '<div class="mom-row" data-mom-row="'+hEsc(id)+'"><input class="input mom-em" data-k="emojis" value="'+hEsc(k.emojis||'')+'" maxlength="40" aria-label="Emojis"><input class="input" data-k="name" value="'+hEsc(k.name||'')+'" maxlength="40" placeholder="Nome do kit"><select class="input" data-k="fx">'+MOM_FX.map(([v,l])=>'<option value="'+v+'"'+(k.fx===v?' selected':'')+'>'+l+'</option>').join('')+'</select><input class="input" data-k="phrase" value="'+hEsc(k.phrase||'')+'" maxlength="80" placeholder="Frase curta (opcional)"><label class="mom-on"><input type="checkbox" data-k="active" '+(k.active!==false?'checked':'')+'>Ativo</label><div class="mom-ra">'+(isNew?'':'<button type="button" class="ap-tbtn" data-mom-test="'+hEsc(id)+'">Testar</button>')+(isNew||local?'':'<button type="button" class="ap-tbtn danger" data-mom-del="'+hEsc(id)+'" aria-label="Excluir kit">Excluir</button>')+'<span class="mom-save-state" data-mom-save-state="'+hEsc(id)+'">'+(isNew?'Preencha nome e emojis para criar':'Salvo')+'</span></div></div>';
+}
 function momOpenKits(){if(!momIsMgr())return;const m=document.getElementById('modal');m.className='modal wide mom-modal';
- const row=k=>'<div class="mom-row" data-mom-row="'+hEsc(k.id)+'"><input class="input mom-em" data-k="emojis" value="'+hEsc(k.emojis)+'" maxlength="40" aria-label="Emojis"><input class="input" data-k="name" value="'+hEsc(k.name)+'" maxlength="40" placeholder="Nome do kit"><select class="input" data-k="fx">'+MOM_FX.map(([v,l])=>'<option value="'+v+'"'+(k.fx===v?' selected':'')+'>'+l+'</option>').join('')+'</select><input class="input" data-k="phrase" value="'+hEsc(k.phrase||'')+'" maxlength="80" placeholder="Frase curta (opcional)"><label class="mom-on"><input type="checkbox" data-k="active" '+(k.active!==false?'checked':'')+'>Ativo</label><div class="mom-ra"><button type="button" class="ap-tbtn" data-mom-test="'+hEsc(k.id)+'">Testar</button>'+(MOM.kitsLocal?'':'<button type="button" class="ap-tbtn primary" data-mom-save="'+hEsc(k.id)+'">Salvar</button>'+apIconBtn('data-mom-del="'+hEsc(k.id)+'"','trash','Excluir',1))+'</div></div>';
- m.innerHTML='<h2>Kits de momentos</h2><p class="lead">Cada kit tem emojis, um efeito e uma frase. Troque quando quiser: datas, conquistas, piadas internas. O botão Testar mostra só para você.</p>'+
+ m.innerHTML='<h2>Kits de momentos</h2><p class="lead">As alterações são salvas automaticamente. O indicador mostra quando cada kit foi salvo. O botão Testar continua disponível para pré-visualizar.</p>'+
   (MOM.kitsLocal?'<div class="ap-note warn">'+IC('alert',15)+'<span>Os kits ainda não estão salvos no banco, então a equipe usa a lista padrão. Rode o arquivo <b>escala5x2_avisos_e_momentos.sql</b> no Supabase para poder criar e editar.</span></div>':'')+
-  '<div class="mom-rows">'+MOM.kits.map(row).join('')+(MOM.kitsLocal?'':row({id:'new',name:'',emojis:'',fx:'burst',phrase:'',active:true}))+'</div><div class="mfoot"><button type="button" class="btn btn-ghost" data-mv="cancel">Fechar</button></div>';
+  '<div class="mom-rows">'+MOM.kits.map(momKitRowHTML).join('')+(MOM.kitsLocal?'':momKitRowHTML({id:'new',name:'',emojis:'',fx:'burst',phrase:'',active:true}))+'</div><div class="mfoot"><button type="button" class="btn btn-ghost" data-mv="cancel">Fechar</button></div>';
  document.getElementById('mbg').classList.add('on')}
-function momRowVal(id){const r=document.querySelector('[data-mom-row="'+id+'"]');const g=k=>r.querySelector('[data-k="'+k+'"]');return{name:g('name').value.trim(),emojis:g('emojis').value.trim(),fx:g('fx').value,phrase:g('phrase').value.trim(),active:g('active').checked}}
-async function momSaveKit(id){const v=momRowVal(id);if(v.name.length<2)return toast('Dê um nome ao kit.');if(!momSplit(v.emojis).length)return toast('Coloque pelo menos um emoji.');
- const r=id==='new'?await HRS.client.from('moment_kits').insert(Object.assign(v,{sort:MOM.kits.length})):await HRS.client.from('moment_kits').update(v).eq('id',id);if(r.error)return toast(r.error.message||'Não foi possível salvar.');await momLoadKits();momOpenKits();momPaint();toast(id==='new'?'Kit criado.':'Kit salvo.')}
+function momRowVal(id){const r=document.querySelector('[data-mom-row="'+id+'"]');if(!r)return null;const g=k=>r.querySelector('[data-k="'+k+'"]');return{name:g('name').value.trim(),emojis:g('emojis').value.trim(),fx:g('fx').value,phrase:g('phrase').value.trim(),active:g('active').checked}}
+function momSaveState(id,message,error){const el=document.querySelector('[data-mom-save-state="'+id+'"]');if(el){el.textContent=message;el.classList.toggle('error',!!error);el.title=error||''}}
+function momQueueKitSave(id){
+ if(MOM.kitsLocal||!momIsMgr())return;
+ MOM.saveSeq[id]=(MOM.saveSeq[id]||0)+1;const seq=MOM.saveSeq[id];
+ clearTimeout(MOM.saveTimers[id]);momSaveState(id,'Alterações pendentes…');
+ MOM.saveTimers[id]=setTimeout(()=>momAutoSaveKit(id,seq),650);
+}
+async function momAutoSaveKit(id,seq){
+ const row=document.querySelector('[data-mom-row="'+id+'"]');if(!row)return;
+ const v=momRowVal(id);if(!v)return;
+ if(v.name.length<2||!momSplit(v.emojis).length){momSaveState(id,id==='new'?'Preencha nome e emojis para criar':'Nome e emojis são obrigatórios');return}
+ momSaveState(id,'Salvando…');
+ try{
+  if(id==='new'){
+   const r=await HRS.client.from('moment_kits').insert(Object.assign(v,{sort:MOM.kits.length})).select('id,name,emojis,fx,phrase,active,sort').single();
+   if(r.error)throw r.error;
+   const created=r.data;MOM.kits.push(created);const parent=row.parentNode;
+   row.outerHTML=momKitRowHTML(created)+momKitRowHTML({id:'new',name:'',emojis:'',fx:'burst',phrase:'',active:true});
+   momPaint();if((MOM.saveSeq.new||0)!==seq)momQueueKitSave(String(created.id));
+  }else{
+   const current=MOM.kits.find(k=>String(k.id)===String(id));
+   if(current&&current.name===v.name&&current.emojis===v.emojis&&current.fx===v.fx&&(current.phrase||'')===v.phrase&&current.active===v.active){momSaveState(id,'Salvo');return}
+   const r=await HRS.client.from('moment_kits').update(v).eq('id',id);if(r.error)throw r.error;
+   if(current)Object.assign(current,v);
+   if((MOM.saveSeq[id]||0)!==seq){momQueueKitSave(id);return}
+   momSaveState(id,'Salvo · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));momPaint();
+  }
+ }catch(e){momSaveState(id,'Falha ao salvar',e.message||'Verifique a conexão e tente novamente');toast('Não foi possível salvar o kit: '+(e.message||'erro'))}
+}
 async function momDelKit(id){const r=await HRS.client.from('moment_kits').delete().eq('id',id);if(r.error)return toast(r.error.message||'Não foi possível excluir.');await momLoadKits();momOpenKits();momPaint();toast('Kit excluído.')}
+document.addEventListener('input',e=>{const row=e.target.closest&&e.target.closest('[data-mom-row]');if(row&&e.target.matches('[data-k]'))momQueueKitSave(row.dataset.momRow)});
+document.addEventListener('change',e=>{const row=e.target.closest&&e.target.closest('[data-mom-row]');if(row&&e.target.matches('[data-k]'))momQueueKitSave(row.dataset.momRow)});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let x;
  if(x=t.closest('[data-mom-kit]')){const k=MOM.kits.find(k=>String(k.id)===x.dataset.momKit);if(k)momFireKit(k);return}
  if(t.closest('[data-mom-edit]'))return momOpenKits();
  if(t.closest('[data-mom-hi]')){const v=document.getElementById('momHiTo')?.value;return momHighFive(v)}
- if(x=t.closest('[data-mom-test]')){const v=momRowVal(x.dataset.momTest);momPlay(v.fx,v.emojis,v.phrase);return}
- if(x=t.closest('[data-mom-save]'))return momSaveKit(x.dataset.momSave);
+ if(x=t.closest('[data-mom-test]')){const v=momRowVal(x.dataset.momTest);if(v)momPlay(v.fx,v.emojis,v.phrase);return}
  if(x=t.closest('[data-mom-del]')){if(x.dataset.ask){return momDelKit(x.dataset.momDel)}x.dataset.ask='1';x.classList.add('danger');toast('Clique de novo para excluir o kit.');return}});
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-mom-mute]')){try{localStorage.setItem('esc-mom-mute',e.target.checked?'0':'1')}catch(x){}toast(e.target.checked?'Animações ligadas.':'Animações silenciadas neste aparelho.')}});
 
