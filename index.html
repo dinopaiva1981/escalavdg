@@ -6053,6 +6053,34 @@ function momAuto(){if(!hoursSigned())return;const t=today(),dd=pad(t.getDate())+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MOM.panel)momPanel(false)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){momFlushBub();if(MOM.queueTimer){clearTimeout(MOM.queueTimer);MOM.queueTimer=null;MOM.queueRunning=false}}else momQueueRun()});
 
+/* ============ preservação de rolagem em atualizações de interface ============ */
+(function(){
+ function scrollSnapshot(){
+  const snap={x:window.scrollX||0,y:window.scrollY||0,tab:typeof V!=='undefined'?V.tab:null,items:[]};
+  document.querySelectorAll('*').forEach((el)=>{
+   if(el===document.body||el===document.documentElement)return;
+   if(el.scrollHeight<=el.clientHeight+2&&el.scrollWidth<=el.clientWidth+2&&el.scrollTop===0&&el.scrollLeft===0)return;
+   let selector='';
+   if(el.id)selector='#'+CSS.escape(el.id);
+   else if(el.classList&&el.classList.length)selector='.'+[...el.classList].map(x=>CSS.escape(x)).join('.');
+   if(!selector)return;
+   let index=0;try{index=[...document.querySelectorAll(selector)].indexOf(el)}catch(e){return}
+   snap.items.push({selector,index,top:el.scrollTop,left:el.scrollLeft});
+  });
+  return snap;
+ }
+ function restoreScroll(snap){
+  if(!snap||snap.tab!==(typeof V!=='undefined'?V.tab:null))return;
+  window.scrollTo(snap.x,snap.y);
+  snap.items.forEach(o=>{try{const el=document.querySelectorAll(o.selector)[o.index];if(el){el.scrollTop=o.top;el.scrollLeft=o.left}}catch(e){}});
+ }
+ function protect(name){
+  const original=window[name];if(typeof original!=='function'||original.__scrollProtected)return;
+  const wrapped=function(){const snap=scrollSnapshot(),out=original.apply(this,arguments);requestAnimationFrame(()=>restoreScroll(snap));return out};
+  wrapped.__scrollProtected=true;window[name]=wrapped;
+ }
+ ['renderAll','renderComp','renderPeople','renderVac','renderVacReq','renderHoursPage','renderExport','renderNotifications','renderCal','renderGrid','renderDayPanel'].forEach(protect);
+})();
 /* ============ secure startup ============ */
 ROLE='colab';fromPub();renderLegend();setThemeIcon();applyRole();
 document.body.classList.add('auth-locked','auth-checking');setTimeout(()=>hoursInit(),0);
