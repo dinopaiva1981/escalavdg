@@ -2846,6 +2846,8 @@ function issues(y,m){const nd=dim(y,m),P=active(),out=[];if(!P.length)return out
 
 function holWork(y,m){const out=[];for(let d=1;d<=dim(y,m);d++){const dt=D(y,m,d),h=holOn(dt);if(!h)continue;const ps=active().filter(p=>WORK(status(p,dt)));out.push({dt,h,ps})}return out}
 const fmtH=t=>{if(!t)return'';const[h,m]=t.split(':');return(+h)+'h'+(m&&m!=='00'?m:'')};
+const clockEndLabel=(s,e)=>e==='00:00'&&s>'00:00'?'24:00':e;
+const validClock=(v,end=false)=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))||(end&&v==='24:00');
 function splitH(v){const m=String(v||'').match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);return m?{s:m[1],e:m[2]}:null}
 function baseHours(p,s){if(s==='P'){if(p.wS&&p.wE)return{s:p.wS,e:p.wE};return null}if(s==='T'||s==='P'){return p.start&&p.end?{s:p.start,e:p.end}:null}return null}
 function dayHours(p,d,s){s=s||status(p,d);if(!WORK(s))return null;const o=splitH(S.ov[p.id+'|'+iso(d)+'|h']);if(o)return Object.assign(o,{x:1});return baseHours(p,s)}
@@ -3196,7 +3198,7 @@ function openPop(pid,date,anchor){const p=S.people.find(x=>x.id===pid);if(!p)ret
  const cs=candidates(p,date),work=WORK(cur),we=date.getDay()%6===0,pn=active().filter(o=>duty(o,date)).length;
  const sw=cs.length?`<div class="pop-sec"><div class="pop-st">${cur==='P'?'Quem pode cobrir este plantão':work?'Trocar o dia com':'Trocar a folga com'}<span>troca os dois neste dia</span></div>${cs.slice(0,4).map(c=>`<button type="button" class="cand" data-swap="${c.o.id}"><span class="av" style="--g:var(--g${groupAt(c.o,iso(date))})">${esc(initials(c.o.name))}</span><span class="cn"><b>${esc(c.o.name)}</b><small>Grupo ${groupAt(c.o,iso(date))} · ${ST[c.s].l.toLowerCase()} · ${plural(c.pl,'plantão','plantões')} no mês</small></span>${c.wk>5?`<em class="w" title="Ficaria com ${c.wk} dias de trabalho nesta semana: lembre de dar uma folga compensada">+1 dia</em>`:c.wk<4?`<em class="w" title="Ficaria com ${c.wk} dias de trabalho nesta semana">${c.wk} dias</em>`:'<em>5×2 ok</em>'}</button>`).join('')}</div>`:'';
  const dh=dayHours(p,date,cur),bh=baseHours(p,cur),hxx=hasHx(p,date);
- const hrs=WORK(cur)?`<div class="hed${hxx?' x':''}"><div class="hed-t">${IC('cal',13)}<b>${cur==='P'?'Horário do plantão':'Horário deste dia'}</b><span>${hxx?'especial':bh?'padrão':'não cadastrado'}</span></div><div class="hed-r"><input type="time" class="input" data-hs value="${dh?dh.s:''}" aria-label="Entrada"><span>até</span><input type="time" class="input" data-he value="${dh?dh.e:''}" aria-label="Saída"><button type="button" class="btn btn-sm btn-primary btn-icon" data-hset title="Aplicar (Enter)" aria-label="Aplicar horário">${IC('check',15)}</button></div>${hxx?`<button type="button" class="hed-clr" data-hclr>${IC('reset',12)}Voltar ao padrão${bh?' ('+bh.s+'–'+bh.e+')':''}</button>`:''}</div>`:'';
+ const hrs=WORK(cur)?`<div class="hed${hxx?' x':''}"><div class="hed-t">${IC('cal',13)}<b>${cur==='P'?'Horário do plantão':'Horário deste dia'}</b><span>${hxx?'especial':bh?'padrão':'não cadastrado'}</span></div><div class="hed-r"><input type="time" class="input" data-hs value="${dh?dh.s:''}" aria-label="Entrada"><span>até</span><input type="text" class="input" data-he value="${dh?clockEndLabel(dh.s,dh.e):''}" inputmode="numeric" maxlength="5" placeholder="24:00" aria-label="Saída (aceita 24:00)"><button type="button" class="btn btn-sm btn-primary btn-icon" data-hset title="Aplicar (Enter)" aria-label="Aplicar horário">${IC('check',15)}</button></div>${hxx?`<button type="button" class="hed-clr" data-hclr>${IC('reset',12)}Voltar ao padrão${bh?' ('+bh.s+'–'+bh.e+')':''}</button>`:''}</div>`:'';
  const hob=WORK(cur)?homeBlock(p,date,cur):'';
  const abonoBlock=cur==='AB'?`<div class="pop-hr"><b style="color:var(--ok-tx)">Dia abonado</b><div style="margin-top:4px">${esc(abonoReason(p,date)||'Justificativa não registrada')}</div><small style="display:block;color:var(--mu);margin:5px 0">${esc(abonoMeta(p,date).by||'Gestor')} · ${abonoMeta(p,date).at?new Date(abonoMeta(p,date).at).toLocaleString('pt-BR'):''}</small><button type="button" class="hed-clr" data-abono-clear>${IC('reset',12)}Cancelar abono e restaurar o status anterior</button></div>`:WORK(cur)?`<div class="pop-hr" style="display:block"><label class="fm-f" style="margin:0"><span>Abonar este dia</span><input class="input" id="abonoReason" maxlength="300" placeholder="Justificativa obrigatória" style="width:100%"></label><button type="button" class="btn btn-sm btn-ghost" style="margin-top:7px" data-abono-apply>Confirmar ABONAR</button></div>`:`<div class="pop-hr" style="color:var(--mu)">ABONAR está disponível apenas em dias de trabalho ou plantão.</div>`;
  const abonoLog=abonoAudit(p,date),abonoHistoryBlock=abonoLog.length?`<details class="pop-hr"><summary style="cursor:pointer">Histórico de abonos · ${abonoLog.length}</summary>${abonoLog.slice().reverse().map(x=>`<div style="margin-top:5px;font-size:11px;color:var(--mu)"><b>${x.action==='created'?'Abono registrado':'Abono cancelado'}</b> · ${esc(x.by||'gestor')} · ${x.at?new Date(x.at).toLocaleString('pt-BR'):''}${x.reason?' · '+esc(x.reason):''}</div>`).join('')}</details>`:'';
@@ -3215,10 +3217,13 @@ function applyPop(c){if(!popT)return;const p=S.people.find(x=>x.id===popT.pid),T
  commit(()=>rawSet(p,d,target),`${p.name} · ${pad(d.getDate())}/${pad(d.getMonth()+1)}: ${ST[target].l}`)}
 function applySwap(oid){if(!popT)return;const p=S.people.find(x=>x.id===popT.pid),o=S.people.find(x=>x.id===oid),d=popT.date;closePop();if(!p||!o)return;const a=status(p,d),b=status(o,d);
  commit(()=>{rawSet(p,d,b);rawSet(o,d,a)},(a==='P'?`${o.name} cobre o plantão de ${p.name} em ${dm(iso(d))}`:`${p.name} e ${o.name} trocaram ${dm(iso(d))}`)+(weekWork(o,d)>5?` · ${o.name} fica com ${weekWork(o,d)} dias na semana`:''))}
-function applyHours(clear){if(!popT||popT.ro)return;const el=document.getElementById('pop'),hs=el.querySelector('[data-hs]').value,he=el.querySelector('[data-he]').value,p=S.people.find(x=>x.id===popT.pid),T=popT;
- if(!clear&&(!hs||!he)){toast('Informe a entrada e a saída');return}
+function applyHours(clear){if(!popT||popT.ro)return;const el=document.getElementById('pop'),hs=el.querySelector('[data-hs]').value.trim(),he=el.querySelector('[data-he]').value.trim(),p=S.people.find(x=>x.id===popT.pid),T=popT;
+ if(!clear&&(!validClock(hs)||!validClock(he,true))){toast('Use horários entre 00:00 e 23:59. Para encerrar à meia-noite, informe 24:00.');return}
+ if(!clear&&he==='00:00'&&hs>'00:00'){toast('Para representar o fim deste dia, use 24:00.');return}
+ if(!clear&&he!=='24:00'&&he<=hs){toast('A saída precisa ser depois da entrada.');return}
+ const storedEnd=he==='24:00'?'00:00':he;
  const days=(T.range||[T.date]).filter(d=>WORK(status(p,d)));if(!days.length){toast('Nenhum dia de trabalho no intervalo');return}closePop();
- commit(()=>days.forEach(d=>{const k=p.id+'|'+iso(d)+'|h',b=baseHours(p,status(p,d));if(clear||(b&&b.s===hs&&b.e===he))delete S.ov[k];else S.ov[k]=hs+'-'+he;lastKeys.add(p.id+'|'+iso(d))}),
+ commit(()=>days.forEach(d=>{const k=p.id+'|'+iso(d)+'|h',b=baseHours(p,status(p,d));if(clear||(b&&b.s===hs&&b.e===storedEnd))delete S.ov[k];else S.ov[k]=hs+'-'+storedEnd;lastKeys.add(p.id+'|'+iso(d))}),
   clear?`${p.name}: horário padrão restaurado`:days.length>1?`${p.name}: ${hs}–${he} em ${plural(days.length,'dia','dias')}`:`${p.name} · ${dm(iso(days[0]))}: ${hs}–${he}`)}
 document.getElementById('pop').addEventListener('keydown',e=>{if(!e.target.matches('[data-hs],[data-he]'))return;if(e.key==='Enter'){e.preventDefault();applyHours()}if(e.key!=='Escape')e.stopPropagation()});
 document.getElementById('pop').addEventListener('click',e=>{const oldFc=e.target.closest('[data-fc-existing]');if(oldFc&&popT){const p=S.people.find(x=>x.id===popT.pid),d=popT.date;closePop();return openFCLink(p,d,true)}const hb=e.target.closest('[data-ho],[data-homv],[data-hobr]');if(hb)return hb.dataset.homv?applyHome(false,hb.dataset.homv):hb.dataset.hobr?applyHome(true,null,hb.dataset.hobr):applyHome(hb.dataset.ho==='1');if(e.target.closest('[data-hset]'))return applyHours();if(e.target.closest('[data-hclr]'))return applyHours(true);const ab=e.target.closest('[data-abono-apply]');if(ab)return applyAbono();const ac=e.target.closest('[data-abono-clear]');if(ac)return clearAbono();const s=e.target.closest('[data-swap]');if(s)return applySwap(s.dataset.swap);const b=e.target.closest('[data-set]');if(b)applyPop(b.dataset.set)});
@@ -5183,8 +5188,8 @@ document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.
 
 /* ============ APONTAMENTOS · assistente (sugestões do histórico, jornada do dia, horários) ============ */
 const apNorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-const apMin=t=>{const m=String(t||'').match(/^(\d\d):(\d\d)/);return m?+m[1]*60+ +m[2]:null};
-const apHHMM=n=>pad(Math.floor(n/60)%24)+':'+pad(n%60);
+const apMin=t=>{const m=String(t||'').match(/^(\d\d):(\d\d)$/);return m&&+m[1]<=24&&+m[2]<60&&(+m[1]<24||+m[2]===0)?+m[1]*60+ +m[2]:null};
+const apHHMM=n=>n===1440?'24:00':pad(Math.floor(n/60)%24)+':'+pad(n%60);
 const apSmart={
  person:null,hist:[],idx:[],sel:-1,open:false,loadingFor:null,
  async init(personId){this.person=personId;this.sel=-1;this.hist=[];this.idx=[];this.renderChips();this.meter();this.hint();
@@ -5226,7 +5231,7 @@ const apSmart={
   document.getElementById('heRepeat').hidden=true;this.renderChips();hoursSaveEntryDraft();this.hint();const s=document.getElementById('heStart');if(s&&!s.value)setTimeout(()=>{const f=this.fillSlot();if(f)toast('Projeto e atividade preenchidos. Confira o horário sugerido.')},0)},
  /* jornada do dia: previsto x já apontado */
  dayCtx(){const pid=document.getElementById('hePerson')?.value||HRS.profile?.person_id,date=document.getElementById('heDate')?.value;const p=S.people.find(x=>x.id===pid);if(!p||!/^\d{4}-\d\d-\d\d$/.test(date||''))return null;
-  const d=pISO(date),st=status(p,d),h=WORK(st)?dayHours(p,d,st):null,expected=hoursShiftMinutes(p,d,st),rows=(HRS.dayEntries&&HRS.dayEntries.date===date&&(!HRS.dayEntries.personId||HRS.dayEntries.personId===pid))?HRS.dayEntries.rows:null;
+  const d=pISO(date),st=status(p,d),rawH=WORK(st)?dayHours(p,d,st):null,h=rawH?Object.assign({},rawH,{e:clockEndLabel(rawH.s,rawH.e)}):null,expected=hoursShiftMinutes(p,d,st),rows=(HRS.dayEntries&&HRS.dayEntries.date===date&&(!HRS.dayEntries.personId||HRS.dayEntries.personId===pid))?HRS.dayEntries.rows:null;
   const done=rows?hoursDayMinutes(rows):0,weekend=d.getDay()===0||d.getDay()===6,bs=weekend&&st==='P'?p.wbS:p.bS,be=weekend&&st==='P'?p.wbE:p.bE;
   return{p,d,st,h,expected,rows,done,bs,be}},
  meter(){const el=document.getElementById('heMeter');if(!el)return;const c=this.dayCtx();if(!c||!c.rows){el.hidden=true;return}
@@ -5239,7 +5244,7 @@ const apSmart={
  slot(){const c=this.dayCtx();if(!c||!c.h||!c.rows||!WORK(c.st))return null;const miss=c.expected-c.done;if(miss<=0)return null;
   let start=c.rows.reduce((m,e)=>{const x=apMin(e.end_time);return x!=null&&x>m?x:m},-1);if(start<0)start=apMin(c.h.s);if(start==null)return null;
   const bs=apMin(c.bs),be=apMin(c.be);if(bs!=null&&be!=null&&start>=bs&&start<be)start=be;
-  let end=start+miss;if(bs!=null&&be!=null&&start<bs&&end>bs)end+=be-bs;end=Math.min(end,23*60+59);if(end<=start)return null;return{s:apHHMM(start),e:apHHMM(end)}},
+  let end=start+miss;if(bs!=null&&be!=null&&start<bs&&end>bs)end+=be-bs;end=Math.min(end,24*60);if(end<=start)return null;return{s:apHHMM(start),e:apHHMM(end)}},
  fillSlot(){const sl=this.slot();if(!sl)return false;const s=document.getElementById('heStart'),e=document.getElementById('heEnd');s.value=sl.s;e.value=sl.e;s.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));this.hint();return true},
  overlap(){const s=apMin(document.getElementById('heStart')?.value),e=apMin(document.getElementById('heEnd')?.value),c=this.dayCtx();if(s==null||e==null||!c||!c.rows)return null;
   return c.rows.find(x=>{const a=apMin(x.start_time),b=apMin(x.end_time);return a!=null&&b!=null&&s<b&&a<e})||null},
@@ -5738,7 +5743,7 @@ function apRemaining(c){return c?Math.max(0,(c.expected||0)-(c.done||0)):0}
 function apTagsHTML(){const c=apSmart.dayCtx(),s=document.getElementById('heStart')?.value,e=document.getElementById('heEnd')?.value,id=document.getElementById('heId')?.value;const tags=[];
  if(c&&c.rows){const gaps=apGaps(c);let rem=apRemaining(c);
   gaps.forEach(([a,b])=>{const len=Math.min(b-a,rem>0?Math.max(rem,0):b-a);const end=a+(rem>0?Math.min(b-a,rem):b-a);tags.push({s:apHHMM(a),e:apHHMM(end),l:hoursDurationText(end-a),k:'gap'});if(rem>0)rem-=Math.min(b-a,rem)});
-  if(!gaps.length&&c.h){const last=(c.rows||[]).reduce((m,x)=>{const v=apMin(x.end_time);return v!=null&&v>m?v:m},apMin(c.h.e)||0);[30,60,120].forEach(n=>{if(last+n<24*60)tags.push({s:apHHMM(last),e:apHHMM(last+n),l:'+'+hoursDurationText(n)+' extra',k:'extra'})})}}
+  if(!gaps.length&&c.h){const last=(c.rows||[]).reduce((m,x)=>{const v=apMin(x.end_time);return v!=null&&v>m?v:m},apMin(c.h.e)||0);[30,60,120].forEach(n=>{if(last+n<=24*60)tags.push({s:apHHMM(last),e:apHHMM(last+n),l:'+'+hoursDurationText(n)+' extra',k:'extra'})})}}
  const cur=s&&e?s+'–'+e:'';
  return(tags.length?'<div class="ap-tags">'+tags.map(t=>'<button type="button" class="ap-tag'+(cur===t.s+'–'+t.e?' on':'')+(t.k==='extra'?' ex':'')+'" data-he-slot="'+t.s+'|'+t.e+'"><b>'+t.s+' – '+t.e+'</b><span>'+t.l+'</span></button>').join('')+'</div>':(c&&c.rows&&!c.h?'<p class="ap-when-n">Sem jornada cadastrada para este dia. Informe o horário abaixo.</p>':''))}
 function apWhenPaint(){const box=document.getElementById('heTags');if(box)box.innerHTML=apTagsHTML();
@@ -5757,7 +5762,7 @@ apSmart.renderRepeat=(function(orig){return function(){orig.call(this);const box
 /* demanda mais usada para o projeto escolhido */
 function apGuessTask(){const pj=document.getElementById('heProject')?.value,tk=document.getElementById('heTask');if(!pj||!tk||tk.value)return;const ok=new Set(apTasksActive().map(t=>t.name));
  const best=(apSmart.idx||[]).filter(o=>ok.has(o.text)&&o.proj[pj]).sort((a,b)=>b.proj[pj]-a.proj[pj])[0];if(best){tk.value=best.text;tk.classList.add('ap-guess');setTimeout(()=>tk.classList.remove('ap-guess'),900)}}
-const apHM=v=>{const d=String(v||'').replace(/\D/g,'').slice(0,4);if(d.length<3)return d.length===2&&+d<24?d+':00':'';const h=d.length===3?'0'+d[0]:d.slice(0,2),m=d.length===3?d.slice(1):d.slice(2);return +h<24&&+m<60?h+':'+m:''};
+const apHM=v=>{const raw=String(v||'').trim();if(raw==='24:00'||raw==='2400')return'24:00';const d=raw.replace(/\D/g,'').slice(0,4);if(d.length<3)return d.length===2&&+d<24?d+':00':'';const h=d.length===3?'0'+d[0]:d.slice(0,2),m=d.length===3?d.slice(1):d.slice(2);return +h<24&&+m<60?h+':'+m:''};
 
 async function openHoursEntry(date,id,forPerson){
  if(!hoursSigned()){HRS.pendingDate=date||todayISO();go('horas');toast('Entre com seu código e senha para fazer o apontamento.');return}
@@ -5822,7 +5827,7 @@ async function submitHoursEntry(e){
  if(mode==='close'){const c=apSmart.dayCtx();let rem=apRemaining(c);payloads=[];for(const [a,b] of apGaps(c)){if(rem<=0)break;const len=Math.min(b-a,rem);payloads.push({person_id,project_id,work_date:date,task,start_time:apHHMM(a),end_time:apHHMM(a+len)});rem-=len}
   if(!payloads.length)return toast('A jornada deste dia já está completa.')}
  else{if(!start||!end)return apNudge('heStart','Escolha um horário nas sugestões ou digite início e fim.');
-  if(end<=start)return apNudge('heEnd','O fim precisa ser depois do início.');
+  if(end<=start)return apNudge('heEnd','O fim precisa ser depois do início. Use 24:00 quando a jornada terminar à meia-noite.');
   const ov=apSmart.overlap();if(ov)return toast('Este horário se sobrepõe a '+ov.start_time.slice(0,5)+'–'+ov.end_time.slice(0,5)+' ('+hoursProjectName(ov.project_id)+').');
   payloads=[{person_id,project_id,work_date:date,task,start_time:start,end_time:end}]}
  form.dataset.busy='1';const btns=form.querySelectorAll('[type=submit]');btns.forEach(b=>b.disabled=true);
