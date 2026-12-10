@@ -135,6 +135,7 @@ main{max-width:1880px;margin:auto;padding:22px clamp(12px,2vw,32px) 70px}
 .pulse:after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--ac);animation:pulse 2.4s ease-out infinite}
 @keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
 .now-a b{display:block;font:700 15px var(--disp);letter-spacing:-.01em}.now-a span{font-size:12px;color:var(--mu)}
+.now-online{display:flex;align-items:center;gap:14px;min-width:0;flex:1}.now-online-head{display:flex;align-items:center;gap:8px;white-space:nowrap}.now-online-head .pulse{width:8px;height:8px}.now-online-head b{font:800 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}.now-online-head small{font-size:11px;color:var(--fa)}.now-online-list{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}.now-online-person{display:inline-flex;align-items:center;gap:7px;padding:4px 9px 4px 5px;border:1px solid var(--ln);border-radius:9px;background:var(--s2);font-size:12px;font-weight:650}.now-online-person i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:800 9px var(--disp);font-style:normal;color:var(--g);background:color-mix(in srgb,var(--g) 16%,var(--s1))}.now-online-empty{font-size:12px;color:var(--fa)}
 .now-b{display:flex;gap:6px;flex-wrap:wrap}
 .stat{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px 0 4px;border-radius:9px;background:var(--s2);border:1px solid var(--ln);font-size:12px;color:var(--mu);font-weight:600}
 .stat .sw{min-width:22px;height:22px;border-radius:6px;font-size:11px}
@@ -2256,6 +2257,12 @@ html[data-theme=light] .cw-p em{color:#c2410c}
 .mom-corner.show{opacity:1;transform:translate3d(0,0,0) scale(1);pointer-events:auto}.mom-corner-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.mom-corner-label{font-size:9px;font-weight:900;letter-spacing:.16em;color:var(--ac)}.mom-corner-x{border:0;background:transparent;color:var(--mu);font-size:22px;line-height:1;cursor:pointer;padding:0 3px}.mom-corner-main{display:flex;align-items:center;gap:14px;padding:12px 0 5px}.mom-corner-emoji{flex:none;font-size:44px;line-height:1;filter:drop-shadow(0 4px 12px color-mix(in srgb,var(--ac) 35%,transparent));animation:momCornerBounce .7s cubic-bezier(.2,1.4,.4,1)}.mom-corner-copy{min-width:0;display:grid;gap:5px}.mom-corner-copy b{font:800 16px/1.2 var(--disp);overflow-wrap:anywhere}.mom-corner-copy small{font-size:11px;color:var(--mu);line-height:1.35}.mom-corner-glow{position:absolute;width:130px;height:130px;right:-50px;top:-75px;border-radius:50%;background:var(--ac);opacity:.13;filter:blur(20px);pointer-events:none}.mom-corner-progress{height:2px;background:var(--ac);transform-origin:left;animation:momCornerLife 6.5s linear forwards;margin-top:10px;border-radius:5px}@keyframes momCornerBounce{0%{transform:scale(.3) rotate(-18deg)}75%{transform:scale(1.18) rotate(6deg)}100%{transform:scale(1) rotate(0)}}@keyframes momCornerLife{to{transform:scaleX(0);opacity:.3}}@media(max-width:560px){.mom-corner{top:12px;right:12px;width:calc(100vw - 24px)}}
 
 #momFx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10006}
+#momFx.compact{inset:auto auto 0 0;width:25vw;height:25vh;z-index:10006}
+#momStamp.compact{left:12.5vw;top:auto;bottom:2vh;width:25vw;transform:translate(-50%,0) scale(0)}
+#momStamp.compact .e{font-size:clamp(42px,8vw,96px)}
+#momStamp.compact .t{font-size:clamp(11px,1.3vw,17px);margin-top:4px}
+#momStamp.compact.go{animation:momStampCompact 2.8s cubic-bezier(.2,1.2,.3,1) forwards}
+@keyframes momStampCompact{0%{transform:translate(-50%,0) scale(.2) rotate(-12deg);opacity:0}14%{transform:translate(-50%,0) scale(1.1) rotate(4deg);opacity:1}24%{transform:translate(-50%,0) scale(1) rotate(0)}80%{transform:translate(-50%,0) scale(1);opacity:1}100%{transform:translate(-50%,-12px) scale(.92);opacity:0}}
 #momStamp{position:fixed;left:50%;top:44%;z-index:10007;pointer-events:none;text-align:center;transform:translate(-50%,-50%) scale(0);opacity:0;width:min(92vw,900px)}
 #momStamp .e{font-size:min(34vw,240px);line-height:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,.55))}
 #momStamp .t{font:900 clamp(26px,4.4vw,52px)/1.05 var(--disp);letter-spacing:-.03em;margin-top:10px;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25),0 10px 40px rgba(0,0,0,.7)}
@@ -2842,16 +2849,7 @@ function onNow(){const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes())
  active().forEach(p=>{const h=dayHours(p,t);if(h){const ov=h.e<=h.s;if(hm>=h.s&&(ov||hm<h.e))out.push({p,h,s:status(p,t)})}const hy=dayHours(p,y);if(hy&&hy.e<=hy.s&&hm<hy.e&&!out.some(o=>o.p===p))out.push({p,h:hy,s:status(p,y)})});
  const next=[];active().forEach(p=>{const h=dayHours(p,t);if(h&&h.s>hm)next.push({p,h})});next.sort((a,b)=>a.h.s<b.h.s?-1:1);const nx=next.length?next.filter(x=>x.h.s===next[0].h.s):[];
  return{hm,out,nx}}
-function renderNow(){const t=today(),P=active(),c={T:0,F:0,P:0,FC:0,FE:0,AB:0};P.forEach(p=>c[status(p,t)]++);
- const w=t.getDay(),sat=w===0?addD(t,-1):addD(t,6-w),sun=addD(sat,1),ps=P.filter(p=>duty(p,sat)),pd=P.filter(p=>duty(p,sun));
- const g=(arr,d)=>[...new Set(arr.map(p=>groupAt(p,iso(d))))].join('/'),nm=a=>esc(a.slice(0,3).map(p=>p.name.split(' ')[0]).join(', '))+(a.length>3?` +${a.length-3}`:'');
- const lbl=w===6||w===0?'Este fim de semana':'Próximo fim de semana';
- const L=onNow(),fd=(x=>x[0].toUpperCase()+x.slice(1))(t.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
- const wkd=(lab,arr,d)=>LOCK(d)?`<span class="nw"><em>${lab}</em><span>a definir</span></span>`:`<span class="nw"><em>${lab}</em>${avatars(arr,d)}<span title="${esc(arr.map(p=>p.name).join(', '))}">${arr.length?'Grupo '+g(arr,d):'ninguém'}</span></span>`;
- document.getElementById('now').innerHTML=`<div class="now-a"><span class="pulse"></span><div><b>Hoje</b><span>${fd}</span></div></div>
- <div class="now-l" title="${esc(L.out.map(o=>o.p.name+(isHome(o.p,t)?' (home)':'')+' até '+fmtH(o.h.e)).join(' · '))}"><span class="lbl">Agora · ${L.hm}</span><div class="nl">${L.out.length?avatars(L.out.map(o=>o.p),t)+`<b>${L.out.length} em serviço</b>`:'<b>Ninguém em serviço</b>'}${L.nx.length?`<span class="nx">próxima entrada <b>${fmtH(L.nx[0].h.s)}</b></span>`:''}</div></div>
- <div class="now-c"><span class="lbl">${lbl} · ${pad(sat.getDate())}–${pad(sun.getDate())}/${pad(sun.getMonth()+1)}</span><div class="nl">${wkd('Sáb',ps,sat)}${wkd('Dom',pd,sun)}</div></div>
- <button class="btn btn-ghost btn-sm" data-today>Ir para hoje ${IC('arrow',14)}</button>`}
+function renderNow(){const el=document.getElementById('now');if(!el)return;const online=MOM.online||[],ids=new Set(online.map(x=>x.person_id).filter(Boolean)),people=active().filter(p=>ids.has(p.id));const extras=online.filter(x=>!x.person_id).map(x=>({name:x.name||'Usuário'}));const chips=people.map(p=>'<span class="now-online-person" title="'+esc(p.name)+'"><i style="--g:var(--g'+groupAt(p,iso(today()))+')">'+esc(initials(p.name))+'</i>'+esc(p.name.split(' ')[0])+'</span>').join('')+extras.map(p=>'<span class="now-online-person"><i style="--g:var(--ac)">'+esc(initials(p.name))+'</i>'+esc(p.name.split(' ')[0])+'</span>').join('');el.innerHTML='<div class="now-online"><div class="now-online-head"><span class="pulse"></span><b>Online agora</b><small>'+online.length+' '+(online.length===1?'conectado':'conectados')+'</small></div><div class="now-online-list">'+(chips||'<span class="now-online-empty">Ninguém conectado no momento.</span>')+'</div></div><button class="btn btn-ghost btn-sm" data-today>Ir para hoje '+IC('arrow',14)+'</button>'}
 setInterval(()=>{if(V.tab==='escala'&&!document.hidden&&!popT)renderNow()},60000);
 function renderKpis(){if(!document.getElementById('kpis'))return;const y=V.y,m=V.m,nd=dim(y,m),P=active();let pl=0,ovn=0,hol=0;const fe=new Set();
  for(let d=1;d<=nd;d++){const dt=D(y,m,d);if(holOn(dt))hol++;P.forEach(p=>{const s=status(p,dt);if(duty(p,dt,s))pl++;if(s==='FE')fe.add(p.id);if(isOv(p,dt))ovn++})}
@@ -5867,7 +5865,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=document.g
 (function(){const _r=renderOnb;renderOnb=function(){_r.apply(this,arguments);const b=document.querySelector('#onb .onb-dots');if(b&&!document.querySelector('#onb [data-tutvideo]'))b.insertAdjacentHTML('beforebegin','<button type="button" class="onb-video" data-tutvideo><span class="onb-play">'+IC('arrow',14)+'</span><span><b>Ver o vídeo da plataforma</b><small>1 minuto · tudo o que ela faz</small></span></button>')}})();
 
 /* ============ Momentos: efeitos ao vivo, kits, toca aqui, gadget da semana ============ */
-const MOM={ch:null,ready:false,connecting:null,kits:[],kitsLocal:true,lastFire:0,lastHi:0,P:[],run:false,cv:null,cx:null,W:0,H:0,dpr:1,cache:{},bubPending:0,bubTotal:null,mood:null,cacada:null,panel:false,g:null,queue:[],queueRunning:false,queueTimer:null};
+const MOM={ch:null,ready:false,connecting:null,kits:[],kitsLocal:true,lastFire:0,lastHi:0,P:[],run:false,cv:null,cx:null,W:0,H:0,dpr:1,cache:{},bubPending:0,bubTotal:null,mood:null,cacada:null,panel:false,g:null,queue:[],queueRunning:false,queueTimer:null,compact:false,compactTimer:null,online:[]};
 const MOM_FX=[['float','Flutuar'],['rain','Chuva'],['burst','Explosão'],['stamp','Gigante'],['fireworks','Fogos'],['parade','Desfile']];
 const MOM_DEFAULT=[{name:'Sextou',emojis:'🍕🍻🎶😎',fx:'rain',phrase:'Bom fim de semana, time!'},{name:'Fechamento batido',emojis:'🏆✨🥇',fx:'stamp',phrase:'Todo mundo apontou!'},{name:'Aniversário',emojis:'🎂🎈🎁🥳',fx:'float',phrase:'Parabéns!'},{name:'Pausa pro café',emojis:'☕🍪🥐',fx:'parade',phrase:'10 minutinhos?'},{name:'Dia de jogo',emojis:'⚽🟢🟡🥅',fx:'burst',phrase:'Golaço!'},{name:'Mandaram bem',emojis:'🙌🔥✨',fx:'burst',phrase:'Que entrega, time!'}].map((k,i)=>Object.assign({id:'local-'+i,active:true,sort:i},k));
 const momSplit=s=>{try{return[...new Intl.Segmenter('pt',{granularity:'grapheme'}).segment(String(s||''))].map(x=>x.segment).filter(x=>x.trim())}catch(e){return Array.from(String(s||'')).filter(x=>x.trim())}};
@@ -5879,7 +5877,8 @@ const momRand=(a,b)=>a+Math.random()*(b-a),momPick=a=>a[Math.floor(Math.random()
 /* ---- motor (um canvas, sem bloquear cliques) ---- */
 function momCanvas(){if(MOM.cv)return;const c=document.createElement('canvas');c.id='momFx';c.setAttribute('aria-hidden','true');document.body.appendChild(c);MOM.cv=c;MOM.cx=c.getContext('2d');momResize();addEventListener('resize',momResize);
  const st=document.createElement('div');st.id='momStamp';st.setAttribute('aria-hidden','true');st.innerHTML='<div class="e"></div><div class="t"></div>';document.body.appendChild(st)}
-function momResize(){if(!MOM.cv)return;MOM.dpr=Math.min(2,devicePixelRatio||1);MOM.W=innerWidth;MOM.H=innerHeight;MOM.cv.width=MOM.W*MOM.dpr;MOM.cv.height=MOM.H*MOM.dpr;MOM.cx.setTransform(MOM.dpr,0,0,MOM.dpr,0,0)}
+function momResize(){if(!MOM.cv)return;MOM.dpr=Math.min(2,devicePixelRatio||1);MOM.W=MOM.compact?Math.max(1,innerWidth*.25):innerWidth;MOM.H=MOM.compact?Math.max(1,innerHeight*.25):innerHeight;MOM.cv.width=Math.round(MOM.W*MOM.dpr);MOM.cv.height=Math.round(MOM.H*MOM.dpr);MOM.cv.style.width=MOM.compact?'25vw':'100vw';MOM.cv.style.height=MOM.compact?'25vh':'100vh';MOM.cx.setTransform(MOM.dpr,0,0,MOM.dpr,0,0)}
+function momSetCompact(on){MOM.compact=!!on;if(MOM.cv)MOM.cv.classList.toggle('compact',MOM.compact);const st=document.getElementById('momStamp');if(st)st.classList.toggle('compact',MOM.compact);momResize();if(MOM.compact){clearTimeout(MOM.compactTimer);MOM.compactTimer=setTimeout(()=>momSetCompact(false),15000)}else{clearTimeout(MOM.compactTimer);MOM.compactTimer=null}}
 function momSprite(e,s){const k=e+'|'+s;if(MOM.cache[k])return MOM.cache[k];const c=document.createElement('canvas'),p=Math.ceil(s*1.3);c.width=c.height=Math.ceil(p*MOM.dpr);const g=c.getContext('2d');g.scale(MOM.dpr,MOM.dpr);g.font=s+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,p/2,p/2+s*.06);return MOM.cache[k]={c,p}}
 function momAdd(o){if(MOM.P.length>420)return;MOM.P.push(Object.assign({x:0,y:0,vx:0,vy:0,g:0,r:0,vr:0,s:40,life:4,t:0,a:1,wob:0,wf:1,ph:0,drag:1,e:'🎉',kind:'e'},o));if(!MOM.run){MOM.run=true;MOM.last=performance.now();requestAnimationFrame(momLoop)}}
 function momLoop(n){const dt=Math.min(.05,(n-MOM.last)/1000),cx=MOM.cx,W=MOM.W,H=MOM.H;MOM.last=n;cx.clearRect(0,0,W,H);
@@ -5898,7 +5897,7 @@ const MOM_PLAY={
  fireworks(es){let n=0;const go=()=>{const x=momRand(MOM.W*.15,MOM.W*.85),y=momRand(MOM.H*.15,MOM.H*.45);for(let i=0;i<44;i++){const a=i/44*6.283,v=momRand(220,380);momAdd({kind:'dot',col:momPick(MOM_COLS),x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:180,drag:.97,s:momRand(2,4),life:momRand(1.2,1.8)})}momAdd({e:momPick(es),x,y,s:60,life:1.2,vy:-20});if(++n<6)setTimeout(go,momRand(220,420))};go()},
  parade(es){for(let i=0;i<9;i++)momAdd({e:i%3===0?es[0]:momPick(es),x:-80-i*110,y:MOM.H-90-(i%2)*30,vx:300,s:i%3===0?90:56,life:9})},
  snow(){for(let i=0;i<90;i++)momAdd({e:momPick(['❄️','❄️','✨']),x:momRand(0,MOM.W),y:momRand(-MOM.H,-20),vy:momRand(40,110),wob:momRand(30,70),wf:momRand(.5,1.5),ph:momRand(0,6),s:momRand(14,32),life:13,vr:momRand(-.5,.5)})}};
-function momPlay(fx,emojis,text){if(document.hidden)return false;momCanvas();const es=momSplit(emojis);const list=es.length?es:['🎉','✨'];
+function momPlay(fx,emojis,text,compact){if(document.hidden)return false;momCanvas();momSetCompact(!!compact);const es=momSplit(emojis);const list=es.length?es:['🎉','✨'];
  if(RM||momMuted()){toast((list[0]||'')+' '+(text||'Momento da equipe'));return true}(MOM_PLAY[fx]||MOM_PLAY.burst)(list,text);return true}
 /* ---- ao vivo (canal do Supabase, sem tabela) ---- */
 function momConnect(){
@@ -5909,10 +5908,15 @@ function momConnect(){
   let settled=false,timer;
   const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);MOM.ready=ok;if(!ok){const old=MOM.ch;MOM.ch=null;if(old)try{HRS.client.removeChannel(old)}catch(e){}}MOM.connecting=null;resolve(ok)};
   try{
-   const ch=HRS.client.channel('escala-momentos',{config:{broadcast:{self:true}}});
+   const authId=HRS.profile&&HRS.profile.auth_user_id;
+   const ch=HRS.client.channel('escala-momentos',{config:{broadcast:{self:true},presence:{key:String(authId||momMe()||'user')}}});
    MOM.ch=ch;
-   ch.on('broadcast',{event:'fx'},m=>momReceive(m&&m.payload||{})).subscribe(st=>{
-    if(st==='SUBSCRIBED'){finish(true);momReplay();}
+   ch.on('broadcast',{event:'fx'},m=>momReceive(m&&m.payload||{}));
+   ch.on('presence',{event:'sync'},()=>momPresenceSync());
+   ch.on('presence',{event:'join'},()=>momPresenceSync());
+   ch.on('presence',{event:'leave'},()=>momPresenceSync());
+   ch.subscribe(st=>{
+    if(st==='SUBSCRIBED'){finish(true);ch.track({auth_user_id:authId||null,person_id:momMe()||null,name:momMyName(),seen_at:new Date().toISOString()}).catch(()=>{});momReplay();momPresenceSync();}
     else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')finish(false);
    });
    timer=setTimeout(()=>finish(false),10000);
@@ -5948,10 +5952,11 @@ async function momSend(p){
   momReceive(p);
  }catch(e){toast('Não foi possível registrar/entregar o momento. Verifique a conexão e tente novamente.')}
 }
+function momPresenceSync(){if(!MOM.ch)return;const state=MOM.ch.presenceState()||{},seen=new Set(),rows=[];Object.values(state).flat().forEach(v=>{const key=v.auth_user_id||v.person_id||v.name;if(!key||seen.has(String(key)))return;seen.add(String(key));rows.push(v)});MOM.online=rows.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR'));if(typeof V!=='undefined'&&V.tab==='escala'&&!document.hidden)renderNow()}
 function momReceive(p){if(!p||!p.fx||MOM_SEEN.has(p.id))return;MOM_SEEN.add(p.id);MOM.queue.push(p);MOM.queue.sort((a,b)=>(Number(a.dbId)||Number.MAX_SAFE_INTEGER)-(Number(b.dbId)||Number.MAX_SAFE_INTEGER));momQueueRun()}
-function momQueueRun(){if(MOM.queueRunning||document.hidden||!hoursSigned()||!MOM.queue.length)return;MOM.queueRunning=true;const p=MOM.queue.shift(),mine=p.fromId&&HRS.profile&&p.fromId===HRS.profile.auth_user_id;
- if(p.to){if(p.to===momMe()){momPlay('stamp',p.emojis||'🙌✨👏',p.text||('Toca aqui! · '+(p.fromName||'')));toast((p.fromName||'Alguém')+' mandou um toca aqui pra você')}else if(mine)toast('Toca aqui enviado para '+(p.toName||'a pessoa'))}
- else{momPlay(p.fx,p.emojis,p.text);if(!mine)toast((p.fromName||'A gestão')+' mandou um momento: '+(p.name||p.text||''))}
+function momQueueRun(){if(MOM.queueRunning||document.hidden||!hoursSigned()||!MOM.queue.length)return;MOM.queueRunning=true;const p=MOM.queue.shift(),mine=p.fromId&&HRS.profile&&p.fromId===HRS.profile.auth_user_id,compact=!!p.replay;
+ if(p.to){if(p.to===momMe()){momPlay('stamp',p.emojis||'🙌✨👏',p.text||('Toca aqui! · '+(p.fromName||'')),compact);toast((p.fromName||'Alguém')+' mandou um toca aqui pra você')}else if(mine)toast('Toca aqui enviado para '+(p.toName||'a pessoa'))}
+ else{momPlay(p.fx,p.emojis,p.text,compact);if(!mine)toast((p.fromName||'A gestão')+' mandou um momento: '+(p.name||p.text||''))}
  if(p.dbId)momSetCursor(p.dbId);
  MOM.queueTimer=setTimeout(()=>{MOM.queueRunning=false;momQueueRun()},p.replay?3500:900)}
 function momFireKit(k){if(!momIsMgr())return toast('Só a gestão dispara momentos para a equipe.');const now=Date.now();if(now-MOM.lastFire<12000)return toast('Calma! Espere alguns segundos para o próximo.');MOM.lastFire=now;momSend({fx:k.fx,emojis:k.emojis,text:k.phrase,name:k.name})}
