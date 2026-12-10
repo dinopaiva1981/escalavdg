@@ -3771,7 +3771,7 @@ const canManageHours=()=>!!(HRS.profile&&(HRS.profile.role==='admin_master'||HRS
 const hoursManager=()=>canManageHours();
 const hoursSigned=()=>!!(HRS.profile&&HRS.client&&HRS.profile.is_active===true);
 const hoursDateLabel=v=>{const p=String(v||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:v};
-const hoursDuration=(a,b)=>{if(!a||!b)return null;const mins=t=>Number(String(t).slice(0,2))*60+Number(String(t).slice(3,5)),n=mins(b)-mins(a);return n>0?n:null};
+const hoursDuration=(a,b)=>{if(!a||!b)return null;const mins=t=>Number(String(t).slice(0,2))*60+Number(String(t).slice(3,5)),n0=mins(b)-mins(a),n=n0<=0&&b==='00:00'&&a>'00:00'?n0+1440:n0;return n>0?n:null};
 const HOURS_START_DATE='2026-12-15';
 /* rascunho do apontamento: um por pessoa + dia (ou por apontamento em edição), guardado neste dispositivo a cada tecla */
 const HDK='esc-hours-entry-draft-v2:';
@@ -5189,6 +5189,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.
 /* ============ APONTAMENTOS · assistente (sugestões do histórico, jornada do dia, horários) ============ */
 const apNorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 const apMin=t=>{const m=String(t||'').match(/^(\d\d):(\d\d)$/);return m&&+m[1]<=24&&+m[2]<60&&(+m[1]<24||+m[2]===0)?+m[1]*60+ +m[2]:null};
+const apEndMin=(start,end)=>{const a=apMin(start),b=apMin(end);return a!=null&&b===0&&a>0?1440:b};
 const apHHMM=n=>n===1440?'24:00':pad(Math.floor(n/60)%24)+':'+pad(n%60);
 const apSmart={
  person:null,hist:[],idx:[],sel:-1,open:false,loadingFor:null,
@@ -5242,12 +5243,12 @@ const apSmart={
   el.innerHTML='<div class="ap-meter-t"><b>'+(exp?(tot>=exp?(extra?'Jornada completa · +'+hoursDurationText(extra)+' extra':'Jornada completa'):'Faltam '+hoursDurationText(miss)+' para completar a jornada'):'Sem jornada cadastrada para este dia')+'</b><span>'+(c.h?'Jornada '+c.h.s+'–'+c.h.e+' · ':'')+'apontado '+hoursDurationText(c.done)+(cur?' + '+hoursDurationText(cur)+' agora':'')+(exp?' de '+hoursDurationText(exp):'')+'</span></div>'+(exp?'<div class="ap-meter-b"><i style="width:'+Math.min(100,Math.round(c.done/exp*100))+'%"></i><i class="now" style="width:'+Math.max(0,pct-Math.min(100,Math.round(c.done/exp*100)))+'%"></i></div>':'')},
  /* encaixe sugerido: depois do último registro, até completar a jornada (pulando a pausa) */
  slot(){const c=this.dayCtx();if(!c||!c.h||!c.rows||!WORK(c.st))return null;const miss=c.expected-c.done;if(miss<=0)return null;
-  let start=c.rows.reduce((m,e)=>{const x=apMin(e.end_time);return x!=null&&x>m?x:m},-1);if(start<0)start=apMin(c.h.s);if(start==null)return null;
+  let start=c.rows.reduce((m,e)=>{const x=apEndMin(e.start_time,e.end_time);return x!=null&&x>m?x:m},-1);if(start<0)start=apMin(c.h.s);if(start==null)return null;
   const bs=apMin(c.bs),be=apMin(c.be);if(bs!=null&&be!=null&&start>=bs&&start<be)start=be;
   let end=start+miss;if(bs!=null&&be!=null&&start<bs&&end>bs)end+=be-bs;end=Math.min(end,24*60);if(end<=start)return null;return{s:apHHMM(start),e:apHHMM(end)}},
  fillSlot(){const sl=this.slot();if(!sl)return false;const s=document.getElementById('heStart'),e=document.getElementById('heEnd');s.value=sl.s;e.value=sl.e;s.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));this.hint();return true},
  overlap(){const s=apMin(document.getElementById('heStart')?.value),e=apMin(document.getElementById('heEnd')?.value),c=this.dayCtx();if(s==null||e==null||!c||!c.rows)return null;
-  return c.rows.find(x=>{const a=apMin(x.start_time),b=apMin(x.end_time);return a!=null&&b!=null&&s<b&&a<e})||null},
+  return c.rows.find(x=>{const a=apMin(x.start_time),b=apEndMin(x.start_time,x.end_time);return a!=null&&b!=null&&s<b&&a<e})||null},
  hint(){const el=document.getElementById('heTimeHint');if(!el)return;this.meter();const sv=document.getElementById('heStart')?.value,ev=document.getElementById('heEnd')?.value,parts=[];
   const sl=this.slot(),ov=this.overlap();
   if(sv&&ev){const n=hoursDuration(sv,ev);parts.push(n?'<span class="ap-th ok">'+IC('clock',13)+'Duração: <b>'+hoursDurationText(n)+'</b></span>':'<span class="ap-th warn">'+IC('alert',13)+'O fim precisa ser depois do início.</span>')}
@@ -5736,7 +5737,7 @@ const apTasksActive=()=>HRS.tasks.filter(t=>t.active!==false);
 function apGaps(c){if(!c||!c.h||!WORK(c.st))return[];let a=apMin(c.h.s),b=apMin(c.h.e);if(a==null||b==null||b<=a)return[];
  let free=[[a,b]];const cut=(x,y)=>{free=free.flatMap(([s,e])=>y<=s||x>=e?[[s,e]]:[[s,Math.min(e,x)],[Math.max(s,y),e]].filter(([p,q])=>q-p>=5))};
  const bs=apMin(c.bs),be=apMin(c.be);if(bs!=null&&be!=null&&be>bs&&!(c.expected&&b-a<=375))cut(bs,be);
- (c.rows||[]).forEach(r=>{const s=apMin(r.start_time),e=apMin(r.end_time);if(s!=null&&e!=null)cut(s,e)});
+ (c.rows||[]).forEach(r=>{const s=apMin(r.start_time),e=apEndMin(r.start_time,r.end_time);if(s!=null&&e!=null)cut(s,e)});
  /* sem horários nos lançamentos antigos: desconta o tempo já informado do fim */
  return free.filter(([s,e])=>e-s>=10)}
 function apRemaining(c){return c?Math.max(0,(c.expected||0)-(c.done||0)):0}
