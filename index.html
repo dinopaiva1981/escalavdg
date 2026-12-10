@@ -2303,7 +2303,7 @@ html[data-theme=light] .cw-p em{color:#c2410c}
 .mom-row:last-child{border-style:dashed}
 .mom-em{font-size:18px;letter-spacing:2px}
 .mom-on{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mu);white-space:nowrap}
-.mom-ra{display:flex;gap:4px}
+.mom-ra{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mom-save-state{font-size:10.5px;color:var(--fa);white-space:nowrap}.mom-save-state.error{color:var(--H-tx)}
 @media(max-width:860px){.mom-row{grid-template-columns:1fr 1fr}.mom-row>*{min-width:0}.mom-ra{grid-column:1/-1;justify-content:flex-end}}
 /* gadget da semana */
 .mom-pill{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:10px;height:52px;padding:0 16px 0 8px;border-radius:999px;border:1px solid var(--ln2);background:color-mix(in srgb,var(--s1) 92%,transparent);backdrop-filter:blur(8px);color:var(--tx);box-shadow:0 12px 30px -10px rgba(0,0,0,.6);cursor:pointer;transition:transform .2s,border-color .2s}
@@ -3900,7 +3900,7 @@ async function hoursAuthenticate(){
  const btn=document.querySelector('#mainAuthForm button[type="submit"]');if(btn)btn.classList.add('busy');
  try{
   const c=await hoursClient(),r=await c.functions.invoke('staff-auth',{body:{action:'login',login_code:code,password}});
-  if(r.error||!r.data||!r.data.access_token)throw new Error((r.data&&r.data.error)||'Código ou senha inválidos.');
+  if(r.error||!r.data||!r.data.access_token){const msg=(r.data&&r.data.error)||'Código ou senha inválidos.';throw new Error(msg==='Código ou senha inválidos.'?'Código ou senha inválidos. Confira os dois campos. Se a senha foi redefinida, use somente a última senha temporária gerada.':msg)}
   const session=await c.auth.setSession({access_token:r.data.access_token,refresh_token:r.data.refresh_token});if(session.error)throw session.error;
   await completeAuthenticatedFlow(session.data.session);
   if(HRS.profile&&!HRS.profile.must_change_password){toast('Acesso confirmado');if(HRS.pendingDate){const d=HRS.pendingDate;HRS.pendingDate=null;await openHoursEntry(d)}}
