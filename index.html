@@ -2774,7 +2774,7 @@ addEventListener('storage',e=>{if(e.key!==SK||RO()||!e.newValue)return;try{const
 /* ao fechar: grava campo em edição e avisa se há algo não publicado */
 addEventListener('beforeunload',e=>{hoursSaveEntryDraft();const a=document.activeElement;if(a&&(a.dataset.pf||a.dataset.vac||a.dataset.plcfg))fieldCommit(a);if(!RO()&&EDITED){save(1);snapshot('auto')}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hoursSaveEntryDraft();else if(hoursSigned()){if(MOM.ready)momReplay();else momConnect()}});
-addEventListener('pagehide',()=>{hoursSaveEntryDraft();if(!RO()&&EDITED)save(1)});
+addEventListener('pagehide',()=>{hoursSaveEntryDraft();if(!RO()&&EDITED)save(1);if(MOM.ch)try{MOM.ch.untrack()}catch(e){}});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function commit(fn,msg,undoable=true){if(RO()){toast('Modo visualização: só o gestor pode alterar.');renderAll();return}hist.push(JSON.stringify(S));if(hist.length>100)hist.shift();fut=[];fn();save();renderAll();if(msg)toast(msg,undoable)}
 let pendingRender=false;
@@ -3945,6 +3945,7 @@ async function changeOwnPassword(e){
  finally{if(btn)btn.classList.remove('busy')}
 }
 async function hoursSignOut(){
+ await momDisconnect();
  if(HRS.client)try{await HRS.client.auth.signOut()}catch(e){}
  HRS.profile=null;HRS.error='';HRS.pendingDate=null;HRS.projects=[];HRS.entries=[];HRS.adminAccounts=[];SSV.loaded=false;ROLE='colab';vrReset();HRS.histCache={};
  document.body.classList.add('auth-locked');closeDailyReminder();renderHoursPage();openAuth();toast('Sessão encerrada');
@@ -5970,6 +5971,11 @@ async function momSend(p){
  }catch(e){toast('Não foi possível registrar/entregar o momento. Verifique a conexão e tente novamente.')}
 }
 function momPresenceSync(){if(!MOM.ch)return;const state=MOM.ch.presenceState()||{},seen=new Set(),rows=[];Object.values(state).flat().forEach(v=>{const key=v.auth_user_id||v.person_id||v.name;if(!key||seen.has(String(key)))return;seen.add(String(key));rows.push(v)});MOM.online=rows.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR'));if(typeof V!=='undefined'&&V.tab==='escala'&&!document.hidden)renderNow()}
+async function momDisconnect(){
+ const ch=MOM.ch;MOM.ch=null;MOM.ready=false;MOM.connecting=null;MOM.online=[];
+ if(ch){try{await ch.untrack()}catch(e){}try{if(HRS.client)await HRS.client.removeChannel(ch)}catch(e){}}
+ if(typeof V!=='undefined'&&V.tab==='escala'&&!document.hidden)renderNow();
+}
 function momReceive(p){if(!p||!p.fx||MOM_SEEN.has(p.id))return;MOM_SEEN.add(p.id);MOM.queue.push(p);MOM.queue.sort((a,b)=>(Number(a.dbId)||Number.MAX_SAFE_INTEGER)-(Number(b.dbId)||Number.MAX_SAFE_INTEGER));momQueueRun()}
 function momQueueRun(){if(MOM.queueRunning||document.hidden||!hoursSigned()||!MOM.queue.length)return;MOM.queueRunning=true;const p=MOM.queue.shift(),mine=p.fromId&&HRS.profile&&p.fromId===HRS.profile.auth_user_id,compact=!!p.replay;
  if(p.to){if(p.to===momMe()){momPlay('stamp',p.emojis||'🙌✨👏',p.text||('Toca aqui! · '+(p.fromName||'')),compact);toast((p.fromName||'Alguém')+' mandou um toca aqui pra você')}else if(mine)toast('Toca aqui enviado para '+(p.toName||'a pessoa'))}
