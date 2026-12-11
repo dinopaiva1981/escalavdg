@@ -3337,7 +3337,14 @@ function renderPeople(){renderSeg('pgrpSeg',V.pgrp,'pgrp');setLabel('pyLabel','F
   <label class="req-hours-card"><input type="checkbox" data-requires-hours="${p.id}" ${p.requiresHours!==false?'checked':''} ${RO()?'disabled':''}><span><b>Exige apontamento</b><small>${p.requiresHours!==false?'Este colaborador deve registrar os dias de trabalho.':'Este colaborador está dispensado dos apontamentos obrigatórios.'}</small></span></label>
   <section class="pc-v" aria-label="Férias de ${esc(p.name)}">
    <div class="pc-v-h"><strong>${IC('sun',14)}Férias de ${VY}</strong><span class="tot">${tot}<small>${RO()?' dias':` / ${tg} dias`}</small></span></div>
-   ${shownVac?'<div class="vac-live'+(vacDone?' done':' active')+'" role="status" aria-label="'+esc(p.name)+(vacDone?' concluiu as férias':' está de férias')+', dia '+vacElapsed+' de '+vacTotal+'"><div class="vac-live-top"><span><i></i>'+(vacDone?'FÉRIAS CONCLUÍDAS':'FÉRIAS EM CURSO')+'</span><b>'+(vacDone?'Concluídas':'Dia '+vacElapsed)+'<small> / '+vacTotal+'</small></b></div><div class="vac-energy"><i style="width:'+vacPct+'%"></i><b></b></div><div class="vac-live-foot"><span>'+dm(shownVac.s)+' — '+dm(shownVac.e)+'</span><span>'+vacPct+'%</span></div></div>':''}
+   ${shownVac?`<div class="vac-live ${vacDone?'done':'active'}" role="status" aria-label="${esc(p.name)} — ${vacDone?'férias concluídas':'férias em curso'}, ${vacElapsed} de ${vacTotal} dias">
+    <div class="vac-live-top">
+     <span class="vac-live-label"><i></i>${vacDone?'Férias concluídas':'Férias em andamento'}</span>
+     <strong class="vac-live-count">${vacDone?vacTotal+' dias concluídos':'Dia '+vacElapsed+' de '+vacTotal}</strong>
+    </div>
+    <div class="vac-live-meta"><span>${dm(shownVac.s)} – ${dm(shownVac.e)}</span><b>${vacPct}%</b></div>
+    <div class="vac-energy"><i style="width:${vacPct}%"></i><b></b></div>
+   </div>`:''}
    <div class="meter${tot>tg&&!RO()?' over':''}"><i style="width:${Math.min(100,tot/tg*100)}%"></i></div>
    <details class="pc-vd"><summary><span class="vsum">${yv.length?yv.map(x=>`<i>${dm(x.v.s)}–${dm(x.v.e)}</i>`).join(''):'<em>Nenhum período em '+VY+'</em>'}</span><span class="ved">Editar ${IC('down',13)}</span></summary>
    <label class="abono gonly"><input type="checkbox" data-abono="${p.id}" ${tg===20?'checked':''}> Vender 10 dias (abono pecuniário) · ${tg===20?'20 dias de descanso':'30 dias de descanso'}</label>
@@ -3787,6 +3794,18 @@ function printFallback(kind){if(kind==='y')return toast('O PDF anual não está 
 .vac-live.done .vac-energy>b{display:none}
 .vac-live.done .vac-live-top>b,.vac-live.done .vac-live-foot{color:var(--mu)}
 @media(prefers-reduced-motion:reduce){.vac-live.active .vac-live-top>span i,.vac-energy>b{animation:none!important}}
+
+
+/* Hierarquia tipográfica do resumo de férias */
+.vac-live{display:flex;flex-direction:column;gap:7px;padding:11px 12px 10px}
+.vac-live-top,.vac-live-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.vac-live-label{display:inline-flex;align-items:center;gap:7px;min-width:0;font-size:11px;font-weight:800;letter-spacing:.055em;text-transform:uppercase;line-height:1.35}
+.vac-live-count{flex:0 0 auto;font-size:12px;line-height:1.35;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vac-live-meta{font-size:11px;line-height:1.4;color:var(--mu);font-weight:600;font-variant-numeric:tabular-nums}
+.vac-live-meta b{color:var(--vio-tx);font-size:11px;font-weight:800}
+.vac-live .vac-energy{width:100%;margin:0;height:7px;flex:none}
+.vac-live.done .vac-live-meta b{color:var(--mu)}
+@media(max-width:420px){.vac-live{padding:10px}.vac-live-label{font-size:10px}.vac-live-count{font-size:11px}.vac-live-meta,.vac-live-meta b{font-size:10px}}
 
 </style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
