@@ -3328,7 +3328,7 @@ function renderPeople(){renderSeg('pgrpSeg',V.pgrp,'pgrp');setLabel('pyLabel','F
  const list=S.people.filter(p=>(V.pgrp==='Todos'||p.group===V.pgrp)&&p.name.toLowerCase().includes(q));let ci=0;
  const card=p=>{ci++;const VY=V.vy,yv=yearVac(p,VY),tg=vacTarget(p,VY),tot=vacTot(p,VY),vs=vacState(p),ws=vacWarnings(p,VY),others=(p.vac||[]).filter(v=>v.s&&v.e&&vref(v)!==VY).sort((a,b)=>a.s<b.s?-1:1),j1=jornada(p.start,p.end,p.bS,p.bE),j2=jornada(p.wS,p.wE,p.wbS,p.wbE),ruleDay=plantaoDayAt(p,plantaoRuleDate());
   const tag=p.active===false?'<span class="tag off">Inativo</span>':vs.k==='now'?'<span class="tag vac">De férias</span>':'';
-  const liveVac=(p.vac||[]).find(v=>v.s&&v.e&&v.s<=t&&v.e>=t),vacTotal=liveVac?Math.max(1,Math.round((pISO(liveVac.e)-pISO(liveVac.s))/864e5)+1):0,vacElapsed=liveVac?Math.min(vacTotal,Math.max(1,Math.round((pISO(t)-pISO(liveVac.s))/864e5)+1)):0,vacPct=liveVac?Math.round(vacElapsed/vacTotal*100):0;
+  const vacPeriods=(p.vac||[]).filter(v=>v.s&&v.e&&vref(v)===VY&&v.s<=t).sort((a,b)=>b.s.localeCompare(a.s)),liveVac=vacPeriods.find(v=>v.e>=t),shownVac=liveVac||vacPeriods[0]||null,vacTotal=shownVac?Math.max(1,Math.round((pISO(shownVac.e)-pISO(shownVac.s))/864e5)+1):0,vacElapsed=shownVac?Math.min(vacTotal,Math.max(1,Math.round((pISO((liveVac?t:shownVac.e))-pISO(shownVac.s))/864e5)+1)):0,vacPct=shownVac?Math.round(vacElapsed/vacTotal*100):0,vacDone=!!shownVac&&!liveVac;
   const last=p.tl[p.tl.length-1],prev=p.tl[p.tl.length-2];
   const note=prev?(last.from>t?`${IC('arrow',13)}No Grupo ${prev.group} até ${dmy(iso(addD(pISO(last.from),-1)))} · <b>Grupo ${last.group} a partir de ${dmy(last.from)}</b>`:`${IC('arrow',13)}Grupo ${last.group} desde ${dmy(last.from)} · antes no Grupo ${prev.group}`):'';
   return`<article class="card pc${p.active===false?' off':''}" data-pid="${p.id}" style="--g:var(--g${p.group});--x:${ci}">
@@ -3337,7 +3337,7 @@ function renderPeople(){renderSeg('pgrpSeg',V.pgrp,'pgrp');setLabel('pyLabel','F
   <label class="req-hours-card"><input type="checkbox" data-requires-hours="${p.id}" ${p.requiresHours!==false?'checked':''} ${RO()?'disabled':''}><span><b>Exige apontamento</b><small>${p.requiresHours!==false?'Este colaborador deve registrar os dias de trabalho.':'Este colaborador está dispensado dos apontamentos obrigatórios.'}</small></span></label>
   <section class="pc-v" aria-label="Férias de ${esc(p.name)}">
    <div class="pc-v-h"><strong>${IC('sun',14)}Férias de ${VY}</strong><span class="tot">${tot}<small>${RO()?' dias':` / ${tg} dias`}</small></span></div>
-   ${liveVac?'<div class="vac-live" role="status" aria-label="'+esc(p.name)+' está de férias, dia '+vacElapsed+' de '+vacTotal+'"><div class="vac-live-top"><span><i></i>FÉRIAS EM CURSO</span><b>Dia '+vacElapsed+'<small> / '+vacTotal+'</small></b></div><div class="vac-energy"><i style="width:'+vacPct+'%"></i><b></b></div><div class="vac-live-foot"><span>'+dm(liveVac.s)+' — '+dm(liveVac.e)+'</span><span>'+vacPct+'%</span></div></div>':''}
+   ${shownVac?'<div class="vac-live'+(vacDone?' done':' active')+'" role="status" aria-label="'+esc(p.name)+(vacDone?' concluiu as férias':' está de férias')+', dia '+vacElapsed+' de '+vacTotal+'"><div class="vac-live-top"><span><i></i>'+(vacDone?'FÉRIAS CONCLUÍDAS':'FÉRIAS EM CURSO')+'</span><b>'+(vacDone?'Concluídas':'Dia '+vacElapsed)+'<small> / '+vacTotal+'</small></b></div><div class="vac-energy"><i style="width:'+vacPct+'%"></i><b></b></div><div class="vac-live-foot"><span>'+dm(shownVac.s)+' — '+dm(shownVac.e)+'</span><span>'+vacPct+'%</span></div></div>':''}
    <div class="meter${tot>tg&&!RO()?' over':''}"><i style="width:${Math.min(100,tot/tg*100)}%"></i></div>
    <details class="pc-vd"><summary><span class="vsum">${yv.length?yv.map(x=>`<i>${dm(x.v.s)}–${dm(x.v.e)}</i>`).join(''):'<em>Nenhum período em '+VY+'</em>'}</span><span class="ved">Editar ${IC('down',13)}</span></summary>
    <label class="abono gonly"><input type="checkbox" data-abono="${p.id}" ${tg===20?'checked':''}> Vender 10 dias (abono pecuniário) · ${tg===20?'20 dias de descanso':'30 dias de descanso'}</label>
@@ -3770,6 +3770,23 @@ function printFallback(kind){if(kind==='y')return toast('O PDF anual não está 
 @keyframes vacEnergy{0%{transform:translateX(-110%)}70%,100%{transform:translateX(110%)}}
 @keyframes vacPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--vio2) 55%,transparent)}75%,100%{box-shadow:0 0 0 7px transparent}}
 @media(prefers-reduced-motion:reduce){.vac-energy>b,.vac-live-top>span i{animation:none}.vac-energy>i{transition:none}}
+
+
+/* Barra LED de férias: avanço diário estável + varredura contínua */
+.vac-live{transition:opacity .45s ease,filter .45s ease,background-color .45s ease}
+.vac-live.active .vac-live-top>span i{animation:vacPulse 1.8s ease-out infinite}
+.vac-energy{isolation:isolate}
+.vac-energy>i{position:relative;overflow:hidden;max-width:100%;background:linear-gradient(90deg,#6841c8,#9670ed 58%,#bda0ff);box-shadow:0 0 9px #9670ed88;transition:none}
+.vac-energy>b{inset:0 auto 0 0;width:26%;height:100%;border-radius:inherit;background:linear-gradient(90deg,transparent,#ffffff20 22%,#fff 50%,#ffffff20 78%,transparent);filter:drop-shadow(0 0 4px #fff);transform:none;animation:vacLedSweep 1.65s linear infinite;will-change:left}
+@keyframes vacLedSweep{from{left:-28%}to{left:102%}}
+.vac-live.done{opacity:.48;filter:saturate(.48);background:var(--s2);border-color:var(--ln)}
+.vac-live.done .vac-live-top>span{color:var(--mu)}
+.vac-live.done .vac-live-top>span i{background:var(--mu);box-shadow:none;animation:none}
+.vac-live.done .vac-energy{background:color-mix(in srgb,var(--mu) 15%,var(--s1))}
+.vac-live.done .vac-energy>i{background:linear-gradient(90deg,#777986,#a0a1aa);box-shadow:none}
+.vac-live.done .vac-energy>b{display:none}
+.vac-live.done .vac-live-top>b,.vac-live.done .vac-live-foot{color:var(--mu)}
+@media(prefers-reduced-motion:reduce){.vac-live.active .vac-live-top>span i,.vac-energy>b{animation:none!important}}
 
 </style></head><body>${pages}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
