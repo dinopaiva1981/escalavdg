@@ -6541,7 +6541,7 @@ document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest
 (function(){let n=0;(function tick(){if(hoursSigned()&&S.people&&S.people.length&&HRS.profile){setTimeout(r7AutoTick,4500);setTimeout(r7Streak,7000);if(momIsMgr())setTimeout(()=>r7LateScan(),3000);setInterval(()=>{r7AutoTick();if(momIsMgr())r7LateScan()},60e3)}else if(n++<120)setTimeout(tick,2000)})()})();
 
 /* ============ ÁREA DE DESCANSO · jogos rápidos com ranking semanal ============ */
-const REST={id:null,g:null,raf:0,state:'menu',score:0,board:{},boardErr:false,cv:null,cx:null,W:0,H:0,dpr:1,I:{down:false,tap:false,left:false,right:false,up:false,px:null,swipe:null},last:0,img:null,breath:false};
+const REST={id:null,g:null,raf:0,state:'menu',score:0,board:{},boardErr:false,cv:null,cx:null,W:0,H:0,dpr:1,I:{down:false,tap:false,left:false,right:false,up:false,px:null,swipe:null},last:0,img:null};
 const RG_COL={bg:'#0e1014',ink:'#f4f5f0',mu:'#8b909a',ac:'#d6ff46',vio:'#9670ed',pk:'#f472b6',sky:'#38bdf8',or:'#fb923c',red:'#f87171'};
 function rgImg(){if(!REST.img){REST.img=new Image();REST.img.src=cookeSrc()}return REST.img}
 const rgR=(a,b)=>a+Math.random()*(b-a),rgHit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -6679,7 +6679,7 @@ function renderRest(){const el=document.getElementById('restPanel');if(!el)retur
  if(REST.id){if(!el.querySelector('.rs-play[data-g="'+REST.id+'"]'))restMountPlayer();return}
  restStop();el.innerHTML='<div class="rs-wrap"><header class="rs-head"><div><h1>Área de descanso</h1><p>Pausa curta, cabeça leve. Cinco minutos longe da tela de trabalho fazem diferença no resto do dia. Ranking zera toda segunda.</p></div>'+(!c.restOn?'<span class="pill2 rs-hid">Oculta para a equipe</span>':'')+'</header>'+
   '<div class="rs-grid">'+REST_GAMES.map(g=>'<button type="button" class="rs-card" data-rest-play="'+g.id+'" style="--gr:'+g.grad+'"><span class="rs-art"><span>'+g.ic+'</span></span><span class="rs-meta"><b>'+hEsc(g.name)+'</b><small>'+hEsc(g.tag)+'</small></span><span class="rs-best">'+(restBest(g.id)?'Seu recorde da semana: <b>'+restBest(g.id).toLocaleString('pt-BR')+'</b>':'Ainda não jogou esta semana')+'</span></button>').join('')+'</div>'+
-  '<section class="card rs-breath'+(REST.breath?' on':'')+'"><div class="rs-bc"><i></i><b>'+(REST.breath?'Inspire…':'Respira 1 minuto')+'</b></div><div><b>Respiração 4-4-4</b><p>Inspire por 4 segundos, segure por 4, solte por 4. Acompanhe o círculo. Ajuda a baixar a tensão entre uma entrega e outra.</p><button type="button" class="btn btn-ghost btn-sm" data-rest-breath>'+(REST.breath?'Parar':'Começar')+'</button></div></section></div>'}
+  '</div>'}
 function restMountPlayer(){const el=document.getElementById('restPanel'),g=restGame(REST.id);if(!el||!g)return;
  el.innerHTML='<div class="rs-wrap rs-play" data-g="'+g.id+'"><header class="rs-ph"><button type="button" class="btn btn-ghost btn-sm" data-rest-back>'+IC('left',14)+'Jogos</button><div><b>'+g.ic+' '+hEsc(g.name)+'</b><small>'+hEsc(g.help)+'</small></div></header>'+
   '<div class="rs-pg"><div class="rs-stage" style="--ar:'+g.W+'/'+g.H+';--mw:'+(g.W>g.H?'100%':Math.round(g.W/g.H*100)+'vh')+'"><canvas id="restCv" tabindex="0" aria-label="'+hEsc(g.name)+'"></canvas><div class="rs-ov" id="restOv"></div></div>'+
@@ -6713,7 +6713,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
  if(x=t.closest('[data-rest-play]')){REST.id=x.dataset.restPlay;return renderRest()}
  if(t.closest('[data-rest-back]')){restStop();REST.id=null;REST.state='menu';return renderRest()}
  if(t.closest('[data-rest-go]')){if(REST.state==='paused'){REST.state='play';restOverlay();REST.cv&&REST.cv.focus({preventScroll:true});return}return restStart()}
- if(t.closest('[data-rest-breath]')){REST.breath=!REST.breath;clearTimeout(REST.bt);if(REST.breath)REST.bt=setTimeout(()=>{REST.breath=false;if(V.tab==='descanso'&&!REST.id)renderRest();toast('Um minuto de respiro. Bom trabalho.')},60000);if(!REST.id)renderRest();return}});
+ });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&REST.state==='play'){REST.state='paused';restOverlay()}});
 /* aba e roteamento */
 (function(){const _go=go;go=function(tab){if(tab==='descanso'&&!r7Cfg().restOn&&!momIsMgr())tab='escala';if(V.tab==='descanso'&&tab!=='descanso')restStop();return _go.call(this,tab)};
