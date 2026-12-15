@@ -6665,8 +6665,7 @@ const REST_GAMES=[
  {id:'sobe',name:'Sobe-Sobe',tag:'Pula plataforma',ic:'🦘',make:gJumper,W:400,H:600,help:'← → ou toque e arraste para os lados. Roxas quebram, azuis andam, rosa é mola.',grad:'linear-gradient(135deg,#9670ed,#38bdf8)'},
  {id:'drone',name:'Voo do Drone',tag:'Toque para voar',ic:'🚁',make:gFlappy,W:400,H:600,help:'Espaço, ↑, clique ou toque para subir. Passe entre as torres.',grad:'linear-gradient(135deg,#38bdf8,#9670ed)'},
  {id:'rio',name:'Patrulha do Rio',tag:'Clássico de nave',ic:'🛩️',make:gRiver,W:400,H:600,help:'← → ou arraste. Tiro automático. Passe pelo F para reabastecer.',grad:'linear-gradient(135deg,#1f5fae,#2f6b3a)'},
- {id:'estrada',name:'Estrada Noturna',tag:'Corrida de resistência',ic:'🏎️',make:gRoad,W:640,H:400,help:'← → para desviar, ↑ acelera, ↓ freia. No celular, toque à esquerda ou à direita. Bata a meta antes do dia acabar.',grad:'linear-gradient(135deg,#ff9a5a,#1c2347)'},
- {id:'junta',name:'Junta 2048',tag:'Quebra-cabeça',ic:'🧩',make:g2048,W:420,H:500,help:'Setas ou deslize o dedo. Blocos iguais se juntam.',grad:'linear-gradient(135deg,#f59e0b,#ec4899)'}];
+ {id:'estrada',name:'Estrada Noturna',tag:'Corrida de resistência',ic:'🏎️',make:gRoad,W:640,H:400,help:'← → para desviar, ↑ acelera, ↓ freia. No celular, toque à esquerda ou à direita. Bata a meta antes do dia acabar.',grad:'linear-gradient(135deg,#ff9a5a,#1c2347)'},];
 function restGame(id){return REST_GAMES.find(g=>g.id===id)}
 function restWeek(){return momWeekKey?momWeekKey():todayISO()}
 function restMeName(){const p=r7MeP&&r7MeP();return p?p.name:(HRS.profile&&HRS.profile.display_name)||'Você'}
