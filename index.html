@@ -6148,7 +6148,7 @@ function momConnect(){
    ch.on('presence',{event:'join'},()=>momPresenceSync());
    ch.on('presence',{event:'leave'},()=>momPresenceSync());
    ch.subscribe(st=>{
-    if(st==='SUBSCRIBED'){finish(true);ch.track({auth_user_id:authId||null,person_id:momMe()||null,name:momMyName(),seen_at:new Date().toISOString()}).catch(()=>{});momReplay();momPresenceSync();}
+    if(st==='SUBSCRIBED'){finish(true);ch.track({auth_user_id:authId||null,person_id:momMe()||null,name:momMyName(),seen_at:new Date().toISOString()}).catch(()=>{});momPresenceSync();}
     else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')finish(false);
    });
    timer=setTimeout(()=>finish(false),10000);
@@ -6160,17 +6160,7 @@ const MOM_SEEN=new Set();
 const momCursorKey=()=> 'esc-mom-cursor-'+((HRS.profile&&HRS.profile.auth_user_id)||'anon');
 function momCursor(){try{return Number(localStorage.getItem(momCursorKey())||0)}catch(e){return 0}}
 function momSetCursor(id){if(!id)return;try{localStorage.setItem(momCursorKey(),String(Math.max(momCursor(),Number(id)||0)))}catch(e){}}
-async function momReplay(){
- if(!hoursSigned()||!HRS.client)return;
- let last=momCursor();
- while(true){
-  const r=await HRS.client.from('moment_broadcasts').select('id,payload').gt('id',last).order('id').limit(500);
-  if(r.error)return;
-  const rows=r.data||[];for(const row of rows){last=row.id;const p=Object.assign({},row.payload,{dbId:row.id,replay:true});momReceive(p)}
-  if(rows.length<500)break;
- }
- momQueueRun();
-}
+async function momReplay(){return}
 async function momSend(p){
  p=Object.assign({id:Math.random().toString(36).slice(2),at:Date.now(),fromName:momMyName(),fromId:HRS.profile&&HRS.profile.auth_user_id},p);
  const connected=MOM.ready&&MOM.ch?true:await momConnect();
@@ -6190,7 +6180,7 @@ async function momDisconnect(){
  if(ch){try{await ch.untrack()}catch(e){}try{if(HRS.client)await HRS.client.removeChannel(ch)}catch(e){}}
  if(typeof V!=='undefined'&&V.tab==='escala'&&!document.hidden)renderNow();
 }
-function momReceive(p){if(!p||!p.fx||MOM_SEEN.has(p.id))return;MOM_SEEN.add(p.id);MOM.queue.push(p);MOM.queue.sort((a,b)=>(Number(a.dbId)||Number.MAX_SAFE_INTEGER)-(Number(b.dbId)||Number.MAX_SAFE_INTEGER));momQueueRun()}
+function momReceive(p){if(!hoursSigned()||document.hidden||!p||!p.fx||MOM_SEEN.has(p.id))return;MOM_SEEN.add(p.id);MOM.queue.push(p);MOM.queue.sort((a,b)=>(Number(a.dbId)||Number.MAX_SAFE_INTEGER)-(Number(b.dbId)||Number.MAX_SAFE_INTEGER));momQueueRun()}
 function momQueueRun(){if(MOM.queueRunning||document.hidden||!hoursSigned()||!MOM.queue.length)return;MOM.queueRunning=true;const p=MOM.queue.shift(),mine=p.fromId&&HRS.profile&&p.fromId===HRS.profile.auth_user_id,compact=!!p.replay;
  if(p.to){if(p.to===momMe()){momPlay('stamp',p.emojis||'🙌✨👏',p.text||('Toca aqui! · '+(p.fromName||'')),compact);toast((p.fromName||'Alguém')+' mandou um toca aqui pra você')}else if(mine)toast('Toca aqui enviado para '+(p.toName||'a pessoa'))}
  else{momPlay(p.fx,p.emojis,p.text,compact);if(!mine)toast((p.fromName||'A gestão')+' mandou um momento: '+(p.name||p.text||''))}
@@ -6323,7 +6313,7 @@ function momAuto(){if(!hoursSigned())return;const t=today(),dd=pad(t.getDate())+
  const _go=go;go=function(tab){const o=_go.apply(this,arguments);setTimeout(()=>{momPill();momHide()},60);return o};
  let n=0;(function tick(){if(hoursSigned()&&S.people&&S.people.length){momConnect();momLoadKits().then(()=>{if(V.tab==='notificacoes')momPaint()});momPill();momHide();momAuto();setInterval(()=>{momPill();momAuto();if(!MOM.ready)momConnect()},60000)}else if(n++<90)setTimeout(tick,2000)})()})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MOM.panel)momPanel(false)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){momFlushBub();if(MOM.queueTimer){clearTimeout(MOM.queueTimer);MOM.queueTimer=null;MOM.queueRunning=false}}else momQueueRun()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){momFlushBub();MOM.queue.length=0;if(MOM.queueTimer){clearTimeout(MOM.queueTimer);MOM.queueTimer=null}MOM.queueRunning=false}});
 
 /* ============ preservação de rolagem otimizada ============ */
 (function(){
