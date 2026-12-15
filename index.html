@@ -3081,7 +3081,7 @@ function renderHealth(){const al=issues(V.y,V.m),el=document.getElementById('hea
  if(!al.length){el.innerHTML=`<div class="health"><div class="row">${IC('check')}Escala consistente: 5×2 em todas as semanas e 3 plantonistas em cada sábado e domingo.</div></div>`+info;return}
  el.innerHTML=info+`<details class="health warn"${open?' open':''}><summary>${IC('alert')}${plural(al.length,'ponto de atenção','pontos de atenção')} em ${MONTHS[V.m]}<span class="more">Detalhes ${IC('down',14)}</span></summary><ul>${al.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></details>`}
 function renderLegend(){const el=document.getElementById('legend');if(!el)return;const hora=CELLMODE==='hora',sw=(c,t,x)=>`<i class="sw s-${c}">${t}${x||''}</i>`;
- const st=[['T',hora?'8h':'T','Trabalho'],['P',hora?'9h':'P','Plantão'],['F','FS','Folga semanal · FS1 = 1ª, FS2 = 2ª'],['FC','FC','Folga compensada'],['FR','FR','Feriado (dia de feriado sem trabalho)'],['FCP','FCP','Folga comp. provisionada'],['FE','FÉ','Férias'],['AB','AB','Abonado']];
+ const st=[['T',hora?'8h':'T','Trabalho'],['P',hora?'9h':'P','Plantão'],['F','FOLGA1 / FOLGA2','Folga semanal'],['FC','FC','Folga compensada'],['FR','FR','Feriado (dia de feriado sem trabalho)'],['FCP','FCP','Folga comp. provisionada'],['FE','FÉ','Férias'],['AB','AB','Abonado']];
  el.innerHTML=`<div class="lg-grp"><span class="lg-t">Status do dia</span>${st.map(([c,t,l])=>`<span>${sw(c,t)}${l}</span>`).join('')}<span>${sw('H','★')}Feriado</span></div>`+
   `<div class="lg-grp"><span class="lg-t">Marcas na célula</span><span>${sw('T',hora?'8h':'T','<b class="lg-hx"></b>')}Horário diferente só naquele dia</span><span>${sw('HO',IC('home',12))}${sw('HO',hora?'8h':'T','<b class="lg-hox"></b>')}Home office <em>· traço: só naquele dia</em></span><span>${sw('T','T','<b class="lg-ov"></b>')}Ajuste manual</span></div>`+
   (hora?`<p class="lg-note">Em <b>Horários</b>, a célula mostra a hora de entrada (8h = entra às 8h). Em <b>Siglas</b>, só o status.</p>`:'')}
@@ -3713,7 +3713,7 @@ function xlMonth(X,M,nameShort){const{y,m,nd,days,rows,groups}=M,C0=3,CL=C0+nd-1
  s.hts[5]=22;s.hts[6]=22;const lab=X.st({f:{sz:9,c:XC.mu},al:{ind:0}});
  s.set(5,1,'LEGENDA',X.st({f:{b:1,sz:8,c:XC.fa},al:{ind:1}}));
  let c=C0,lr=5;const chip=(code,fill,col,l,w)=>{if(c+w-1>L){lr=6;c=C0}s.set(lr,c,code,X.st({fill,f:{b:1,sz:9,c:col},al:{h:'center'},bd:{l:['thin','FFFFFF'],r:['thin','FFFFFF'],t:['medium','FFFFFF'],b:['medium','FFFFFF']}}));s.set(lr,c+1,l,lab);c+=w};
- [['T','Trabalho (8h = entrada)','8h',5],['HO','Home office','H 8h',4],['P','Plantão (P 8h = entrada)','P 8h',5],['F','Folga semanal 1 e 2','FS1',4],['FC','Folga compensada','',4],['FCP','Folga provisionada','',4],['FR','Feriado','',3],['FE','Férias','',3],['AB','Abonado','',3]].forEach(([k,l,smp,w])=>chip(smp||STCODE[k],XS[k][0],XS[k][1],l,w));
+ [['T','Trabalho (8h = entrada)','8h',5],['HO','Home office','H 8h',4],['P','Plantão (P 8h = entrada)','P 8h',5],['F','Folga semanal','FOLGA1/2',4],['FC','Folga compensada','',4],['FCP','Folga provisionada','',4],['FR','Feriado','',3],['FE','Férias','',3],['AB','Abonado','',3]].forEach(([k,l,smp,w])=>chip(smp||STCODE[k],XS[k][0],XS[k][1],l,w));
  chip('S',XC.we,XC.weT,'Fim de semana',4);chip('★',XC.hol,XC.holT,'Data de feriado',4);
  // cabeçalho
  s.hts[7]=17;s.hts[8]=24;const hb={b:['medium',XC.ln2]};
@@ -3840,7 +3840,7 @@ function pdfBand(K,{kicker,title,sub,kpis=[]}){const{W}=K;K.rect(0,0,W,36,PDC.da
  K.rect(12,9,17,17,PDC.lime,4);K.text('5×2',20.5,19.6,{size:9.5,bold:1,color:PDC.dark,align:'center'});
  K.text(kicker,35,14,{size:7.5,bold:1,color:PDC.lime});K.text(title,35,25.5,{size:22,bold:1,color:PDC.w});K.text(sub,35,31.2,{size:8,color:PDC.gray,maxW:200});
  const bw=40,gap=4;kpis.forEach(([lab,val,hint],i)=>{const x=W-10-(kpis.length-i)*(bw+gap)+gap;K.rect(x,7,bw,22,PDC.dark2,3);K.text(lab.toUpperCase(),x+4,12.6,{size:6.3,bold:1,color:PDC.gray});K.text(String(val),x+4,22.8,{size:15,bold:1,color:PDC.lime});if(hint)K.text(hint,x+bw-3.5,22.6,{size:6.5,color:PDC.gray,align:'right',maxW:bw-18})})}
-function pdfLegend(K,y,right){let x=10;[['T','Trabalho','8h'],['HO','Home office','8h'],['P','Plantão','8h'],['F','Folga semanal','FS1'],['FC','Folga comp.'],['FCP','F. provisionada'],['FR','Feriado'],['FE','Férias'],['AB','Abonado']].forEach(([c,l,smp])=>{K.rect(x,y-3.6,7.5,5,PDS[c][0],1.3);K.text(smp||STCODE[c],x+3.75,y,{size:5.4,bold:1,color:PDS[c][1],align:'center'});x+=8.8+K.text(l,x+8.8,y,{size:6.8,color:PDC.mu})+3.6});
+function pdfLegend(K,y,right){let x=10;[['T','Trabalho','8h'],['HO','Home office','8h'],['P','Plantão','8h'],['F','Folga semanal','FOLGA1/2'],['FC','Folga comp.'],['FCP','F. provisionada'],['FR','Feriado'],['FE','Férias'],['AB','Abonado']].forEach(([c,l,smp])=>{K.rect(x,y-3.6,7.5,5,PDS[c][0],1.3);K.text(smp||STCODE[c],x+3.75,y,{size:5.4,bold:1,color:PDS[c][1],align:'center'});x+=8.8+K.text(l,x+8.8,y,{size:6.8,color:PDC.mu})+3.6});
  K.rect(x,y-3.6,7.5,5,PDC.we,1.3);K.text('S',x+3.75,y,{size:5.8,bold:1,color:PDC.weT,align:'center'});x+=8.8+K.text('Fim de semana',x+8.8,y,{size:6.8,color:PDC.mu})+3.6;
  K.rect(x,y-3.6,7.5,5,PDC.hol,1.3);K.text('!',x+3.75,y,{size:5.8,bold:1,color:PDC.holT,align:'center'});x+=8.8+K.text('Data de feriado',x+8.8,y,{size:6.8,color:PDC.mu})+3.6;
  K.circle(x+1.5,y-1.2,.7,PDC.mu);x+=4+K.text('Ajuste manual',x+4,y,{size:6.8,color:PDC.mu})+3.6;K.rect(x,y-3.6,7.5,5,PDS.T[0],1.3);K.text('8h',x+3.75,y,{size:5.8,bold:1,color:PDS.T[1],align:'center'});K.rect(x+.1,y-3.5,1.6,1.6,PDS.T[1],.2);x+=8.8+K.text('Horário especial',x+8.8,y,{size:6.8,color:PDC.mu});
@@ -6724,10 +6724,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&REST.state
  const _ra=renderAll;renderAll=function(){const o=_ra.apply(this,arguments);const b=document.querySelector('.tab[data-tab="descanso"]');if(b)b.hidden=!hoursSigned()||(!r7Cfg().restOn&&!momIsMgr());if(V.tab==='descanso')renderRest();return o}})();
 setInterval(()=>{if(V.tab==='descanso'&&REST.id&&!REST.raf&&document.getElementById('restCv')){REST.last=performance.now();REST.raf=requestAnimationFrame(restLoop)}},1000);
 
-/* FS1 / FS2: ordem da folga semanal (F) dentro da semana, de segunda a domingo */
+/* FOLGA1 / FOLGA2: ordem da folga semanal (F) dentro da semana, de segunda a domingo */
 function fsN(p,d){if(!p||!d)return 1;const ws=wStart(d);let n=0;for(let x=ws;x<=d;x=addD(x,1))if(status(p,x)==='F')n++;return n||1}
-/* FS1/FS2 nunca passam de 2; FR só em dia de feriado */
-function fsTag(p,d){const n=fsN(p,d);return n>2?'FS!':'FS'+n}
+/* FOLGA1/FOLGA2 nunca passam de 2; FR só em dia de feriado */
+function fsTag(p,d){const n=fsN(p,d);return n>2?'FOLGA!':'FOLGA'+n}
 function fsLong(p,d){const n=fsN(p,d);return n>2?'Folga além da 2ª na semana · revise':'Folga semanal '+n+(n===1?' · 1ª da semana':' · 2ª da semana')}
 function popOrder(date,cur){const hol=!!holOn(date);if(hol)return['FR'].concat(ORDER.filter(c=>c!=='FR'));return cur==='FR'?ORDER:ORDER.filter(c=>c!=='FR')}
 function fsWarn(p,dates){const seen=new Set();for(const d of dates){const ws=iso(wStart(d));if(seen.has(ws))continue;seen.add(ws);let n=0;for(let i=0;i<7;i++)if(status(p,addD(wStart(d),i))==='F')n++;
