@@ -2632,7 +2632,7 @@ main{padding-bottom:84px}
 .gd-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .gd-kick{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
 .gd-head h1{margin:6px 0 4px;font:800 34px/1.05 var(--disp,inherit);letter-spacing:-.04em}.gd-head p{margin:0;color:var(--mu);font-size:14px;max-width:720px}
-.gd-who{display:grid;gap:4px}.gd-who small{font-size:10.5px;font-weight:700;color:var(--mu)}.gd-who .input{min-width:210px;height:36px}
+.gd-who{display:grid;gap:4px;align-self:start}.gd-who small{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--mu)}.gd-who .input{min-width:220px;height:38px;border-radius:12px;font-weight:650}.gd-who em{font-style:normal;font-size:10.5px;color:var(--mu)}
 .gd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(168px,auto);gap:16px}
 .gd-w{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 20px;border-radius:var(--gw-r);background:var(--s1);border:1px solid var(--ln);box-shadow:0 1px 0 #ffffff10 inset,0 18px 40px -28px #0008;overflow:hidden;isolation:isolate}
 .gd-w:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--ac) 9%,transparent),transparent 60%);pointer-events:none}
@@ -7021,7 +7021,11 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.datase
 const GD={pid:null,timer:0,wx:null,wxAt:0,wxBusy:false,bank:null,bankAt:0,bankBusy:false,alarmT:0,popOn:false};
 const gdLS=(k,v)=>{const key='gd-'+k;try{if(v===undefined){const x=localStorage.getItem(key);return x==null?null:JSON.parse(x)}localStorage.setItem(key,JSON.stringify(v))}catch(e){return null}};
 function gdOpt(k,def){const v=gdLS('opt-'+k);return v==null?def:v}
-function gdPerson(){const me=momMe();return me?S.people.find(p=>p.id===me)||null:null}
+/* cada pessoa vê os próprios Gadgets; só o Admin Master pode escolher de quem ver */
+function gdPerson(){const me=momMe(),mine=me?S.people.find(p=>p.id===me)||null:null;if(!isAdminMaster())return mine;
+ if(GD.pid){const q=active().find(p=>p.id===GD.pid);if(q)return q}return mine||active()[0]||null}
+function gdWhoPick(p){if(!isAdminMaster())return'';const me=momMe(),L=active().slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ return'<label class="gd-who"><small>'+IC('users',12)+'Ver os Gadgets de</small><select class="input" data-gd-who>'+L.map(q=>'<option value="'+q.id+'"'+(q.id===p.id?' selected':'')+'>'+hEsc(q.name)+(q.id===me?' (você)':'')+'</option>').join('')+'</select><em>Só o Admin Master vê esta opção</em></label>'}
 const gdM=t=>bhcToMin(t);
 const gdHM=n=>{n=((Math.round(n)%1440)+1440)%1440;return pad(Math.floor(n/60))+':'+pad(n%60)};
 const gdDur=n=>{n=Math.max(0,Math.round(n));if(!n)return'0h';const h=Math.floor(n/60),m=n%60;return h?(m?h+'h'+pad(m):h+'h'):m+'min'};
@@ -7037,8 +7041,8 @@ function gdPunches(p,d){const x=gdDay(p,d);if(!x.work)return[];const L=[{k:'in',
 function renderRest(){const el=document.getElementById('restPanel');if(!el)return;const c=r7Cfg();
  if(!c.restOn&&!momIsMgr()){el.innerHTML='<div class="rs-off card"><b>Os Gadgets estão ocultos no momento.</b><p>A gestão pode liberar de novo em Avisos › Momentos.</p></div>';return}
  const p=gdPerson(),now=new Date();if(!p){el.innerHTML='<div class="rs-off card"><b>Seu acesso ainda não está ligado a uma pessoa da escala.</b><p>Os Gadgets mostram a jornada, o ponto e o banco de horas de quem está logado. Peça à gestão para vincular seu usuário à sua ficha.</p></div>';return}
- el.innerHTML='<div class="gd-wrap"><header class="gd-head"><div><span class="gd-kick">'+IC('grid',13)+'Gadgets</span><h1>'+gdHello(now)+', '+hEsc(p.name.split(' ')[0])+'</h1><p>'+gdTodayLine(p,now)+'</p></div>'+
-  (!c.restOn?'<span class="pill2 rs-hid">Oculto para a equipe</span>':'')+'</header>'+
+ el.innerHTML='<div class="gd-wrap"><header class="gd-head"><div><span class="gd-kick">'+IC('grid',13)+'Gadgets</span><h1>'+(isAdminMaster()&&p.id!==momMe()?'Gadgets de '+hEsc(p.name.split(' ')[0]):gdHello(now)+', '+hEsc(p.name.split(' ')[0]))+'</h1><p>'+gdTodayLine(p,now)+'</p></div>'+
+  gdWhoPick(p)+(!c.restOn?'<span class="pill2 rs-hid">Oculto para a equipe</span>':'')+'</header>'+
   '<div class="gd-grid">'+gdClockW(p)+gdPontoW(p)+gdWxNowW()+gdBankW(p)+gdWxWeekW()+gdWeekW(p)+'</div></div>';
  gdEnter(el);gdTick(true);gdLoadWx();gdLoadBank(p)}
 function gdHello(d){const h=d.getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
@@ -7149,6 +7153,7 @@ function gdAlarmClose(snooze,q){const el=document.getElementById('gdAlarm');if(e
 let gdAC=null;function gdBeep(n){if(!gdOpt('sound',true))return;try{gdAC=gdAC||new(window.AudioContext||window.webkitAudioContext)();const t0=gdAC.currentTime;for(let r=0;r<n;r++)[880,1175,1568].forEach((f,i)=>{const o=gdAC.createOscillator(),g=gdAC.createGain(),t=t0+r*.9+i*.14;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(gdAC.destination);o.start(t);o.stop(t+.55)})}catch(e){}}
 
 /* ---- eventos ---- */
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-gd-who]')&&isAdminMaster()){GD.pid=e.target.value;GD.bank=null;renderRest()}});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let x;
  if(x=t.closest('[data-gd-opt]')){const k=x.dataset.gdOpt,v=!gdOpt(k,true);gdLS('opt-'+k,v);x.classList.toggle('on',v);if(k==='alarm'&&v&&'Notification'in window&&Notification.permission==='default')try{Notification.requestPermission()}catch(err){}return toast(k==='alarm'?(v?'Alarme do ponto ligado':'Alarme do ponto desligado'):k==='sound'?(v?'Som ligado':'Som desligado'):(v?'Aviso 5 min antes ligado':'Aviso 5 min antes desligado'))}
  if(t.closest('[data-gd-test]')){const p=gdPerson(),L=gdPunches(p,new Date());return gdAlarm(L[0]||{l:'Entrada',t:540,k:'in'},true)}
