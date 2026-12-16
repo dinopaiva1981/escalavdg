@@ -6449,13 +6449,12 @@ document.getElementById('pop').addEventListener('click',e=>{if(!e.target.closest
 
 /* ============ RODADA 7 · lembretes, alerta aos gestores, apontamentos organizados, momentos com propósito ============ */
 /* configuração compartilhada (vai junto com a escala, só a gestão altera) */
-function r7Cfg(){const c=(S&&S.cfg&&S.cfg.r7)||{};return{cookeOn:c.cookeOn!==false,cookeFrom:c.cookeFrom||'2026-12-14',lateAlert:c.lateAlert!==false,lateDays:Math.min(7,Math.max(2,+c.lateDays||3)),restOn:c.restOn!==false,auto:Object.assign({ferias:true,volta:true,pausa:true,emdia:true,plantao:true,feriado:true,folga:true},c.auto||{})}}
+function r7Cfg(){const c=(S&&S.cfg&&S.cfg.r7)||{};return{cookeOn:true,cookeFrom:c.cookeFrom||'2026-12-14',lateAlert:c.lateAlert!==false,lateDays:Math.min(7,Math.max(2,+c.lateDays||3)),restOn:c.restOn!==false,auto:Object.assign({ferias:true,volta:true,pausa:true,emdia:true,plantao:true,feriado:true,folga:true},c.auto||{})}}
 function r7CookeFrom(){return r7Cfg().cookeFrom}
 function r7SetCfg(patch,msg){if(!canManageSchedule())return toast('Só quem gerencia a escala altera esta configuração.');commit(()=>{S.cfg.r7=Object.assign({},S.cfg.r7||{},patch)},msg,false)}
 const R7={late:null,lateAt:0,lateBusy:false,rpcMissing:false,sent:{},open:{},dayOpen:{},view:null,active:0,lastAct:Date.now(),lastPause:0,mom:null};
 
-/* ---- 1) Cooke: respeita o liga/desliga da gestão ---- */
-(function(){const _r=renderDailyReminder;renderDailyReminder=function(days){return _r.call(this,r7Cfg().cookeOn?days:[])}})();
+/* ---- 1) Cooke: lembrete operacional obrigatório, independente da mensageria ---- */
 
 /* ---- 2) soma do dia sem contar duas vezes períodos sobrepostos ---- */
 function hoursDayMinutes(entries){const iv=[];(entries||[]).forEach(e=>{if(!e||!e.start_time||!e.end_time)return;const a=Number(String(e.start_time).slice(0,2))*60+Number(String(e.start_time).slice(3,5)),d=hoursDuration(e.start_time,e.end_time);if(d&&!isNaN(a))iv.push([a,a+d])});
@@ -6483,7 +6482,7 @@ function r7SideHTML(){if(!momIsMgr())return'';const c=r7Cfg(),can=canManageSched
  const late=L===null?'<p class="r7-mu">Verificando…</p>':!L.length?'<p class="r7-ok">'+IC('check',14)+'Todo mundo apontou os dias de trabalho até ontem.</p>':
   '<div class="r7-late">'+L.slice(0,8).map(x=>'<button type="button" class="r7-lp'+(x.days>=c.lateDays?' hot':'')+'" data-r7-late="'+hEsc(x.p.id)+'" title="Sem registro: '+hEsc(x.dates.map(dm).join(', '))+'">'+apAvatar(x.p.id)+'<span><b>'+hEsc(x.p.name)+'</b><small>'+(x.last?'último apontamento '+dm(x.last):'nenhum apontamento desde '+dm(c.cookeFrom))+'</small></span><em>'+plural(x.days,'dia','dias')+'</em></button>').join('')+(L.length>8?'<p class="r7-mu">+ '+plural(L.length-8,'pessoa','pessoas')+'. Veja todos em Apontamentos › Jornada.</p>':'')+'</div>';
  return'<section class="card nt-card r7-card"><div class="nt-card-h"><span class="nt-ic r7-ic"><img src="'+cookeSrc()+'" alt=""></span><div><b>Lembretes de apontamento</b><small>Cooke e alertas para a gestão · desde '+dm(c.cookeFrom)+'</small></div>'+apIconBtn('data-r7-scan','refresh','Verificar agora')+'</div>'+
-  sw('cookeOn',c.cookeOn,'Popup do Cooke','Ao entrar, quem tem dia de trabalho sem apontamento vê os dias para completar.')+
+  '<div class="r7-opt"><span><b>Popup do Cooke · obrigatório</b><small>Ativado permanentemente para colaboradores. Aparece após o login quando houver apontamentos pendentes e não depende das preferências da mensageria.</small></span><span class="pill ok">Sempre ativo</span></div>'+
   '<label class="r7-opt"><span><b>Avisar a gestão</b><small>Quando alguém passar de <select class="input r7-sel" data-r7-days'+dis+'>'+[2,3,4,5,7].map(n=>'<option value="'+n+'"'+(n===c.lateDays?' selected':'')+'>'+n+'</option>').join('')+'</select> dias de trabalho sem nenhum registro, chega um aviso só para gestores.</small></span><span class="mom-sw"><input type="checkbox" data-r7-cfg="lateAlert"'+(c.lateAlert?' checked':'')+dis+'><span></span></span></label>'+
   (can?'':'<p class="r7-mu">Só quem gerencia a escala altera estas opções.</p>')+
   (R7.rpcMissing?'<div class="ap-note warn">'+IC('alert',15)+'<span>Para os gestores receberem o alerta em Avisos, rode <b>escala5x2_rodada7.sql</b> no Supabase.</span></div>':'')+
@@ -6491,7 +6490,7 @@ function r7SideHTML(){if(!momIsMgr())return'';const c=r7Cfg(),can=canManageSched
 function r7PaintSide(){const side=document.querySelector('#notificationsPanel .nt-side');if(!side)return;let s=document.getElementById('r7Slot');if(!momIsMgr()){if(s)s.remove();return}if(!s){s=document.createElement('div');s.id='r7Slot';side.prepend(s)}else if(side.firstElementChild!==s)side.prepend(s);s.innerHTML=r7SideHTML();if(R7.late===null&&!R7.lateBusy)r7LateScan()}
 (function(){const _n=renderNotifications;renderNotifications=function(){const o=_n.apply(this,arguments);r7PaintSide();return o}})();
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches)return;
- if(t.matches('[data-r7-cfg]')){const k=t.dataset.r7Cfg,v=t.checked;r7SetCfg({[k]:v},k==='cookeOn'?(v?'Popup do Cooke ligado':'Popup do Cooke desligado'):k==='lateAlert'?(v?'Alerta para gestores ligado':'Alerta para gestores desligado'):k==='restOn'?(v?'Área de descanso liberada':'Área de descanso oculta para a equipe'):'Configuração salva');if(k==='lateAlert'&&v)r7LateScan(true);return}
+ if(t.matches('[data-r7-cfg]')){const k=t.dataset.r7Cfg,v=t.checked;if(k==='cookeOn')return;r7SetCfg({[k]:v},k==='lateAlert'?(v?'Alerta para gestores ligado':'Alerta para gestores desligado'):k==='restOn'?(v?'Área de descanso liberada':'Área de descanso oculta para a equipe'):'Configuração salva');if(k==='lateAlert'&&v)r7LateScan(true);return}
  if(t.matches('[data-r7-days]')){r7SetCfg({lateDays:+t.value},'Alerta a partir de '+t.value+' dias');r7AlertManagers();return}
  if(t.matches('[data-r7-auto]')){const a=Object.assign({},r7Cfg().auto,{[t.dataset.r7Auto]:t.checked});r7SetCfg({auto:a},'Momento automático '+(t.checked?'ligado':'desligado'))}});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let x;
