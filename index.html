@@ -4444,7 +4444,7 @@ async function xlsxHoursReport(){
  [14,12,24,28,58,10,10,11].forEach((w,i)=>sh.cols[i+1]=w);
  const dark=X.st({fill:XC.dark,f:{b:1,sz:11,c:XC.lime},al:{v:'center',ind:1}}),title=X.st({fill:XC.dark,f:{b:1,sz:18,c:'FFFFFF'},al:{v:'center',ind:1}}),sub=X.st({fill:XC.dark,f:{sz:10,c:'B4B4C0'},al:{v:'center',ind:1}}),
  hd=X.st({fill:XC.bg3,f:{b:1,sz:10,c:XC.mu},bd:{b:['medium',XC.ln2]},al:{v:'center',ind:1}}),day=X.st({fill:XC.bg2,f:{b:1,sz:10.5,c:XC.ink},bd:{b:['thin',XC.ln]},al:{v:'center',ind:1}}),
- cell=X.st({f:{sz:10.5,c:XC.ink},bd:{b:['thin',XC.ln]},al:{v:'center',wrap:true,ind:1}}),mute=X.st({f:{sz:10.5,c:XC.mu},bd:{b:['thin',XC.ln]},al:{v:'center',wrap:true,ind:1}}),
+ cell=X.st({f:{sz:12.5,c:XC.ink},bd:{b:['thin',XC.ln]},al:{v:'center',wrap:true,ind:1}}),mute=X.st({f:{sz:12.5,c:XC.mu},bd:{b:['thin',XC.ln]},al:{v:'center',wrap:true,ind:1}}),
  num=X.st({f:{b:1,sz:10.5,c:XC.ink},bd:{b:['thin',XC.ln]},al:{h:'right',v:'center',ind:1}}),tot=X.st({fill:XC.dark,f:{b:1,sz:11,c:XC.lime},al:{h:'right',v:'center',ind:1}}),totL=X.st({fill:XC.dark,f:{b:1,sz:11,c:'FFFFFF'},al:{v:'center',ind:1}});
  sh.hts[1]=22;sh.set(1,1,'VIDEOGRAFISMO  ·  '+hoursExportScopeLabel().toUpperCase(),dark);sh.merge(1,1,1,L);sh.box(1,1,1,L,dark);
  sh.hts[2]=34;sh.set(2,1,manager?'Apontamentos · '+apMonthLong():'Apontamentos de '+hoursPersonName(HRS.profile.person_id)+' · '+apMonthLong(),title);sh.merge(2,1,2,L);sh.box(2,1,2,L,title);
@@ -4452,7 +4452,7 @@ async function xlsxHoursReport(){
  sh.hts[4]=8;sh.hts[5]=24;
  ['Data','Dia','Colaborador','Projeto','Demanda / atividade','Início','Fim','Horas'].forEach((v,i)=>sh.set(5,i+1,v,hd));
  let r=6,first=6,last=6;const totMin=rows.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0);
- rows.forEach(e=>{const d=pISO(e.work_date),mins=hoursDuration(e.start_time,e.end_time),txt=String(e.task||'');sh.hts[r]=Math.min(80,Math.max(22,Math.ceil(txt.length/62)*15+8));
+ rows.forEach(e=>{const d=pISO(e.work_date),mins=hoursDuration(e.start_time,e.end_time),txt=String(e.task||'');sh.hts[r]=Math.min(100,Math.max(30,Math.ceil(txt.length/52)*19+10));
   sh.set(r,1,hoursDateLabel(e.work_date),cell);sh.set(r,2,WD[d.getDay()],mute);sh.set(r,3,hoursPersonName(e.person_id),cell);sh.set(r,4,e.projects&&e.projects.name||hoursProjectName(e.project_id),cell);sh.set(r,5,txt,cell);
   sh.set(r,6,e.start_time?e.start_time.slice(0,5):'—',mute);sh.set(r,7,e.end_time?e.end_time.slice(0,5):'—',mute);sh.set(r,8,mins?Math.round(mins/60*100)/100:'',num);last=r;r++});
  if(!rows.length){sh.hts[6]=26;sh.set(6,1,'Nenhum apontamento no período e filtros escolhidos.',mute);sh.box(6,1,6,L,mute);r=7}
@@ -4482,8 +4482,8 @@ async function pdfHoursReport(){
  const W=297,H=210;if(manager){await pdfHoursTeam(K,rows,balanceData)}else{const total=rows.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0);
  const cols=manager?[['DATA',10,22],['COLABORADOR',34,40],['PROJETO',76,48],['DEMANDA / ATIVIDADE',126,107],['HORÁRIO',236,30],['DURAÇÃO',287,0]]:[['DATA',10,22],['PROJETO',34,58],['DEMANDA / ATIVIDADE',94,138],['HORÁRIO',236,30],['DURAÇÃO',287,0]];
  const items=[];let lastDay='';rows.forEach(e=>{if(e.work_date!==lastDay){lastDay=e.work_date;const list=rows.filter(x=>x.work_date===e.work_date);items.push({day:e.work_date,n:list.length,min:list.reduce((n,x)=>n+(hoursDuration(x.start_time,x.end_time)||0),0),h:9})}
-  const task=K.wrap(String(e.task||'—'),8.6,manager?105:136,false),proj=K.wrap(e.projects&&e.projects.name||hoursProjectName(e.project_id),8.6,manager?46:56,true);
-  items.push({e,task,proj,h:Math.max(9,Math.max(task.length,proj.length)*4.4+4.6)})});
+  const task=K.wrap(String(e.task||'—'),10.2,manager?105:136,false),proj=K.wrap(e.projects&&e.projects.name||hoursProjectName(e.project_id),9.2,manager?46:56,true);
+  items.push({e,task,proj,h:Math.max(12,Math.max(task.length*5.2,proj.length*4.8)+6.8)})});
  const band=()=>{K.page(W,H);pdfBand(K,{kicker:'VIDEOGRAFISMO  ·  APONTAMENTOS',title:manager?'Relatório da equipe':hoursPersonName(HRS.profile.person_id),sub:apMonthLong()+' · '+hoursExportFilters(),kpis:[['Registros',rows.length,''],['Tempo',hoursDurationText(total),''],['Projetos',new Set(rows.map(e=>e.project_id)).size,'']].concat(manager?[['Pessoas',new Set(rows.map(e=>e.person_id)).size,'']]:[])})};
  const head=y=>{K.rect(10,y,W-20,8,PDC.bg3,1.5);cols.forEach(([t,x])=>K.text(t,x===287?x-2:x+2,y+5.4,{size:6.8,bold:1,color:PDC.mu,align:x===287?'right':'left'}));return y+10};
  band();let y=head(44),zebra=0;
@@ -4493,7 +4493,7 @@ async function pdfHoursReport(){
   const e=it.e,b=y+5.4;if(zebra++%2)K.rect(10,y-.6,W-20,it.h,PDC.bg2,1);
   K.text(String(pad(pISO(e.work_date).getDate()))+'/'+String(pad(pISO(e.work_date).getMonth()+1)),12,b,{size:8.6,color:PDC.mu});
   if(manager)K.text(hoursPersonName(e.person_id),36,b,{size:8.6,bold:1,color:PDC.ink,maxW:38});
-  const px=manager?78:36,tx=manager?128:96;it.proj.forEach((l,j)=>K.text(l,px,b+j*4.4,{size:8.6,bold:1,color:PDC.ink}));it.task.forEach((l,j)=>K.text(l,tx,b+j*4.4,{size:8.6,color:PDC.mu}));
+  const px=manager?78:36,tx=manager?128:96;it.proj.forEach((l,j)=>K.text(l,px,b+j*4.8,{size:9.2,bold:1,color:PDC.ink}));it.task.forEach((l,j)=>K.text(l,tx,b+j*5.2,{size:10.2,color:PDC.ink}));
   K.text(e.start_time&&e.end_time?e.start_time.slice(0,5)+' – '+e.end_time.slice(0,5):'sem horário',238,b,{size:8.6,color:e.start_time?PDC.ink:PDC.fa});
   const du=hoursDuration(e.start_time,e.end_time);K.text(du?hoursDurationText(du):'—',285,b,{size:8.6,bold:1,color:PDC.ink,align:'right'});y+=it.h});
  if(rows.length){if(y+12>192){band();y=48}K.rect(10,y+1,W-20,9,PDC.bg3,1.5);K.text('Total do período',12,y+6.8,{size:8.6,bold:1,color:PDC.ink});K.text(hoursDurationText(total),285,y+6.8,{size:9.5,bold:1,color:PDC.ink,align:'right'});
@@ -5542,7 +5542,7 @@ function xlsxPersonSheets(X,rows,balanceData,st){
   let r=5;const first=5;let any=false;const days={};list.forEach(e=>{(days[e.work_date]=days[e.work_date]||[]).push(e)});
   Object.keys(days).sort().forEach(d=>{const dl=days[d],tot=dl.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0),dx=det.find(x=>x.date===d),dd=pISO(d);
    sh.hts[r]=22;sh.set(r,1,WDL[dd.getDay()].replace(/^./,c=>c.toUpperCase())+', '+hoursDateLabel(d)+'  ·  '+plural(dl.length,'apontamento','apontamentos')+(dx&&dx.expected?'  ·  jornada '+hoursDurationText(dx.expected)+(dx.pend?'  ·  pendente':dx.extra?'  ·  +'+hoursDurationText(dx.extra)+' extra':'  ·  completo'):''),dayH);sh.merge(r,1,r,6);sh.box(r,1,r,6,dayH);sh.set(r,7,tot?hoursDurationText(tot):'—',dayR);r++;
-   dl.forEach(e=>{const m=hoursDuration(e.start_time,e.end_time),txt=String(e.task||'');sh.hts[r]=Math.min(80,Math.max(21,Math.ceil(txt.length/60)*15+7));
+   dl.forEach(e=>{const m=hoursDuration(e.start_time,e.end_time),txt=String(e.task||'');sh.hts[r]=Math.min(100,Math.max(30,Math.ceil(txt.length/52)*19+10));
     sh.set(r,1,hoursDateLabel(e.work_date),st.cell);sh.set(r,2,WD[dd.getDay()],st.mute);sh.set(r,3,e.projects&&e.projects.name||hoursProjectName(e.project_id),st.cell);sh.set(r,4,txt,st.cell);sh.set(r,5,e.start_time?e.start_time.slice(0,5):'—',st.mute);sh.set(r,6,e.end_time?e.end_time.slice(0,5):'—',st.mute);sh.set(r,7,m?Math.round(m/60*100)/100:'',st.num);any=true;r++})});
   if(!list.length){sh.hts[r]=26;sh.set(r,1,'Nenhum apontamento no período'+(HRS.projectFilter?' e projeto escolhidos.':'.'),st.mute);sh.merge(r,1,r,L);sh.box(r,1,r,L,st.mute);r++}
   else{sh.hts[r]=24;sh.set(r,1,'Total de '+p.name.split(' ')[0]+' no período',st.totL);sh.merge(r,1,r,6);sh.box(r,1,r,6,st.totL);sh.set(r,7,{f:'SUM(G'+first+':G'+(r-1)+')',v:Math.round(mins/60*100)/100},st.tot);r++}
@@ -5574,9 +5574,9 @@ async function pdfHoursTeam(K,rows,balanceData){
   Object.keys(days).sort().forEach(d=>{const dl=days[d],tot=dl.reduce((n,e)=>n+(hoursDuration(e.start_time,e.end_time)||0),0),dx=det.find(x=>x.date===d);
    if(y+9>192){band(1);y=head(44)}K.rect(10,y,W-20,7.6,PDC.dark,1.5);const dd=pISO(d);K.text(WDL[dd.getDay()].replace(/^./,c=>c.toUpperCase())+', '+hoursDateLabel(d),12,y+5.2,{size:8,bold:1,color:PDC.lime});
    K.text(plural(dl.length,'apontamento','apontamentos')+(tot?' · '+hoursDurationText(tot):'')+(dx&&dx.expected?' · jornada '+hoursDurationText(dx.expected)+(dx.pend?' · pendente':''):''),285,y+5.2,{size:7.4,color:PDC.gray,align:'right'});y+=9;zebra=0;
-   dl.forEach(e=>{const task=K.wrap(String(e.task||'—'),8.6,136,false),proj=K.wrap(e.projects&&e.projects.name||hoursProjectName(e.project_id),8.6,56,true),h=Math.max(9,Math.max(task.length,proj.length)*4.4+4.6);
+   dl.forEach(e=>{const task=K.wrap(String(e.task||'—'),10.2,136,false),proj=K.wrap(e.projects&&e.projects.name||hoursProjectName(e.project_id),9.2,56,true),h=Math.max(12,Math.max(task.length*5.2,proj.length*4.8)+6.8);
     if(y+h>192){band(1);y=head(44)}const b=y+5.4;if(zebra++%2)K.rect(10,y-.6,W-20,h,PDC.bg2,1);
-    K.text(pad(pISO(e.work_date).getDate())+'/'+pad(pISO(e.work_date).getMonth()+1),12,b,{size:8.6,color:PDC.mu});proj.forEach((l,j)=>K.text(l,36,b+j*4.4,{size:8.6,bold:1,color:PDC.ink}));task.forEach((l,j)=>K.text(l,96,b+j*4.4,{size:8.6,color:PDC.mu}));
+    K.text(pad(pISO(e.work_date).getDate())+'/'+pad(pISO(e.work_date).getMonth()+1),12,b,{size:8.6,color:PDC.mu});proj.forEach((l,j)=>K.text(l,36,b+j*4.8,{size:9.2,bold:1,color:PDC.ink}));task.forEach((l,j)=>K.text(l,96,b+j*5.2,{size:10.2,color:PDC.ink}));
     K.text(e.start_time&&e.end_time?e.start_time.slice(0,5)+' – '+e.end_time.slice(0,5):'sem horário',238,b,{size:8.6,color:e.start_time?PDC.ink:PDC.fa});const du=hoursDuration(e.start_time,e.end_time);K.text(du?hoursDurationText(du):'—',285,b,{size:8.6,bold:1,color:PDC.ink,align:'right'});y+=h})});
   if(list.length){if(y+12>192){band(1);y=48}K.rect(10,y+1,W-20,9,PDC.bg3,1.5);K.text('Total de '+p.name.split(' ')[0]+' no período',12,y+6.8,{size:8.6,bold:1,color:PDC.ink});K.text(hoursDurationText(mins),285,y+6.8,{size:9.5,bold:1,color:PDC.ink,align:'right'});y+=13}
   if(pd.length){if(y+14>192){band(1);y=48}K.text('Dias com apontamento pendente: '+pd.map(x=>dm(x.date)).join(', '),12,y+4,{size:7.6,color:PDC.holT,maxW:273});y+=8}});
@@ -6889,17 +6889,17 @@ function hoursNotesRows(){const mk=HRS.month,[y,m]=mk.split('-').map(Number),nd=
  S.people.filter(p=>p.active!==false&&(man?(!HRS.personFilter||p.id===HRS.personFilter):p.id===me)).forEach(p=>{for(let i=1;i<=nd;i++){const d=new Date(y,m-1,i);if(['FC','FCP','AB'].includes(status(p,d))){const n=dayNote(p,d);out.push({p,d,date:iso(d),n})}}});
  return out.sort((a,b)=>a.date.localeCompare(b.date)||a.p.name.localeCompare(b.p.name,'pt-BR'))}
 function xlsxNotesSheet(X){const L=hoursNotesRows(),sh=X.sheet('Folgas e abonos',{tab:'F472B6',zoom:110});[14,8,26,22,58,22].forEach((w,i)=>sh.cols[i+1]=w);
- const dark=X.st({fill:XC.dark,f:{b:1,sz:11,c:XC.lime},al:{v:'center',ind:1}}),hd=X.st({fill:XC.bg3,f:{b:1,sz:10,c:XC.mu},bd:{b:['medium',XC.ln2]},al:{v:'center',ind:1}}),cell=X.st({f:{sz:10.5,c:XC.ink},bd:{b:['thin',XC.ln]},al:{v:'center',wrap:true,ind:1}}),mute=X.st({f:{sz:10.5,c:XC.mu},bd:{b:['thin',XC.ln]},al:{v:'center',wrap:true,ind:1}}),
+ const dark=X.st({fill:XC.dark,f:{b:1,sz:11,c:XC.lime},al:{v:'center',ind:1}}),hd=X.st({fill:XC.bg3,f:{b:1,sz:10,c:XC.mu},bd:{b:['medium',XC.ln2]},al:{v:'center',ind:1}}),cell=X.st({f:{sz:12.5,c:XC.ink},bd:{b:['thin',XC.ln]},al:{v:'center',wrap:true,ind:1}}),mute=X.st({f:{sz:12.5,c:XC.mu},bd:{b:['thin',XC.ln]},al:{v:'center',wrap:true,ind:1}}),
   tag=k=>X.st({fill:XS[k][0],f:{b:1,sz:10,c:XS[k][1]},bd:{b:['thin',XC.ln]},al:{h:'center',v:'center'}});
  sh.hts[1]=22;sh.set(1,1,'FOLGAS COMPENSADAS E ABONOS  ·  '+apMonthLong().toUpperCase(),dark);sh.box(1,1,1,6,dark);sh.hts[2]=8;sh.hts[3]=24;['Data','Dia','Colaborador','Tipo','Do que se trata','Registrado por'].forEach((v,i)=>sh.set(3,i+1,v,hd));
- let r=4;L.forEach(x=>{sh.hts[r]=22;sh.set(r,1,hoursDateLabel(x.date),cell);sh.set(r,2,WD[x.d.getDay()],mute);sh.set(r,3,x.p.name,cell);sh.set(r,4,x.n.t,tag(x.n.k));sh.set(r,5,x.n.d,cell);sh.set(r,6,x.n.by||'—',mute);r++});
+ let r=4;L.forEach(x=>{sh.hts[r]=Math.min(100,Math.max(30,Math.ceil(String(x.n.d||'').length/48)*19+10));sh.set(r,1,hoursDateLabel(x.date),cell);sh.set(r,2,WD[x.d.getDay()],mute);sh.set(r,3,x.p.name,cell);sh.set(r,4,x.n.t,tag(x.n.k));sh.set(r,5,x.n.d,cell);sh.set(r,6,x.n.by||'—',mute);r++});
  if(!L.length){sh.set(4,1,'Nenhuma folga compensada ou abono no período.',mute);sh.merge(4,1,4,6)}}
 function pdfNotesPage(K){const L=hoursNotesRows();if(!L.length)return;const W=297;K.page(W,210);pdfBand(K,{kicker:'VIDEOGRAFISMO  ·  APONTAMENTOS',title:'Folgas, abonos e banco de horas',sub:apMonthLong()+' · do que se trata cada dia sem jornada',kpis:[['Folgas comp.',L.filter(x=>x.n.k==='FC'||x.n.k==='FCP').length,''],['Abonos',L.filter(x=>x.n.k==='AB').length,''],['Banco de horas',hoursDurationText(L.filter(x=>x.n.k==='BHC').reduce((n,x)=>n+(x.n.min||0),0))||'0h','']]});
  let y=46;const head=()=>{K.rect(10,y,W-20,8,PDC.bg3,1.5);[['DATA',12],['COLABORADOR',40],['TIPO',96],['DO QUE SE TRATA',136],['REGISTRADO POR',285,'r']].forEach(([t,x,a])=>K.text(t,x,y+5.4,{size:6.8,bold:1,color:PDC.mu,align:a?'right':'left'}));y+=10};head();
- L.forEach((x,i)=>{const lines=K.wrap(x.n.d,8.2,110,false),h=Math.max(9,lines.length*4.2+4.8);if(y+h>194){K.page(W,210);pdfBand(K,{kicker:'VIDEOGRAFISMO  ·  APONTAMENTOS',title:'Folgas, abonos e banco de horas',sub:apMonthLong(),kpis:[]});y=46;head()}
+ L.forEach((x,i)=>{const lines=K.wrap(x.n.d,10.2,110,false),h=Math.max(12,lines.length*5.2+6.8);if(y+h>194){K.page(W,210);pdfBand(K,{kicker:'VIDEOGRAFISMO  ·  APONTAMENTOS',title:'Folgas, abonos e banco de horas',sub:apMonthLong(),kpis:[]});y=46;head()}
   if(i%2)K.rect(10,y-.6,W-20,h,PDC.bg2,1);const b=y+5.4,d=pISO(x.date);K.text(WD[d.getDay()]+' '+dm(x.date),12,b,{size:8.4,color:PDC.mu});K.text(x.p.name,40,b,{size:8.4,bold:1,maxW:54});
-  const tw=K.width(x.n.t,6.6,1)+5;K.rect(96,b-3.8,tw,5.4,PDS[x.n.k][0],1.4);K.text(x.n.t,96+tw/2,b,{size:6.6,bold:1,color:PDS[x.n.k][1],align:'center'});
-  lines.forEach((l,j)=>K.text(l,136,b+j*4.2,{size:8.2,color:PDC.ink}));K.text(x.n.by||'—',285,b,{size:7.6,color:PDC.mu,align:'right',maxW:36});y+=h})}
+  const tw=K.width(x.n.t,7.4,1)+5;K.rect(96,b-3.8,tw,5.4,PDS[x.n.k][0],1.4);K.text(x.n.t,96+tw/2,b,{size:7.4,bold:1,color:PDS[x.n.k][1],align:'center'});
+  lines.forEach((l,j)=>K.text(l,136,b+j*5.2,{size:10.2,color:PDC.ink}));K.text(x.n.by||'—',285,b,{size:7.6,color:PDC.mu,align:'right',maxW:36});y+=h})}
 
 /* ============ RODADA 8 · jogos mais vivos e capas ilustradas ============ */
 /* capa = uma cena real do próprio jogo, desenhada na hora */
