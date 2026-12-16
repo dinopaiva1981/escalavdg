@@ -2974,6 +2974,40 @@ main{padding-bottom:84px}
 /* Apontamentos · lista completa: um dia embaixo do outro em qualquer largura de tela */
 #hoursEntries.ap-list:not(.r7-list){flex-direction:column;flex-wrap:nowrap;align-items:stretch}
 #hoursEntries.ap-list:not(.r7-list)>*{width:auto;max-width:none;flex:none}
+/* ===== Painel · leitura confortável ===== */
+.ds-wrap .gd-wh{font-size:13px}.ds-wrap .gd-wh em{font-size:12px}
+.ds-desc{margin:-4px 0 2px;font-size:13px;line-height:1.5;color:var(--mu);max-width:62ch}
+.ds-wrap .gd-head p{font-size:14px;line-height:1.5}
+.ds-al{padding:12px 14px 12px 16px}.ds-al-t{gap:2px}.ds-al-t b{font-size:14px;line-height:1.35}.ds-al-t small{font-size:12.5px;line-height:1.45}
+.ds-ins p{font-size:13.5px;line-height:1.55;padding:13px 15px}
+.ds-kpi small{font-size:12.5px}.ds-kpi span{font-size:12.5px;line-height:1.4}
+.ds-grid h4,.ds-sub{font-size:12.5px;margin-bottom:8px}
+.ds-none,.ds-pace{font-size:13px;line-height:1.55}
+.ds-chips span{font-size:12.5px;padding:4px 9px}
+.ds-bars li,.ds-cmp li,.ds-pj li{font-size:13px}.ds-list li{font-size:13px;padding:8px 11px}.ds-list li em{font-size:12px}
+.ds-legend,.ds-spark-k{font-size:12px}
+.ds-now-r{min-width:0}.ds-now-r h4{margin-bottom:8px}
+/* banco */
+.ds-bk-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ds-bk-sum span{display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:var(--s2)}.ds-bk-sum small{font-size:12px;font-weight:700;color:var(--mu)}.ds-bk-sum b{font:800 26px/1.05 var(--disp,inherit);font-variant-numeric:tabular-nums}.ds-bk-sum em{font-style:normal;font-size:12px;color:var(--mu)}
+.ds-bk-sum .pay{background:color-mix(in srgb,#ef4444 9%,var(--s1))}.ds-bk-sum .pay b{color:#dc2626}.ds-bk-sum .cmp{background:color-mix(in srgb,#22c55e 9%,var(--s1))}.ds-bk-sum .cmp b{color:var(--ok-tx)}.ds-bk-sum .zero b{color:var(--mu)}
+[data-theme="dark"] .ds-bk-sum .pay b,[data-theme="dark"] .ds-val.pay{color:#fca5a5}
+.ds-bk-wk{display:grid;gap:6px;padding:12px 14px;border-radius:14px;border:1px dashed var(--ln2);font-size:13px}.ds-bk-wk>b{font-size:13px}.ds-bk-wk span{display:flex;align-items:center;gap:8px;color:var(--mu)}.ds-bk-wk strong{color:var(--tx)}.ds-bk-wk i{width:8px;height:8px;border-radius:50%;flex:none}.ds-bk-wk i.pay{background:#dc2626}.ds-bk-wk i.cmp{background:#16a34a}.ds-bk-wk i.mu{background:var(--mu)}.ds-bk-wk small{font-size:12px;line-height:1.5;color:var(--mu)}
+.ds-bk-groups{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ds-bk-g{min-width:0}.ds-bk-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ds-bk-l li{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who val" "bar bar";gap:4px 10px;align-items:center;animation:gdRow .5s both}
+.ds-who{grid-area:who;display:grid;min-width:0}.ds-who b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-who small{font-size:12px;color:var(--mu);line-height:1.35}
+.ds-val{grid-area:val;font-size:14px;font-variant-numeric:tabular-nums}.ds-val.pay{color:#dc2626}.ds-val.cmp{color:var(--ok-tx)}
+.ds-bk-bar{grid-area:bar;height:6px;border-radius:9px;background:var(--s2);overflow:hidden}.ds-bk-bar i{display:block;height:100%;width:var(--w);min-width:4px;border-radius:inherit;transform-origin:left;animation:gdGrow .9s cubic-bezier(.2,1,.3,1) both}.ds-bk-bar i.pay{background:linear-gradient(90deg,#f87171,#dc2626)}.ds-bk-bar i.cmp{background:linear-gradient(90deg,#86efac,#16a34a)}
+.ds-link{margin-top:8px;padding:0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:var(--ac-ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* responsividade */
+@media(max-width:1100px){.ds-now-g{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-heat{grid-template-columns:repeat(7,minmax(0,1fr))}.ds-ins{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.ds-grid{grid-template-columns:minmax(0,1fr)}.ds-c.s2{grid-column:auto}.ds-kpi{grid-column:auto}}
+@media(min-width:560px) and (max-width:820px){.ds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-c.s2{grid-column:1/-1}}
+@media(max-width:640px){.ds-ins{grid-template-columns:1fr}.ds-two,.ds-bk-groups{grid-template-columns:1fr}.ds-bk-sum{gap:6px}.ds-bk-sum span{padding:10px}.ds-bk-sum b{font-size:20px}.ds-now-g{grid-template-columns:1fr 1fr}.ds-wrap .gd-head h1{font-size:26px}.ds-tools{gap:6px}.ds-tools .btn span{display:none}.ds-cols{gap:6px}.ds-col{width:30px}.ds-ap-top{align-items:flex-start}.ds-minf{grid-template-columns:1fr}.ds-al-ic{width:30px;height:30px}.ds-heat{gap:3px}.ds-hc{border-radius:8px}}
+@media(max-width:380px){.ds-bk-sum{grid-template-columns:1fr 1fr 1fr}.ds-bk-sum b{font-size:17px}.ds-now-g{grid-template-columns:1fr}.ds-cmp li,.ds-pj li{grid-template-columns:minmax(0,92px) minmax(0,1fr) auto;gap:8px}.ds-dbars li{grid-template-columns:minmax(0,96px) minmax(0,1fr) auto}}
+@media(max-width:560px){.ds-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ds-c.s2{grid-column:1/-1}.ds-kpi{padding:14px}.ds-kpi b{font-size:26px}.ds-kpi span{font-size:11.5px}.ds-wrap .gd-wh{flex-wrap:wrap}.ds-min{white-space:normal;height:auto;padding:5px 10px;text-align:left}}
+.ds-hc{cursor:pointer}
 </style>
 </head>
 <body>
@@ -4783,7 +4817,7 @@ async function xlsxHoursReport(){
  if(manager)block(1,'Por colaborador',hoursSummary(rows,'person_id',e=>hoursPersonName(e.person_id)));else{rs.hts[3]=24;rs.set(3,1,'Colaborador',hd);rs.set(4,1,hoursPersonName(HRS.profile.person_id),cell);rs.set(4,2,rows.length,num);rs.set(4,3,Math.round(totMin/60*100)/100,num)}
  if(manager)xlsxPersonSheets(X,rows,balanceData,{hd,cell,mute,num,tot,totL});
  const bh=X.sheet('Banco de horas',{tab:'C8FF4D',freeze:{x:0,y:4},zoom:105}),bhHead=X.st({fill:XC.bg3,f:{b:1,sz:9.5,c:XC.mu},bd:{b:['medium',XC.ln2]},al:{v:'center',wrap:true,ind:1}}),bhNum=X.st({f:{sz:10,c:XC.ink},bd:{b:['thin',XC.ln]},al:{h:'right',v:'center',ind:1}}),bhTotal=X.st({fill:XC.dark,f:{b:1,sz:10.5,c:XC.lime},al:{h:'right',v:'center',ind:1}}),bhNeg=X.st({f:{b:1,sz:10,c:'DC2626'},bd:{b:['thin',XC.ln]},al:{h:'right',v:'center',ind:1}});
- [28,10,10,10,10,13,13,12,11,11,12,12,12,13,11,12].forEach((w,i)=>bh.cols[i+1]=w);bh.hts[1]=24;bh.set(1,1,'BANCO DE HORAS · '+apMonthLong().toUpperCase(),dark);bh.box(1,1,1,16,dark);bh.hts[2]=34;bh.set(2,1,'Acumulado desde '+hoursDateLabel(HOURS_START_DATE)+' até '+hoursDateLabel(todayISO())+'. Jornada = horário da ficha − intervalo (jornada de 6h: sem intervalo; acima disso: o intervalo da ficha ou 1h de almoço). Tolerância de '+HOURS_TOL+' min. Horas em dia de folga contam como extra. Banco de horas = saldo inicial − débito da 2ª folga (toda segunda) + horas extras − compensações. Negativo = horas a pagar; positivo = horas a compensar. Hora extra (máx. 2h por dia) abate primeiro as horas a pagar; o que passar de 2h no dia não entra no banco.',sub);bh.merge(2,1,2,16);bh.box(2,1,2,16,sub);bh.hts[3]=30;
+ [28,10,10,10,10,13,13,12,11,11,12,12,12,13,11,12].forEach((w,i)=>bh.cols[i+1]=w);bh.hts[1]=24;bh.set(1,1,'BANCO DE HORAS · '+apMonthLong().toUpperCase(),dark);bh.box(1,1,1,16,dark);bh.hts[2]=34;bh.set(2,1,'Acumulado desde '+hoursDateLabel(HOURS_START_DATE)+' até '+hoursDateLabel(todayISO())+'. Jornada = horário da ficha − intervalo (jornada de 6h: sem intervalo; acima disso: o intervalo da ficha ou 1h de almoço). Tolerância de '+HOURS_TOL+' min. Horas em dia de folga contam como extra. Banco de horas = saldo inicial − débito da 2ª folga (toda segunda) + horas extras − compensações. Negativo = horas a pagar; positivo = horas a compensar. Hora extra (máx. 2h por dia) abate primeiro as horas a pagar; o que passar de 2h no dia não entra no banco. As regras do banco valem desde '+hoursDateLabel(bankFrom())+'; o débito da 2ª folga é lançado toda segunda-feira.',sub);bh.merge(2,1,2,16);bh.box(2,1,2,16,sub);bh.hts[3]=30;
  ['Colaborador','Dias previstos','Completos','Incompletos','Sem apontamento','Jornada prevista (h)','Horas apontadas (h)','Faltas a apontar (h)','Saldo inicial (h)','Débito 2ª folga (h)','Horas extras (h)','Acima de 2h/dia (h)','Compensações (h)','Banco de horas (h)','A pagar (h)','A compensar (h)'].forEach((v,i)=>bh.set(3,i+1,v,bhHead));let br=4;const H2=n=>Math.round(n/60*100)/100;
  balanceData.balances.forEach(b=>{bh.hts[br]=22;bh.set(br,1,b.p.name,cell);[b.workDays,b.complete,b.partial,b.none,H2(b.expected),H2(b.actual),H2(b.deficit),H2(b.bank?b.bank.start:0),H2(b.bank?b.bank.debt:0),H2(b.bank?b.bank.plus:0),H2(b.bank?b.bank.over:0),H2(b.bank?b.bank.minus:0)].forEach((v,i)=>bh.set(br,i+2,v,bhNum));bh.set(br,14,{f:'I'+br+'-J'+br+'+K'+br+'-M'+br,v:H2(b.saldo)},b.saldo<0?bhNeg:bhNum);bh.set(br,15,{f:'MAX(0,-N'+br+')',v:H2(Math.max(0,-b.saldo))},b.saldo<0?bhNeg:bhNum);bh.set(br,16,{f:'MAX(0,N'+br+')',v:H2(Math.max(0,b.saldo))},bhNum);br++});
  if(!balanceData.balances.length){bh.set(4,1,'Nenhum colaborador com apontamento obrigatório no período.',mute);bh.merge(4,1,4,16);br=5}else{bh.hts[br]=24;bh.set(br,1,'TOTAL DA EQUIPE',totL);const S2=k=>balanceData.balances.reduce((n,b)=>n+(b[k]||0),0);[S2('workDays'),S2('complete'),S2('partial'),S2('none'),H2(S2('expected')),H2(S2('actual')),H2(S2('deficit')),H2(balanceData.balances.reduce((n,b)=>n+(b.bank?b.bank.start:0),0)),H2(balanceData.balances.reduce((n,b)=>n+(b.bank?b.bank.debt:0),0)),H2(balanceData.balances.reduce((n,b)=>n+(b.bank?b.bank.plus:0),0)),H2(balanceData.balances.reduce((n,b)=>n+(b.bank?b.bank.over:0),0)),H2(balanceData.balances.reduce((n,b)=>n+(b.bank?b.bank.minus:0),0)),H2(S2('saldo')),H2(balanceData.balances.reduce((n,b)=>n+Math.max(0,-b.saldo),0)),H2(balanceData.balances.reduce((n,b)=>n+Math.max(0,b.saldo),0))].forEach((v,i)=>bh.set(br,i+2,v,bhTotal))}
@@ -4829,7 +4863,7 @@ async function pdfHoursReport(){
   K.text(b.p.name,12,by+4.8,{size:8.2,bold:1,color:PDC.ink,maxW:95});K.text(String(b.workDays),120,by+4.8,{size:8.2,color:PDC.mu,align:'right'});K.text(String(b.complete),142,by+4.8,{size:8.2,color:PDC.mu,align:'right'});K.text(String(b.pending),166,by+4.8,{size:8.2,bold:b.pending?1:0,color:b.pending?PDC.holT:PDC.mu,align:'right'});
   K.text(hoursDurationText(b.expected),190,by+4.8,{size:8.2,color:PDC.mu,align:'right'});K.text(hoursDurationText(b.actual),214,by+4.8,{size:8.2,color:PDC.ink,align:'right'});K.text(b.extra?'+'+hoursDurationText(b.extra):'—',238,by+4.8,{size:8.2,color:PDC.ink,align:'right'});K.text(b.deficit?hoursDurationText(b.deficit):'—',262,by+4.8,{size:8.2,color:b.deficit?PDC.holT:PDC.mu,align:'right'});
   K.text((b.saldo<0?'-':'+')+hoursDurationText(Math.abs(b.saldo)),285,by+4.8,{size:8.2,bold:1,color:b.saldo<0?PDC.holT:PDC.ink,align:'right'});by+=8.5});
- K.text('Jornada = horário da ficha − intervalo (jornada de 6h: sem intervalo; acima disso: o intervalo da ficha ou 1h de almoço). Pendente = sem registro ou abaixo da jornada. Horas em dia de folga contam como extra. Banco de horas = saldo inicial − débito da 2ª folga (toda segunda) + horas extras − compensações. Negativo = horas a pagar; positivo = horas a compensar. Hora extra (máx. 2h por dia) abate primeiro as horas a pagar; o que passar de 2h no dia não entra no banco.',10,196,{size:7.2,color:PDC.mu,maxW:277});
+ K.text('Jornada = horário da ficha − intervalo (jornada de 6h: sem intervalo; acima disso: o intervalo da ficha ou 1h de almoço). Pendente = sem registro ou abaixo da jornada. Horas em dia de folga contam como extra. Banco de horas = saldo inicial − débito da 2ª folga (toda segunda) + horas extras − compensações. Negativo = horas a pagar; positivo = horas a compensar. Hora extra (máx. 2h por dia) abate primeiro as horas a pagar; o que passar de 2h no dia não entra no banco. As regras do banco valem desde '+hoursDateLabel(bankFrom())+'; o débito da 2ª folga é lançado toda segunda-feira.',10,196,{size:7.2,color:PDC.mu,maxW:277});
  pdfNotesPage(K);await pdfFooter(K);download(new Blob([await K.bytes()],{type:'application/pdf'}),hoursExportName('pdf'));toast(manager?'PDF da equipe exportado':'PDF dos seus apontamentos exportado')
 }
 
@@ -7101,7 +7135,8 @@ function homeOn(p,d){const H=p.home||[],w=d.getDay();if(!H.includes(w))return fa
 function homeCutInfo(p,d){const H=p.home||[],w=d.getDay();return H.length>=2&&H.includes(w)&&w!==homeMain(p)&&weekdayFolga(p,d)}
 
 /* ---- BANCO DE HORAS: saldo único (negativo = horas a cumprir · positivo = a compensar ou pagar) ---- */
-function bankFrom(){return(S.cfg&&S.cfg.bankFrom)||HOURS_START_DATE}
+const BANK_START='2026-12-15';/* regras do banco de horas valem a partir de 15/12/2026 */
+function bankFrom(){const c=S.cfg&&S.cfg.bankFrom;return c&&c>BANK_START?c:BANK_START}
 function bankFmt(n){n=Math.round(n||0);return(n<0?'−':n>0?'+':'')+(n?hoursDurationText(Math.abs(n)):'0h')}
 function bankParse(v){v=String(v||'').trim().replace('−','-');if(!v)return 0;const neg=/^-/.test(v),m=bhcParse(v.replace(/^[-+]/,''));return neg?-m:m}
 function bankWeekMin(p){if(p.bankWeek!=null&&p.bankWeek!=='')return+p.bankWeek||0;const mon=wStart(today()),net=bhcBaseNet(p,mon,'T');return net&&net<=375?360:0}
@@ -7631,6 +7666,8 @@ function renderDash(){const el=document.getElementById('dashPanel');if(!el)retur
  ${dsAlertsHTML(m)}${m.ins.length?`<div class="ds-ins">${m.ins.map((t,i)=>`<p style="--i:${i}">${IC('info',13)}<span>${t}</span></p>`).join('')}</div>`:''}
  <div class="ds-grid">${dsKpis(m,ld)}${dsNowW(m)}${dsCovW(m)}${ld?dsSk('Banco de horas','chart',2,sk):dsBankW(m)}${ld?dsSk('Apontamentos do mês','edit',2,sk):dsApW(m)}${ld?dsSk('Projetos e demandas','grid',2,sk):dsProjW(m)}${dsAbsW(m)}${dsDutyW(m)}${dsHomeW(m)}</div>
  ${DS.err?`<p class="ds-err">${hEsc(DS.err)} <button type="button" class="btn btn-ghost btn-sm" data-ds-refresh>Tentar de novo</button></p>`:''}</div>`;
+ const DESC={'ds-now':'Quem está trabalhando neste momento, segundo a escala do dia.','ds-cov':'Quantas pessoas trabalham em cada dia. Toque ou passe o mouse em um dia para ver os detalhes.','ds-bank':'Quem deve horas, quem tem horas para compensar e de onde vem cada saldo.','ds-ap':'Quem está com o mês em dia e quanto já foi apontado em relação ao previsto.','ds-proj':'Para onde vão as horas da equipe neste mês, comparado com o mês passado.','ds-abs':'Férias, pedidos e folgas de feriado que precisam de atenção.','ds-duty':'Quantos plantões e fins de semana cada pessoa fez nos últimos 90 dias.','ds-home':'Média de pessoas no presencial e em home office em cada dia da semana.'};
+ Object.entries(DESC).forEach(([k,t])=>{const h=el.querySelector('.'+k+'>.gd-wh');if(h){const p=document.createElement('p');p.className='ds-desc';p.textContent=t;h.after(p)}});
  gdEnter(el);dsLoad()}
 function dsSk(t,ic,span,sk){return`<section class="gd-w ds-c${span===2?' s2':''}"><div class="gd-wh"><span>${IC(ic,13)}${t}</span></div>${sk}</section>`}
 function dsHeadLine(m){const n=m.now,P=dsPeople().length;return plural(P,'pessoa','pessoas')+(DS.grp==='all'?' na equipe':' no '+gname(DS.grp))+' · '+(n.work.length+n.home.length)+' trabalhando agora · '+plural(m.alerts.filter(a=>a.sev===1).length,'alerta urgente','alertas urgentes')}
@@ -7644,7 +7681,7 @@ function dsKpis(m,ld){const n=m.now,sched=n.work.length+n.home.length+n.later.le
   k('Horas a compensar',ld||!b?'…':dsH(b.tot.cmp),ld||!b?'carregando':'+'+dsH(b.tot.plus)+' de extra desde '+dm(bankFrom()),'')}
 function dsChips(L,cls){return L.length?`<div class="ds-chips">${L.slice(0,10).map(p=>`<span class="${cls||''}">${hEsc(p.name.split(' ')[0])}</span>`).join('')}${L.length>10?`<em>+${L.length-10}</em>`:''}</div>`:'<p class="ds-none">ninguém</p>'}
 function dsNowW(m){const n=m.now,row=(t,L,c)=>`<div class="ds-now-r"><h4>${t} <b>${L.length}</b></h4>${dsChips(L,c)}</div>`;
- return`<section class="gd-w ds-c s2 ds-now"><div class="gd-wh"><span>${IC('clock',13)}Agora</span><em class="ds-live">ao vivo</em></div><div class="ds-now-g">${row('Trabalhando',n.work)}${row('Home office',n.home,'ho')}${row('Ainda vão entrar',n.later,'mu')}${row('Já encerraram',n.done,'mu')}${row('De folga',n.off,'mu')}${row('De férias',n.vac,'vac')}</div>
+ return`<section class="gd-w ds-c s2 ds-now"><div class="gd-wh"><span>${IC('clock',13)}Agora</span><em class="ds-live">ao vivo</em></div><div class="ds-now-g">${[['Trabalhando',n.work,''],['Home office',n.home,'ho'],['Ainda vão entrar',n.later,'mu'],['Já encerraram',n.done,'mu'],['De folga',n.off,'mu'],['De férias',n.vac,'vac']].filter(x=>x[1].length||x[0]==='Trabalhando').map(x=>row(x[0],x[1],x[2])).join('')}</div>
  ${n.live.length?`<div class="ds-live-l"><h4>${IC('clock',12)}Em hora extra agora</h4>${n.live.sort((a,b)=>b.m-a.m).map(x=>`<span class="${x.lim?'lim':''}">${hEsc(x.p.name.split(' ')[0])} <b>+${gdDur(x.m)}</b></span>`).join('')}</div>`:''}
  ${PTS.db===false?'<small class="tm-note">Para ver em tempo real quem passou do horário ou não bateu a entrada, rode o SQL do ponto no Supabase.</small>':''}</section>`}
 function dsCovW(m){const C=m.cov,mn=dsMin(),mx=Math.max(1,...C.map(c=>c.n)),all=DS.grp==='all';
@@ -7654,12 +7691,21 @@ function dsCovW(m){const C=m.cov,mn=dsMin(),mx=Math.max(1,...C.map(c=>c.n)),all=
 function dsSpark(tr){if(tr.length<2)return'<p class="ds-none">A tendência aparece a partir da 2ª semana do banco.</p>';const W=300,H=70,mx=Math.max(60,...tr.map(x=>Math.max(x.pay,x.cmp))),X=i=>8+i*(W-16)/(tr.length-1),Y=v=>H-8-v/mx*(H-18);
  const path=k=>tr.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).join(' ');
  return`<svg class="ds-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path('cmp')} L${X(tr.length-1)} ${H} L${X(0)} ${H}Z" class="a-cmp"/><path d="${path('pay')}" class="l-pay" data-gd-draw/><path d="${path('cmp')}" class="l-cmp" data-gd-draw/>${tr.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.pay).toFixed(1)}" r="2.6" class="d-pay"/>`).join('')}</svg><div class="ds-spark-k"><span><i class="k-pay"></i>a pagar</span><span><i class="k-cmp"></i>a compensar</span><em>${tr.length>1?'desde '+dm(bankFrom()):''}</em></div>`}
-function dsBankW(m){const b=m.bank,P=b.list.filter(x=>x.b.pay>0).sort((a,c)=>c.b.pay-a.b.pay).slice(0,5),C=b.list.filter(x=>x.b.toComp>0).sort((a,c)=>c.b.toComp-a.b.toComp).slice(0,5),mx=Math.max(60,...P.map(x=>x.b.pay),...C.map(x=>x.b.toComp));
- const bar=(x,v,cls)=>`<li><span>${hEsc(x.p.name)}</span><i class="${cls}" style="--w:${(v/mx*100).toFixed(0)}%"></i><b>${cls==='pay'?'−':'+'}${dsH(v)}</b></li>`;
- const wk=Math.max(1,Math.ceil((nDays(bankFrom(),todayISO()))/7)),pace=(b.tot.plus/wk)-(b.list.reduce((n,x)=>n+x.b.debt,0)/wk);
- return`<section class="gd-w ds-c s2 ds-bank"><div class="gd-wh"><span>${IC('chart',13)}Banco de horas da equipe</span><em>desde ${dm(bankFrom())}</em></div>${dsSpark(b.trend)}
- <p class="ds-pace">${b.tot.pay?(pace>=30?'Nesse ritmo, a equipe zera as horas a pagar em <b>~'+plural(Math.ceil(b.tot.pay/pace),'semana','semanas')+'</b>.':'Nesse ritmo, as horas a pagar não diminuem: a média de extra não cobre o débito semanal.'):'Ninguém com horas a pagar.'}${b.tot.over?' · <b>'+dsH(b.tot.over)+'</b> acima do limite de 2h/dia ficaram fora.':''}</p>
- <div class="ds-two"><div><h4>Mais horas a pagar</h4>${P.length?'<ul class="ds-bars">'+P.map(x=>bar(x,x.b.pay,'pay')).join('')+'</ul>':'<p class="ds-none">ninguém</p>'}</div><div><h4>Mais horas a compensar</h4>${C.length?'<ul class="ds-bars">'+C.map(x=>bar(x,x.b.toComp,'cmp')).join('')+'</ul>':'<p class="ds-none">ninguém</p>'}</div></div></section>`}
+function dsNextMon(){let d=addD(today(),1);while(d.getDay()!==1)d=addD(d,1);const f=pISO(bankFrom());while(d<f)d=addD(d,7);return iso(d)}
+function dsOrigin(b){const P=[];if(b.start)P.push((b.start<0?'−':'+')+dsH(b.start)+' de saldo inicial');if(b.debt)P.push('−'+dsH(b.debt)+' da 2ª folga');if(b.plus)P.push('+'+dsH(b.plus)+' de hora extra');if(b.minus)P.push('−'+dsH(b.minus)+' compensadas');return P.join(' · ')||'sem movimento'}
+function dsBankW(m){const b=m.bank,L=b.list,since=dm(bankFrom()),days=nDays(bankFrom(),todayISO()),young=days<21,ready=iso(addD(pISO(bankFrom()),21));
+ const pay=L.filter(x=>x.b.pay>0).sort((a,c)=>c.b.pay-a.b.pay),cmp=L.filter(x=>x.b.toComp>0).sort((a,c)=>c.b.toComp-a.b.toComp),zero=L.filter(x=>!x.b.pay&&!x.b.toComp).sort((a,c)=>a.p.name.localeCompare(c.p.name,'pt-BR'));
+ const debt=L.reduce((n,x)=>n+x.b.debt,0),nDebt=L.filter(x=>x.b.debt).length,minus=L.reduce((n,x)=>n+x.b.minus,0),mx=Math.max(60,...pay.map(x=>x.b.pay),...cmp.map(x=>x.b.toComp)),all=DS.bankAll,cut=6;
+ const row=(x,v,cls)=>`<li><span class="ds-who"><b>${hEsc(x.p.name)}</b><small>${dsOrigin(x.b)}</small></span><span class="ds-bk-bar"><i class="${cls}" style="--w:${(v/mx*100).toFixed(0)}%"></i></span><b class="ds-val ${cls}">${cls==='pay'?'−':'+'}${dsH(v)}</b></li>`;
+ const grp=(t,L2,cls,val,empty)=>`<div class="ds-bk-g"><h4>${t} <b class="ds-n">${L2.length}</b></h4>${L2.length?'<ul class="ds-bk-l">'+(all?L2:L2.slice(0,cut)).map(x=>row(x,val(x),cls)).join('')+'</ul>'+(!all&&L2.length>cut?`<button type="button" class="ds-link" data-ds-bankall>e mais ${L2.length-cut} · ver todos</button>`:''):`<p class="ds-none">${empty}</p>`}</div>`;
+ const wk=Math.max(1,days/7),pace=(b.tot.plus-debt)/wk,tr=b.trend,trendOk=tr.length>=3;
+ const fc=young?`Ainda há poucos dados para prever o ritmo: o banco tem ${plural(days,'dia','dias')}. A previsão fica confiável a partir de <b>${dm(ready)}</b>.`:b.tot.pay?(pace>=30?`Nesse ritmo, a equipe zera as horas a pagar em <b>cerca de ${plural(Math.ceil(b.tot.pay/pace),'semana','semanas')}</b>.`:`Nesse ritmo, as horas a pagar não diminuem: a média de hora extra (${dsH(b.tot.plus/wk)} por semana) não cobre o débito semanal (${dsH(debt/wk)}).`):'Ninguém com horas a pagar. Cada hora extra agora vira hora a compensar.';
+ return`<section class="gd-w ds-c s2 ds-bank"><div class="gd-wh"><span>${IC('chart',13)}Banco de horas da equipe</span><em>regras valendo desde ${since}</em></div>
+ <div class="ds-bk-sum"><span class="pay"><small>A pagar</small><b>${b.tot.pay?'−'+dsH(b.tot.pay):'0h'}</b><em>${pay.length?plural(pay.length,'pessoa','pessoas'):'ninguém'}</em></span><span class="zero"><small>Zerado</small><b>${zero.length}</b><em>${zero.length===1?'pessoa':'pessoas'}</em></span><span class="cmp"><small>A compensar</small><b>${b.tot.cmp?'+'+dsH(b.tot.cmp):'0h'}</b><em>${cmp.length?plural(cmp.length,'pessoa','pessoas'):'ninguém'}</em></span></div>
+ ${trendOk?dsSpark(tr):`<div class="ds-bk-wk"><b>Movimento desde ${since}</b><span><i class="pay"></i>Débito da 2ª folga <strong>${debt?'−'+dsH(debt):'nenhum ainda'}</strong>${nDebt?' · '+plural(nDebt,'pessoa','pessoas'):' · o 1º lançamento é na segunda, '+dm(dsNextMon())}</span><span><i class="cmp"></i>Horas extras <strong>${b.tot.plus?'+'+dsH(b.tot.plus):'nenhuma ainda'}</strong></span>${minus?`<span><i class="mu"></i>Compensações <strong>−${dsH(minus)}</strong></span>`:''}<small>O débito da 2ª folga é lançado toda segunda-feira, só para quem tem jornada de até 6h. O gráfico semanal aparece depois do 2º domingo do banco.</small></div>`}
+ <p class="ds-pace">${fc}${b.tot.over?` <b>${dsH(b.tot.over)}</b> de hora extra passaram do limite de 2h por dia e ficaram fora do banco.`:''}</p>
+ <div class="ds-bk-groups">${grp('Horas a pagar',pay,'pay',x=>x.b.pay,'Ninguém deve horas.')}${grp('Horas a compensar',cmp,'cmp',x=>x.b.toComp,'Ninguém com horas sobrando ainda.')}</div>
+ ${zero.length?`<div class="ds-bk-g"><h4>Banco zerado <b class="ds-n">${zero.length}</b></h4>${dsChips(zero.map(x=>x.p),'mu')}</div>`:''}</section>`}
 function dsApW(m){const mo=m.month,B=(mo&&mo.bal||[]).slice().sort((a,b)=>b.pending-a.pending||b.deficit-a.deficit),cw=cwWindow(),ok=B.filter(b=>!b.pending).length,pc=dsPct(ok,B.length),R=34,C=2*Math.PI*R;
  return`<section class="gd-w ds-c s2 ds-ap"><div class="gd-wh"><span>${IC('edit',13)}Apontamentos do mês</span><em>${cw.on?'fechamento '+(cw.left?'em '+plural(cw.left,'dia','dias'):'hoje'):'fecha em '+dm(cw.last)}</em></div>
  <div class="ds-ap-top"><svg viewBox="0 0 84 84" class="ds-ring" aria-hidden="true"><circle cx="42" cy="42" r="${R}" class="r-tr"/>${pc?`<circle cx="42" cy="42" r="${R}" class="r-v${pc>=90?' good':pc>=60?'':' bad'}" stroke-dasharray="${(C*pc/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)" data-gd-draw/>`:''}<text x="42" y="47" text-anchor="middle">${pc}%</text></svg>
@@ -7692,6 +7738,8 @@ function dsMinModal(){const m=document.getElementById('modal'),mn=dsMin(),df=dsM
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;let x;
  if(x=t.closest('[data-ds-grp]')){DS.grp=x.dataset.dsGrp;return renderDash()}
  if(t.closest('[data-ds-allal]')){DS.allAl=!DS.allAl;return renderDash()}
+ if(t.closest('[data-ds-bankall]')){DS.bankAll=true;return renderDash()}
+ if(x=t.closest('.ds-hc[data-tip]')){if(matchMedia('(hover:none)').matches)toast(x.dataset.tip.replace(/\n+/g,' · ').replace(/ · $/,''));return}
  if(t.closest('[data-ds-refresh]')){DS.at=0;DS.data=null;renderDash();return dsLoad(true)}
  if(t.closest('[data-ds-min]'))return dsMinModal();
  if(t.closest('[data-ds-min-save]')||t.closest('[data-ds-min-reset]')){if(!canManageSchedule())return;const reset=!!t.closest('[data-ds-min-reset]'),wd=reset?0:Math.max(1,+document.getElementById('dsMinWd').value||0),we=reset?0:Math.max(1,+document.getElementById('dsMinWe').value||0);
@@ -7701,7 +7749,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
 /* ---- aba ---- */
 (function(){const _go=go;go=function(tab){if(tab==='painel'&&!dsCan())tab='escala';return _go.call(this,tab)};
  const _ra=renderAll;renderAll=function(){const o=_ra.apply(this,arguments);const b=document.querySelector('.tab[data-tab="painel"]');if(b)b.hidden=!hoursSigned()||!dsCan();if(V.tab==='painel')renderDash();return o}})();
-setInterval(()=>{if(V.tab!=='painel'||document.hidden)return;if(Date.now()-DS.at>3*60e3)dsLoad(true);else{const a=document.querySelector('.ds-now');if(a){const m={now:dsNow()};a.outerHTML=dsNowW(m)}}},60e3);
+setInterval(()=>{if(V.tab!=='painel'||document.hidden)return;if(Date.now()-DS.at>3*60e3)dsLoad(true);else{const a=document.querySelector('.ds-now');if(a){const m={now:dsNow()},d=a.querySelector('.ds-desc');a.outerHTML=dsNowW(m);const n=document.querySelector('.ds-now>.gd-wh');if(n&&d)n.after(d)}}},60e3);
 
 /* ============ secure startup ============ */
 ROLE='colab';fromPub();renderLegend();setThemeIcon();applyRole();
