@@ -2887,23 +2887,93 @@ main{padding-bottom:84px}
 /* clima ligado à escala */
 .gd-wx-tip{display:flex;align-items:flex-start;gap:7px;margin:0;padding:8px 10px;border-radius:12px;background:#ffffff22;font-size:12px;font-weight:600;line-height:1.35;animation:gdRow .6s .3s both}.gd-wx-tip svg{flex:none;margin-top:1px}
 .gd-wx-tip.rain svg{animation:gdDrop 1.6s ease-in-out infinite}
-/* equipe */
-.gd-team{grid-column:span 4}
-.tm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.tm-k{display:grid;gap:2px;padding:10px 12px;border-radius:14px;background:var(--s2)}.tm-k b{font:800 26px/1 var(--disp,inherit);font-variant-numeric:tabular-nums}.tm-k small{font-size:11px;font-weight:650;color:var(--mu)}
-.tm-k.ho b{color:var(--HO-tx)}.tm-k.off b{color:var(--mu)}.tm-k.warn{background:color-mix(in srgb,#ea7a1c 12%,var(--s1))}.tm-k.warn b{color:#ea7a1c}
-.tm-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tm-cols h4{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:12px;font-weight:750;color:var(--mu)}
-.tm-cols ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.tm-cols li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:var(--s2);font-size:12.5px;font-weight:650;animation:gdRow .5s both}
-.tm-cols li em{font-style:normal;font-weight:600;color:var(--mu);font-size:11.5px;white-space:nowrap}.tm-cols li.lim{background:color-mix(in srgb,#dc2626 10%,var(--s1))}.tm-cols li.lim em{color:#dc2626}
-.tm-cols p{margin:0;font-size:12px;color:var(--mu)}.tm-note{display:block;margin-top:6px;font-size:11px;color:var(--mu)}
 /* no celular */
 .gd-inst{grid-column:1/-1}.gd-inst .in-row{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.gd-wk7{grid-column:1/-1}.gd-x{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--mu);cursor:pointer}.gd-x:hover{background:var(--s2)}
 .in-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.in-b{display:grid;gap:6px;align-content:start;justify-items:start}.in-b b{font-size:13.5px}.in-b small{font-size:12px;color:var(--mu);line-height:1.4}.in-b small b{font-size:inherit;color:var(--tx)}
 .in-b [hidden]{display:none}
 .gd-inst .gd-wh svg{animation:nxBob 2.6s ease-in-out infinite}
-@media(max-width:1100px){.gd-team{grid-column:span 2}.tm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.gd-team,.gd-inst,.gd-wk7{grid-column:auto}.pt-list{grid-template-columns:1fr}.tm-cols{grid-template-columns:1fr}.pt-top{grid-template-columns:1fr}.pt-go{justify-content:center}.gd-pt-main b{font-size:38px}}
+@media(max-width:640px){.gd-inst,.gd-wk7{grid-column:auto}.pt-list{grid-template-columns:1fr}.pt-top{grid-template-columns:1fr}.pt-go{justify-content:center}.gd-pt-main b{font-size:38px}}
 @media(prefers-reduced-motion:reduce){.pt-go-r,.pt-badge.cloud:before,.pt-over.max,.ap-ck,.nx-ic svg,.nx-bar i,.gd-wx-tip.rain svg,.gd-inst .gd-wh svg{animation:none!important}}
+
+/* ===== Painel da gestão ===== */
+.ds-head{align-items:flex-end}
+.ds-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ds-grp{display:inline-flex;padding:3px;border-radius:12px;background:var(--s2)}.ds-grp button{height:32px;padding:0 12px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:12.5px;font-weight:700;color:var(--mu);cursor:pointer;transition:background .15s,color .15s}.ds-grp button.on{background:var(--s1);color:var(--tx);box-shadow:0 1px 3px #0002}
+.ds-alerts{display:grid;gap:6px;margin-bottom:14px}
+.ds-al{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--ln);animation:gdRow .55s cubic-bezier(.2,1.2,.3,1) both;animation-delay:calc(var(--i)*60ms);position:relative;overflow:hidden}
+.ds-al:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--mu)}
+.ds-al-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--s2)}
+.ds-al-t{display:grid;min-width:0}.ds-al-t b{font-size:13.5px}.ds-al-t small{font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-al.sev1{border-color:color-mix(in srgb,#dc2626 35%,var(--ln));background:color-mix(in srgb,#dc2626 6%,var(--s1))}.ds-al.sev1:before{background:#dc2626}.ds-al.sev1 .ds-al-ic{background:#dc2626;color:#fff;animation:dsPing 2s ease-out infinite}
+.ds-al.sev2:before{background:#ea7a1c}.ds-al.sev2 .ds-al-ic{background:color-mix(in srgb,#ea7a1c 16%,var(--s1));color:#c2410c}
+.ds-al.sev3:before{background:#38bdf8}.ds-al.sev3 .ds-al-ic{color:#0284c7;background:color-mix(in srgb,#38bdf8 14%,var(--s1))}
+@keyframes dsPing{0%{box-shadow:0 0 0 0 #dc262666}100%{box-shadow:0 0 0 10px #dc262600}}
+.ds-alerts.ok p{display:flex;align-items:center;gap:10px;margin:0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#22c55e 10%,var(--s1));font-size:13px;color:var(--ok-tx)}.ds-alerts.ok b{color:var(--tx)}
+.ds-more{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:0;border-radius:99px;background:var(--s2);font:inherit;font-size:12px;font-weight:700;color:var(--mu);cursor:pointer}.ds-more:hover{color:var(--tx)}
+.ds-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-bottom:16px}
+.ds-ins p{display:flex;align-items:flex-start;gap:8px;margin:0;padding:11px 13px;border-radius:14px;background:var(--ac-soft);font-size:12.5px;line-height:1.45;animation:gdRow .6s cubic-bezier(.2,1.2,.3,1) both;animation-delay:calc(var(--i)*80ms + .2s)}.ds-ins svg{flex:none;margin-top:2px}
+.ds-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;grid-auto-flow:row dense}
+.ds-c.s2{grid-column:span 2}
+.ds-kpi{display:grid;gap:4px;align-content:start;min-height:0}.ds-kpi small{font-size:12px;font-weight:700;color:var(--mu)}.ds-kpi b{font:800 38px/1 var(--disp,inherit);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.ds-kpi b i{font-style:normal}.ds-kpi span{font-size:11.5px;color:var(--mu)}
+.ds-kpi.good b{color:var(--ok-tx)}.ds-kpi.warn b{color:#ea7a1c}.ds-kpi.bad b{color:#dc2626}[data-theme="dark"] .ds-kpi.bad b{color:#fca5a5}
+.ds-grid h4,.ds-sub{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:12px;font-weight:750;color:var(--mu)}.ds-grid h4 b{color:var(--tx)}
+.ds-none{margin:0;font-size:12px;color:var(--mu)}
+.ds-live{display:inline-flex;align-items:center;gap:6px;color:#dc2626!important}.ds-live:before{content:'';width:7px;height:7px;border-radius:50%;background:#dc2626;animation:gdNow 1.6s ease-in-out infinite}
+.ds-now-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ds-chips{display:flex;flex-wrap:wrap;gap:4px}.ds-chips span{padding:3px 8px;border-radius:8px;background:var(--ok-bg,#dcfce7);color:var(--ok-tx);font-size:11.5px;font-weight:700;animation:gdRow .4s both}.ds-chips span.ho{background:var(--HO-bg);color:var(--HO-tx)}.ds-chips span.mu{background:var(--s2);color:var(--mu)}.ds-chips span.vac{background:color-mix(in srgb,#8b5cf6 16%,var(--s1));color:#7c3aed}.ds-chips em{font-style:normal;font-size:11px;color:var(--mu);align-self:center}
+.ds-live-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#ea7a1c 10%,var(--s1))}.ds-live-l h4{margin:0 6px 0 0}.ds-live-l span{padding:3px 8px;border-radius:8px;background:var(--s1);font-size:12px;font-weight:700}.ds-live-l span b{color:#c2410c}.ds-live-l span.lim{background:#dc2626;color:#fff}.ds-live-l span.lim b{color:#fff}
+.ds-min{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:99px;border:1px dashed var(--ln2);background:transparent;font:inherit;font-size:11.5px;font-weight:700;color:var(--mu);cursor:pointer}.ds-min:hover{color:var(--tx);border-style:solid}
+.ds-heat{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.ds-hc{display:grid;justify-items:center;gap:1px;padding:5px 0 6px;border-radius:10px;background:color-mix(in srgb,var(--ok-tx) calc(var(--v)*30% + 6%),var(--s1));font-size:10px;color:var(--mu);animation:dsPop .5s cubic-bezier(.2,1.4,.3,1) both;animation-delay:calc(var(--i)*18ms);cursor:default}
+.ds-hc b{font-size:12px;color:var(--tx)}.ds-hc i{font-style:normal;font-weight:800;font-size:13px;color:var(--ok-tx)}
+.ds-hc.we{box-shadow:inset 0 -2px 0 var(--ln2)}.ds-hc.td{outline:2px solid var(--ac-ink);outline-offset:1px}
+.ds-hc.low{background:color-mix(in srgb,#dc2626 22%,var(--s1))}.ds-hc.low i{color:#dc2626}
+.ds-hc.nod{box-shadow:inset 0 -3px 0 #ea7a1c}.ds-hc.lk{opacity:.45}
+@keyframes dsPop{from{opacity:0;transform:scale(.6)}}
+.ds-legend,.ds-spark-k{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--mu)}.ds-legend span,.ds-spark-k span{display:inline-flex;align-items:center;gap:6px}.ds-legend i,.ds-spark-k i{width:12px;height:8px;border-radius:3px}.ds-spark-k em{margin-left:auto;font-style:normal}
+.l-ok{background:color-mix(in srgb,var(--ok-tx) 30%,var(--s1))}.l-low{background:color-mix(in srgb,#dc2626 30%,var(--s1))}.l-nod{background:var(--s2);box-shadow:inset 0 -3px 0 #ea7a1c}
+.ds-spark{width:100%;height:76px;overflow:visible}.ds-spark .a-cmp{fill:color-mix(in srgb,#22c55e 12%,transparent)}.ds-spark .l-pay{fill:none;stroke:#dc2626;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.ds-spark .l-cmp{fill:none;stroke:#16a34a;stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke}.ds-spark .d-pay{fill:#dc2626}
+.k-pay{background:#dc2626}.k-cmp{background:#16a34a}
+.ds-pace{margin:0;font-size:12px;color:var(--mu);line-height:1.45}.ds-pace b{color:var(--tx)}
+.ds-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ds-bars{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ds-bars li{display:grid;grid-template-columns:minmax(0,92px) minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px;font-weight:650}
+.ds-bars li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-bars li i{height:8px;width:var(--w);min-width:4px;border-radius:9px;transform-origin:left;animation:gdGrow .9s cubic-bezier(.2,1,.3,1) both}.ds-bars li b{font-variant-numeric:tabular-nums}
+.ds-bars i.pay{background:linear-gradient(90deg,#f87171,#dc2626)}.ds-bars i.cmp{background:linear-gradient(90deg,#86efac,#16a34a)}.ds-bars i.du{background:linear-gradient(90deg,#fdba74,#ea7a1c)}
+.ds-dbars li{grid-template-columns:minmax(0,130px) minmax(0,1fr) auto}.ds-dbars li b small{font-weight:600;color:var(--mu)}.ds-dbars li.hi span{color:#c2410c}.ds-dbars li.lo span{color:var(--mu)}
+.ds-ap-top{display:flex;align-items:center;gap:14px}.ds-ap-top>div{display:grid;gap:4px;justify-items:start}.ds-ap-top b{font:800 22px/1 var(--disp,inherit)}.ds-ap-top small{font-size:12px;color:var(--mu)}
+.ds-ring{width:84px;height:84px;flex:none}.ds-ring .r-tr{fill:none;stroke:var(--s3);stroke-width:9}.ds-ring .r-v{fill:none;stroke:#ea7a1c;stroke-width:9;stroke-linecap:round}.ds-ring .r-v.good{stroke:var(--ok-tx)}.ds-ring .r-v.bad{stroke:#dc2626}.ds-ring text{font:800 17px var(--disp,inherit);fill:var(--tx)}
+.ds-cmp{list-style:none;margin:0;padding:0;display:grid;gap:7px}.ds-cmp li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:12px;font-weight:650}
+.ds-cmp li>span:first-child{display:grid;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-cmp li em{font-style:normal;font-size:10.5px;color:#c2410c;font-weight:700}
+.ds-cmp-b{position:relative;display:grid;gap:2px}.ds-cmp-b i{display:block;height:6px;width:var(--w);border-radius:9px;transform-origin:left;animation:gdGrow .9s cubic-bezier(.2,1,.3,1) both}.ds-cmp-b .e{background:var(--s3)}.ds-cmp-b .a{background:linear-gradient(90deg,var(--ac),#7ad36b)}.ds-cmp li.pend .ds-cmp-b .a{background:linear-gradient(90deg,#fdba74,#ea7a1c)}
+.ds-cmp li b{font-variant-numeric:tabular-nums;white-space:nowrap}.ds-cmp li b small{font-weight:600;color:var(--mu)}
+.k-e{background:var(--s3)}.k-a{background:var(--ac)}
+.ds-pj{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ds-pj li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:12.5px;font-weight:700;animation:gdRow .5s both;animation-delay:calc(var(--i)*50ms)}
+.ds-pj li>span:first-child{display:grid;min-width:0}.ds-pj li em{font-style:normal;font-size:10.5px;font-weight:700;color:#c2410c}
+.ds-pj-b{display:grid;gap:2px}.ds-pj-b i{display:block;height:6px;width:var(--w);min-width:3px;border-radius:9px;transform-origin:left;animation:gdGrow .9s cubic-bezier(.2,1,.3,1) both}.ds-pj-b .p{background:var(--s3)}.ds-pj-b .c{background:linear-gradient(90deg,#38bdf8,#6366f1)}
+.ds-pj li b{display:grid;justify-items:end;font-variant-numeric:tabular-nums}.ds-pj li b small{font-size:10.5px}.ds-pj small.up{color:#c2410c}.ds-pj small.down{color:var(--ok-tx)}
+.k-c{background:#6366f1}.k-p{background:var(--s3)}
+.ds-tasks{display:flex;flex-wrap:wrap;gap:6px}.ds-tasks span{position:relative;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;background:var(--s2);font-size:12px;overflow:hidden;isolation:isolate;animation:gdRow .5s both;animation-delay:calc(var(--i)*50ms)}
+.ds-tasks span:before{content:'';position:absolute;inset:0 auto 0 0;width:var(--w);z-index:-1;background:color-mix(in srgb,#6366f1 16%,transparent);transform-origin:left;animation:gdGrow 1s cubic-bezier(.2,1,.3,1) both}.ds-tasks em{font-style:normal;color:var(--mu);font-weight:650}
+.ds-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}.ds-list li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:var(--s2);font-size:12.5px;font-weight:650}.ds-list li em{font-style:normal;font-size:11.5px;color:var(--mu);white-space:nowrap}.ds-list li.warn{background:color-mix(in srgb,#ea7a1c 12%,var(--s1))}.ds-list li.warn em{color:#c2410c}
+.ds-n{display:inline-grid;place-items:center;min-width:20px;height:18px;padding:0 6px;border-radius:99px;background:var(--s2);font-size:11px}
+.ds-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}.ds-cols>div{display:grid;justify-items:center;gap:4px;animation:gdRow .5s both;animation-delay:calc(var(--i)*60ms)}
+.ds-col{display:flex;flex-direction:column-reverse;justify-content:flex-start;width:38px;height:110px;border-radius:10px;background:var(--s2);overflow:hidden}.ds-col i{display:block;width:100%;height:var(--h);transform-origin:bottom;animation:dsUp .9s cubic-bezier(.2,1,.3,1) both}.ds-col .pr{background:linear-gradient(0deg,#7ad36b,var(--ac))}.ds-col .ho{background:var(--HO-tx);opacity:.75}
+.ds-cols b{font-size:14px;font-variant-numeric:tabular-nums}.ds-cols b small{font-size:11px;color:var(--HO-tx);margin-left:2px}.ds-cols>div>small{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase}
+@keyframes dsUp{from{transform:scaleY(0)}}
+.k-pr{background:var(--ac)}.k-ho{background:var(--HO-tx)}
+.ds-minf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}.ds-minf label{display:grid;gap:4px}.ds-minf small{font-size:12px;font-weight:700;color:var(--mu)}.ds-minf em{font-style:normal;font-size:11px;color:var(--mu)}
+.ds-err{margin-top:12px;font-size:12.5px;color:#dc2626}
+@media(max-width:1100px){.ds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-heat{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:640px){.ds-grid{grid-template-columns:1fr}.ds-c.s2{grid-column:auto}.ds-two,.ds-now-g{grid-template-columns:1fr 1fr}.ds-al{grid-template-columns:auto minmax(0,1fr)}.ds-al .btn{grid-column:2;justify-self:start}.ds-kpi b{font-size:30px}.ds-cmp li,.ds-pj li{grid-template-columns:minmax(0,110px) minmax(0,1fr) auto}.ds-tools{width:100%}.ds-grp{overflow-x:auto;max-width:100%}}
+@media(prefers-reduced-motion:reduce){.ds-al,.ds-al-ic,.ds-ins p,.ds-hc,.ds-bars li i,.ds-cmp-b i,.ds-pj-b i,.ds-tasks span,.ds-tasks span:before,.ds-col i,.ds-live:before,.ds-chips span{animation:none!important}}
+.tm-note{display:block;margin-top:6px;font-size:11px;color:var(--mu)}
+.ds-head{flex-wrap:wrap}.ds-head>div:first-child{min-width:0}.ds-tools{min-width:0;max-width:100%}.ds-grp{max-width:100%;overflow-x:auto;scrollbar-width:none}.ds-grp button{flex:none}
+.ds-wrap{min-width:0;max-width:100%}.ds-al-t small{white-space:normal}
+.ds-wrap{grid-template-columns:minmax(0,1fr)}.ds-wrap>*{min-width:0}
+@media(max-width:640px){.ds-grid{grid-template-columns:minmax(0,1fr)}.ds-heat{grid-template-columns:repeat(7,minmax(0,1fr))}}
+/* Apontamentos · lista completa: um dia embaixo do outro em qualquer largura de tela */
+#hoursEntries.ap-list:not(.r7-list){flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+#hoursEntries.ap-list:not(.r7-list)>*{width:auto;max-width:none;flex:none}
 </style>
 </head>
 <body>
@@ -2928,7 +2998,7 @@ main{padding-bottom:84px}
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></symbol>
-<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.01"></path></symbol><symbol id="i-game" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"></path><path d="M17.3 5H6.7a4 4 0 00-3.9 3.2l-1 5.6A2.6 2.6 0 006.2 16l1.6-1.6a2 2 0 011.4-.6h5.6a2 2 0 011.4.6l1.6 1.6a2.6 2.6 0 004.4-2.2l-1-5.6A4 4 0 0017.3 5z"></path></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5.5v13a1 1 0 001.5.9l10.4-6.5a1 1 0 000-1.8L8.5 4.6A1 1 0 007 5.5z"></path></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></symbol><symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.5 13.5 3 11l1.5-1.5 8 .5 4-4.5c.8-.8 2.2-.9 3-.1s.7 2.2-.1 3l-4.5 4 .5 8L14 22l-2.5-7.5-3 3 .5 2.5-1.5 1.5L6 18l-3.5-1.5L4 15l2.5.5z"></path></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"></path></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"></rect><path d="M10.5 18.5h3"></path></symbol><symbol id="i-widgets" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.5"></rect><rect x="13" y="3" width="8" height="8" rx="4"></rect><rect x="3" y="13" width="8" height="8" rx="2.5"></rect><rect x="13" y="13" width="8" height="8" rx="2.5"></rect></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.01"></path></symbol><symbol id="i-game" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"></path><path d="M17.3 5H6.7a4 4 0 00-3.9 3.2l-1 5.6A2.6 2.6 0 006.2 16l1.6-1.6a2 2 0 011.4-.6h5.6a2 2 0 011.4.6l1.6 1.6a2.6 2.6 0 004.4-2.2l-1-5.6A4 4 0 0017.3 5z"></path></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5.5v13a1 1 0 001.5.9l10.4-6.5a1 1 0 000-1.8L8.5 4.6A1 1 0 007 5.5z"></path></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></symbol><symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"></path></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"></path><path d="M15 7h5v5"></path></symbol><symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.5 13.5 3 11l1.5-1.5 8 .5 4-4.5c.8-.8 2.2-.9 3-.1s.7 2.2-.1 3l-4.5 4 .5 8L14 22l-2.5-7.5-3 3 .5 2.5-1.5 1.5L6 18l-3.5-1.5L4 15l2.5.5z"></path></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"></path></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"></rect><path d="M10.5 18.5h3"></path></symbol><symbol id="i-widgets" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.5"></rect><rect x="13" y="3" width="8" height="8" rx="4"></rect><rect x="3" y="13" width="8" height="8" rx="2.5"></rect><rect x="13" y="13" width="8" height="8" rx="2.5"></rect></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></symbol>
 <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="15" cy="6" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="9" cy="18" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="15" cy="18" r="1.3" fill="currentColor" stroke="none"></circle></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"></path></symbol>
@@ -2954,6 +3024,7 @@ main{padding-bottom:84px}
       <button class="tab" data-tab="ferias"><svg class="i"><use href="#i-sun"></use></svg><span>Férias</span><em class="badge" id="vacBadge" hidden=""></em></button>
       <button class="tab" data-tab="exportar"><svg class="i"><use href="#i-dl"></use></svg><span>Exportar</span></button>
       <button class="tab" data-tab="notificacoes"><svg class="i"><use href="#i-bell"></use></svg><span>Avisos</span><em class="badge" id="notifBadge" hidden></em></button>
+      <button class="tab" data-tab="painel" title="Painel da gestão" aria-label="Painel da gestão" hidden><svg class="i"><use href="#i-dash"></use></svg><span>Painel</span></button>
       <button class="tab" data-tab="descanso" title="Gadgets" aria-label="Gadgets" hidden><svg class="i"><use href="#i-widgets"></use></svg><span>Gadgets</span></button>
     </nav>
     <div class="bar-right">
@@ -3075,6 +3146,7 @@ main{padding-bottom:84px}
 </section>
 
 <section class="view" id="v-notificacoes"><div id="notificationsPanel"></div></section>
+<section class="view" id="v-painel"><div id="dashPanel"></div></section>
 <section class="view" id="v-descanso"><div id="restPanel"></div></section>
 <section class="view" id="v-admin"><div id="adminMasterPanel" class="admin-master-panel" hidden></div></section>
 
@@ -7442,23 +7514,7 @@ function gdWxTip(p){const w=GD.wx;if(!w||!w.hourly||!w.hourly.time||!p)return'';
   return`<p class="gd-wx-tip dry">${IC('check',13)}<span>Ida e volta sem chuva prevista ${when}.</span></p>`}return''}
 (function(){const _w=gdWxNowW;gdWxNowW=function(){const h=_w.apply(this,arguments),tp=GD.wx?gdWxTip(gdPerson()):'';return tp?h.replace(/<\/section>\s*$/,tp+'</section>'):h}})();
 
-/* ---- equipe agora (gestão) ---- */
-const gdIsMgr=()=>canManageSchedule()||canManageHours();
-async function gdLoadTeam(force){if(!gdIsMgr()||PTS.teamBusy||!hoursSigned())return;if(!force&&PTS.team&&Date.now()-PTS.teamAt<3*60e3)return gdRepaintTeam();PTS.teamBusy=true;
- const P=active(),res={miss:[],punch:{},err:0};try{const from=iso(addD(today(),-10)),all=[];let off=0;while(true){const q=await HRS.client.from('time_entries').select('person_id,work_date,start_time,end_time').gte('work_date',from).lte('work_date',todayISO()).range(off,off+999);if(q.error)throw q.error;all.push(...(q.data||[]));if(!q.data||q.data.length<1000)break;off+=1000}
-  const rows=hoursGroupEntries(all);P.filter(p=>p.requiresHours!==false).forEach(p=>{const m=apMissing(p,rows,10);if(m.length)res.miss.push({p,n:m.length,def:m.reduce((a,x)=>a+x.def,0)})});res.miss.sort((a,b)=>b.n-a.n)}catch(e){res.err=1}
- if(PTS.db!==false){try{const q=await HRS.client.from('esc_punches').select('person_id,work_date,kind,at_min').eq('work_date',todayISO());if(q.error)throw q.error;PTS.db=true;(q.data||[]).forEach(x=>{(res.punch[x.person_id]||(res.punch[x.person_id]={}))[x.kind]=+x.at_min})}catch(e){if(ptNoTable(e))PTS.db=false}}
- PTS.team=res;PTS.teamAt=Date.now();PTS.teamBusy=false;gdRepaintTeam()}
-function gdTeamW(){if(!gdIsMgr())return'';const t=today(),n=ptNowMin(),P=active(),T=PTS.team;let work=0,home=0,off=0;const ext=[],live=[];
- P.forEach(p=>{const s=status(p,t),x=gdDay(p,t);if(!x.work){off++;return}if(n>=x.a&&n<x.b){work++;if(x.ho)home++}if(x.ext)ext.push({p,m:x.ext});
-  const r=T&&T.punch[p.id];if(r&&r.in!=null&&r.out==null){const pl=ptPlan(p,t,r);if(pl&&n>=pl.outP)live.push({p,m:n-pl.outP,lim:n>=pl.lim-15})}});
- const chip=(a,b,c)=>`<span class="tm-k${c?' '+c:''}"><b data-fmt="n" data-gd-count="${a}">${a}</b><small>${b}</small></span>`;
- return`<section class="gd-w gd-team" style="--d:6"><div class="gd-wh"><span>${IC('users',13)}Equipe agora</span><em>só para a gestão</em></div>
- <div class="tm-kpis">${chip(work,'trabalhando agora')}${chip(home,'em home office','ho')}${chip(off,'de folga hoje','off')}${chip(T?T.miss.length:'…','com apontamento pendente',T&&T.miss.length?'warn':'')}</div>
- <div class="tm-cols"><div><h4>${IC('clock',12)}Hora extra hoje</h4>${live.length||ext.length?'<ul>'+live.sort((a,b)=>b.m-a.m).map(x=>`<li class="${x.lim?'lim':''}"><span>${hEsc(x.p.name)}</span><em>${x.lim?'perto do limite · ':''}+${gdDur(x.m)} agora</em></li>`).join('')+ext.filter(x=>!live.some(l=>l.p.id===x.p.id)).map(x=>`<li class="${x.m>=90?'lim':''}"><span>${hEsc(x.p.name)}</span><em>+${gdDur(x.m)} programada${x.m>=90?' · perto de 2h':''}</em></li>`).join('')+'</ul>':'<p>Ninguém em hora extra hoje.</p>'}${PTS.db===false?'<small class="tm-note">Para ver quem passou do horário em tempo real, rode o SQL do ponto no Supabase.</small>':''}</div>
- <div><h4>${IC('edit',12)}Sem apontar (10 dias)</h4>${!T?'<p>Carregando…</p>':T.err?'<p>Sem acesso aos apontamentos.</p>':T.miss.length?'<ul>'+T.miss.slice(0,6).map(x=>`<li><span>${hEsc(x.p.name)}</span><em>${plural(x.n,'dia','dias')} · ${gdDur(x.def)}</em></li>`).join('')+'</ul>'+(T.miss.length>6?`<small class="tm-note">e mais ${T.miss.length-6}</small>`:''):'<p>Equipe em dia.</p>'}</div></div></section>`}
-function gdRepaintTeam(){if(V.tab!=='descanso')return;const a=document.querySelector('.gd-team');if(!a)return;a.outerHTML=gdTeamW();gdAnimIn(document.querySelector('.gd-team'))}
-
+/* ---- equipe: fica no Painel da gestão; os Gadgets são sempre pessoais ---- */
 /* ---- levar para o celular ---- */
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();PTS.inst=e;const b=document.querySelector('[data-gd-install]');if(b)b.hidden=false});
 const gdStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -7474,11 +7530,178 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
 /* ---- tela: novos widgets e carregamentos ---- */
 (function(){const _r=renderRest;renderRest=function(){const o=_r.apply(this,arguments);const g=document.querySelector('#restPanel .gd-grid'),p=gdPerson();if(!g||!p)return o;
   const add=(after,html)=>{if(!html)return;const a=g.querySelector(after);const tmp=document.createElement('div');tmp.innerHTML=html.trim();const el=tmp.firstElementChild;if(a)a.after(el);else g.appendChild(el);gdAnimIn(el)};
-  add('.gd-bank',gdApW(p));add('.gd-bank',gdNextW(p));const wk=g.querySelector('.gd-week'),w7=g.querySelector('.gd-wk7');if(wk&&w7)w7.before(wk);add('.gd-wk7',gdTeamW());add(null,gdInstallW());ptTick();
-  const k=p.id+'|'+todayISO();if(PTS.pulled!==k||Date.now()-(PTS.pullAt||0)>60e3){PTS.pulled=k;PTS.pullAt=Date.now();ptPull(p)}if(gdIsMgr())gdLoadTeam();return o}})();
+  add('.gd-bank',gdApW(p));add('.gd-bank',gdNextW(p));const wk=g.querySelector('.gd-week'),w7=g.querySelector('.gd-wk7');if(wk&&w7)w7.before(wk);add(null,gdInstallW());ptTick();
+  const k=p.id+'|'+todayISO();if(PTS.pulled!==k||Date.now()-(PTS.pullAt||0)>60e3){PTS.pulled=k;PTS.pullAt=Date.now();ptPull(p)}return o}})();
 /* limpeza: lembretes e marcações antigas guardados no aparelho */
 (function(){try{const lim=iso(addD(today(),-3)),lim2=iso(addD(today(),-21));Object.keys(localStorage).forEach(k=>{let m;if((m=k.match(/^gd-(?:al|w5)-(\d{4}-\d\d-\d\d)/))&&m[1]<lim)localStorage.removeItem(k);else if((m=k.match(/^gd-pt-.+-(\d{4}-\d\d-\d\d)$/))&&m[1]<lim2)localStorage.removeItem(k)})}catch(e){}})();
-setInterval(()=>{if(V.tab==='descanso'&&gdIsMgr()&&PTS.team&&Date.now()-PTS.teamAt>3*60e3)gdLoadTeam()},60e3);
+
+/* ============ PAINEL DA GESTÃO · métricas, alertas e leituras da equipe ============ */
+const DS={grp:'all',data:null,busy:false,err:'',at:0,vr:null,proj:null,minOpen:false};
+const dsCan=()=>canManageSchedule()||canManageHours();
+const dsPeople=()=>active().filter(p=>DS.grp==='all'||groupAt(p,todayISO())===DS.grp);
+const dsH=n=>gdDur(Math.abs(n));
+const dsPct=(a,b)=>b?Math.round(a/b*100):0;
+const dsWD=d=>WD[d.getDay()].slice(0,3).toLowerCase()+' '+dm(iso(d));
+
+/* ---- dados: apontamentos da equipe desde o mês anterior ---- */
+async function dsLoad(force){if(!dsCan()||DS.busy||!hoursSigned())return;if(!force&&DS.data&&Date.now()-DS.at<3*60e3)return;DS.busy=true;DS.err='';
+ try{const t=today(),pm=iso(D(t.getFullYear(),t.getMonth()-1,1)),lo=pm<bankFrom()?pm:bankFrom(),from=lo>HOURS_START_DATE?lo:HOURS_START_DATE,all=[];let off=0;
+  while(true){const q=await HRS.client.from('time_entries').select('person_id,project_id,work_date,task,start_time,end_time').gte('work_date',from).lte('work_date',todayISO()).range(off,off+999);if(q.error)throw q.error;all.push(...(q.data||[]));if(!q.data||q.data.length<1000)break;off+=1000}
+  let punch={},users={};if(PTS.db!==false){try{const q=await HRS.client.from('esc_punches').select('person_id,work_date,kind,at_min').gte('work_date',iso(addD(today(),-7))).lte('work_date',todayISO());if(q.error)throw q.error;PTS.db=true;const td=todayISO();(q.data||[]).forEach(x=>{users[x.person_id]=1;if(x.work_date===td)(punch[x.person_id]||(punch[x.person_id]={}))[x.kind]=+x.at_min})}catch(e){if(ptNoTable(e))PTS.db=false}}
+  if(!HRS.projects||!HRS.projects.length){try{const r=await HRS.client.from('projects').select('id,name,active').order('name');if(!r.error)HRS.projects=r.data||[]}catch(e){}}
+  if(VR.rows==null&&typeof vrLoad==='function'){try{await vrLoad()}catch(e){}}
+  DS.data={from,entries:all,rows:hoursGroupEntries(all),punch,users};DS.at=Date.now()}catch(e){DS.err='Não foi possível carregar os apontamentos agora.'}finally{DS.busy=false;if(V.tab==='painel')renderDash()}}
+
+/* ---- cobertura: mínimo de pessoas por dia ---- */
+function dsCount(d,P){let n=0,du=0;P.forEach(p=>{const s=status(p,d);if(WORK(s)){n++;if(duty(p,d,s))du++}});return{n,du}}
+function dsMinDefault(){const P=active(),wd=[],we=[];for(let i=0;i<28;i++){const d=addD(today(),i),{n}=dsCount(d,P);((d.getDay()%6===0||holOn(d))?we:wd).push(n)}const med=a=>{if(!a.length)return 1;const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};return{wd:Math.max(1,Math.round(med(wd)*.8)),we:Math.max(1,Math.round(med(we)*.8))}}
+function dsMin(){const c=S.cfg&&S.cfg.dashMin,df=dsMinDefault();return{wd:c&&c.wd>0?+c.wd:df.wd,we:c&&c.we>0?+c.we:df.we,custom:!!(c&&(c.wd||c.we))}}
+function dsCoverage(days){const P=dsPeople(),all=DS.grp==='all',mn=dsMin(),out=[];for(let i=0;i<days;i++){const d=addD(today(),i),we=d.getDay()%6===0||!!holOn(d),c=dsCount(d,P),min=all?(we?mn.we:mn.wd):0;out.push({d,we,hol:holOn(d),n:c.n,du:c.du,min,low:all&&c.n<min,noDuty:we&&c.du===0,lock:LOCK(d)})}return out}
+
+/* ---- banco de horas da equipe: hoje e semana a semana ---- */
+function dsBank(){if(!DS.data)return null;const P=dsPeople(),rows=DS.data.rows,list=P.filter(p=>p.requiresHours!==false).map(p=>{const b=bankCalc(p,rows);return{p,b}});
+ const tot={pay:0,cmp:0,plus:0,over:0};list.forEach(x=>{tot.pay+=x.b.pay;tot.cmp+=x.b.toComp;tot.plus+=x.b.plus;tot.over+=x.b.over});
+ const ends=[];let e=addD(wStart(today()),-1);for(let i=0;i<8&&iso(e)>=bankFrom();i++){ends.unshift(iso(e));e=addD(e,-7)}ends.push(todayISO());
+ const trend=ends.map(k=>{let pay=0,cmp=0;list.forEach(x=>{const b=bankCalc(x.p,rows,k);pay+=Math.max(0,-b.bal);cmp+=Math.max(0,b.bal)});return{k,pay,cmp}});return{list,tot,trend}}
+
+/* ---- apontamentos do mês ---- */
+function dsMonth(){if(!DS.data)return null;const ym=todayISO().slice(0,7),from=(ym+'-01')>HOURS_START_DATE?ym+'-01':HOURS_START_DATE;if(from>todayISO())return{bal:[],from};const ents=DS.data.entries.filter(e=>e.work_date>=from);
+ const B=hoursBuildBalances(ents,{month:ym,from,people:dsPeople()});return{bal:B.balances,from}}
+function dsMissing(days){if(!DS.data)return[];const out=[];dsPeople().filter(p=>p.requiresHours!==false).forEach(p=>{const m=apMissing(p,DS.data.rows,days);if(m.length)out.push({p,n:m.length,def:m.reduce((a,x)=>a+x.def,0),last:m[m.length-1].k})});return out.sort((a,b)=>b.n-a.n||b.def-a.def)}
+
+/* ---- projetos e demandas ---- */
+function dsProjects(){if(!DS.data)return null;const ids=new Set(dsPeople().map(p=>p.id)),ym=todayISO().slice(0,7),t=today(),pm=iso(D(t.getFullYear(),t.getMonth()-1,1)).slice(0,7),nm=id=>{const x=(HRS.projects||[]).find(q=>q.id===id);return x?x.name:'Sem projeto'},mins=e=>{const a=bhcToMin(e.start_time),b=bhcToMin(e.end_time);if(a==null||b==null)return 0;let d=b-a;if(d<0)d+=1440;return d};
+ const cur={},prev={},task={},who={},wk={},ws=iso(wStart(t));DS.data.entries.forEach(e=>{if(!ids.has(e.person_id))return;const m=mins(e),k=e.work_date.slice(0,7),pj=nm(e.project_id);if(k===ym){cur[pj]=(cur[pj]||0)+m;task[e.task||'Outros']=(task[e.task||'Outros']||0)+m;(who[pj]||(who[pj]={}))[e.person_id]=(who[pj][e.person_id]||0)+m}else if(k===pm)prev[pj]=(prev[pj]||0)+m;if(e.work_date>=ws)wk[pj]=(wk[pj]||0)+m});
+ const list=Object.keys({...cur,...prev}).map(n=>{const c=cur[n]||0,p=prev[n]||0,w=who[n]||{},top=Object.entries(w).sort((a,b)=>b[1]-a[1])[0],sh=c&&top?top[1]/c:0;return{n,c,p,dep:sh>=.6&&c>=600&&top?{p:S.people.find(x=>x.id===top[0]),sh}:null}}).sort((a,b)=>b.c-a.c);
+ return{list,tasks:Object.entries(task).sort((a,b)=>b[1]-a[1]).slice(0,6),total:Object.values(cur).reduce((a,b)=>a+b,0),wk}}
+
+/* ---- agora ---- */
+function dsNow(){const t=today(),n=ptNowMin(),P=dsPeople(),o={work:[],home:[],off:[],vac:[],later:[],done:[],live:[],late:[]},punch=DS.data&&DS.data.punch||{};
+ P.forEach(p=>{const s=status(p,t);if(s==='FE')return o.vac.push(p);const x=gdDay(p,t);if(!x.work)return o.off.push(p);
+  if(n<x.a)o.later.push(p);else if(n>=x.b)o.done.push(p);else(x.ho?o.home:o.work).push(p);
+  const r=punch[p.id];if(r&&r.in!=null&&r.out==null){const pl=ptPlan(p,t,r);if(pl&&n>=pl.outP)o.live.push({p,m:n-pl.outP,lim:n>=pl.lim-15})}
+  if(PTS.db&&DS.data&&DS.data.users[p.id]&&n>=x.a+15&&n<x.b&&!(r&&r.in!=null))o.late.push({p,m:n-x.a})});return o}
+
+/* ---- férias, folgas a compensar e plantões ---- */
+function dsAbsence(){const P=dsPeople(),ids=new Set(P.map(p=>p.id)),t=todayISO(),y=today().getFullYear(),lim=iso(addD(today(),60));
+ const next=[];P.forEach(p=>(p.vac||[]).forEach(v=>{if(v.s&&v.e&&v.e>=t&&v.s<=lim)next.push({p,s:v.s,e:v.e,now:v.s<=t})}));next.sort((a,b)=>a.s<b.s?-1:1);
+ const req=(VR.rows||[]).filter(r=>r.status==='pending'&&ids.has(r.person_id)).map(r=>({r,p:S.people.find(x=>x.id===r.person_id),age:Math.floor((Date.now()-new Date(r.created_at))/864e5)}));
+ const ny=y+1,noVac=P.filter(p=>!yearVac(p,ny).length&&!yearVac(p,y).some(x=>x.v.e>=t));
+ let fc=[];try{fc=compHolidayRows().filter(r=>ids.has(r.p.id)&&!r.link&&!r.closed&&r.due>=t).map(r=>({p:r.p,date:r.date,name:r.name,due:r.due,left:nDays(t,r.due)-1})).sort((a,b)=>a.due<b.due?-1:1)}catch(e){}
+ return{next,req,noVac,ny,fc}}
+function dsDuty(){const P=dsPeople(),t=today(),past=[];P.forEach(p=>{let n=0,we=0;for(let i=1;i<=90;i++){const d=addD(t,-i),s=status(p,d);if(duty(p,d,s)){n++;if(d.getDay()===6||d.getDay()===0)we++}}past.push({p,n,we})});past.sort((a,b)=>b.n-a.n);
+ const streak=[];P.forEach(p=>{let run=0,best=0;for(let w=0;w<6;w++){const sat=addD(wStart(t),5+w*7),sun=addD(sat,1);if(duty(p,sat)||duty(p,sun)){run++;best=Math.max(best,run)}else run=0}if(best>=3)streak.push({p,n:best})});return{past,streak}}
+function dsHome(){const P=dsPeople(),ws=wStart(today()),r=[1,2,3,4,5].map(w=>{let pres=0,home=0,n=0;for(let k=0;k<4;k++){const d=addD(ws,w-1+k*7);P.forEach(p=>{const s=status(p,d);if(!WORK(s))return;if(isHome(p,d,s))home++;else pres++});n++}return{w,pres:pres/n,home:home/n}});
+ let cut=0;P.forEach(p=>{for(let k=0;k<4;k++)for(let i=0;i<5;i++)if(homeCutInfo(p,addD(ws,i+k*7)))cut++});return{r,cut}}
+
+/* ---- alertas, do mais urgente ao menos ---- */
+function dsAlerts(m){const A=[],add=(sev,ic,t,s,act)=>A.push({sev,ic,t,s,act});
+ const cov=m.cov.slice(0,14),low=cov.filter(c=>c.low&&!c.lock),nod=cov.filter(c=>c.noDuty&&!c.lock);
+ if(low.length)add(1,'users',plural(low.length,'dia abaixo','dias abaixo')+' do mínimo nas próximas 2 semanas',low.slice(0,4).map(c=>dsWD(c.d)+' ('+c.n+' de '+c.min+')').join(' · '),['Ver na escala','go:escala']);
+ if(nod.length)add(1,'alert',plural(nod.length,'fim de semana ou feriado','fins de semana ou feriados')+' sem plantão',nod.slice(0,4).map(c=>dsWD(c.d)+(c.hol?' · '+c.hol.name:'')).join(' · '),['Ver na escala','go:escala']);
+ m.now.live.filter(x=>x.lim).forEach(x=>add(1,'clock',x.p.name+' está no limite de 2h de hora extra','+'+gdDur(x.m)+' além do horário agora',null));
+ if(m.now.late.length)add(2,'clock',plural(m.now.late.length,'pessoa ainda não bateu','pessoas ainda não bateram')+' a entrada',m.now.late.slice(0,4).map(x=>x.p.name.split(' ')[0]+' (+'+gdDur(x.m)+')').join(' · '),null);
+ const cw=cwWindow(),pend=m.month?m.month.bal.filter(b=>b.pending>0):[];if(cw.on&&pend.length)add(1,'cal','Fechamento '+(cw.left?'em '+plural(cw.left,'dia','dias'):'hoje')+': '+plural(pend.length,'pessoa pendente','pessoas pendentes'),pend.slice(0,4).map(b=>b.p.name.split(' ')[0]+' · '+plural(b.pending,'dia','dias')).join(' · '),['Copiar lista','copy']);
+ const late3=m.miss.filter(x=>x.n>=3);if(late3.length)add(2,'edit',plural(late3.length,'pessoa com 3 dias ou mais','pessoas com 3 dias ou mais')+' sem apontar',late3.slice(0,4).map(x=>x.p.name.split(' ')[0]+' · '+x.n).join(' · '),['Abrir apontamentos','go:horas']);
+ if(m.bank){const tr=m.bank.trend;if(tr.length>=4&&tr.slice(-4).every((x,i,a)=>!i||x.pay>a[i-1].pay+30))add(2,'chart','Horas a pagar crescendo há 3 semanas','de '+dsH(tr[tr.length-4].pay)+' para '+dsH(tr[tr.length-1].pay),null);
+  if(m.bank.tot.over)add(2,'clock',dsH(m.bank.tot.over)+' de extra passaram do limite de 2h/dia','não entram no banco; confira com quem fez',['Ver banco','go:horas']);
+  m.bank.list.filter(x=>x.b.pay>=960).forEach(x=>add(3,'chart',x.p.name+' tem '+dsH(x.b.pay)+' a pagar','acima de 16h',null))}
+ m.abs.req.filter(x=>x.age>=5).forEach(x=>add(2,'sun','Pedido de férias parado há '+x.age+' dias',(x.p?x.p.name:'')+' · '+(x.r.periods||[]).map(v=>dm(v.s)+'–'+dm(v.e)).join(', '),['Abrir férias','go:ferias']));
+ const rq=m.abs.req.filter(x=>x.age<5);if(rq.length)add(3,'sun',plural(rq.length,'pedido de férias','pedidos de férias')+' para aprovar',rq.map(x=>x.p?x.p.name.split(' ')[0]:'').join(' · '),['Abrir férias','go:ferias']);
+ const fcs=m.abs.fc.filter(x=>x.left<=15);if(fcs.length)add(2,'star',plural(fcs.length,'folga de feriado vence','folgas de feriado vencem')+' em até 15 dias',fcs.slice(0,4).map(x=>x.p.name.split(' ')[0]+' · '+x.name+' até '+dm(x.due)).join(' · '),['Ver na escala','go:escala']);
+ m.duty.streak.forEach(x=>add(3,'alert',x.p.name+' no plantão em '+x.n+' fins de semana seguidos','nas próximas 6 semanas',['Ver na escala','go:escala']));
+ return A.sort((a,b)=>a.sev-b.sev)}
+
+/* ---- leituras automáticas ---- */
+function dsInsights(m){const I=[];
+ if(m.bank&&m.bank.tot.pay){const L=m.bank.list.filter(x=>x.b.pay>0).sort((a,b)=>b.b.pay-a.b.pay),top=L.slice(0,2),sh=top.reduce((n,x)=>n+x.b.pay,0)/m.bank.tot.pay;if(L.length>2&&sh>=.5)I.push(top.map(x=>'<b>'+hEsc(x.p.name.split(' ')[0])+'</b>').join(' e ')+' concentram <b>'+Math.round(sh*100)+'%</b> das horas a pagar da equipe.')}
+ if(m.proj&&m.proj.total){const w=Object.entries(m.proj.wk).sort((a,b)=>b[1]-a[1]),tw=w.reduce((n,x)=>n+x[1],0);if(w.length&&tw)I.push('Esta semana, <b>'+hEsc(w[0][0])+'</b> ficou com <b>'+Math.round(w[0][1]/tw*100)+'%</b> das horas apontadas ('+dsH(w[0][1])+').');
+  const g=m.proj.list.filter(x=>x.p>=300).map(x=>({x,d:(x.c-x.p)/x.p})).sort((a,b)=>b.d-a.d)[0],day=today().getDate(),fr=day/dim(today().getFullYear(),today().getMonth());if(g&&g.d>.25&&fr>.5)I.push('<b>'+hEsc(g.x.n)+'</b> já tem '+Math.round(g.d*100)+'% mais horas que no mês passado.')}
+ const lo=m.cov.filter(c=>!c.lock&&c.min).sort((a,b)=>(a.n-a.min)-(b.n-b.min))[0];if(lo&&DS.grp==='all')I.push('Dia mais apertado das próximas 4 semanas: <b>'+dsWD(lo.d)+'</b>, com '+plural(lo.n,'pessoa','pessoas')+' trabalhando'+(lo.n<lo.min?' (mínimo '+lo.min+')':'')+'.');
+ if(m.month&&m.month.bal.length){const ok=m.month.bal.filter(b=>!b.pending).length;I.push('<b>'+dsPct(ok,m.month.bal.length)+'%</b> da equipe está com os apontamentos do mês em dia.')}
+ if(m.abs.next.length){const v=m.abs.next.find(x=>!x.now);if(v)I.push('Próximas férias: <b>'+hEsc(v.p.name.split(' ')[0])+'</b>, de '+dm(v.s)+' a '+dm(v.e)+'.')}
+ return I.slice(0,4)}
+
+/* ---- tela ---- */
+function renderDash(){const el=document.getElementById('dashPanel');if(!el)return;if(!dsCan()){el.innerHTML='<div class="rs-off card"><b>O Painel é só para a gestão.</b></div>';return}
+ const m={cov:dsCoverage(28),now:dsNow(),bank:dsBank(),month:dsMonth(),miss:dsMissing(10),proj:dsProjects(),abs:dsAbsence(),duty:dsDuty(),home:dsHome()};m.alerts=dsAlerts(m);m.ins=dsInsights(m);
+ const groups=[...new Set(active().map(p=>groupAt(p,todayISO())))].sort(),ld=!DS.data,sk='<div class="gd-wx-load"><span class="gd-skel"></span><span class="gd-skel s2"></span><span class="gd-skel"></span></div>';
+ const hr=new Date();el.innerHTML=`<div class="gd-wrap ds-wrap"><header class="gd-head ds-head"><div><span class="gd-kick">${IC('dash',13)}Painel da gestão</span><h1>${gdHello(hr)}, ${hEsc(String((typeof momMyName==='function'&&momMyName())||'gestão').split(' ')[0])}</h1><p>${dsHeadLine(m)}</p></div>
+ <div class="ds-tools"><div class="seg ds-grp" role="group" aria-label="Grupo">${['all',...groups].map(g=>`<button type="button" data-ds-grp="${g}"${DS.grp===g?' class="on"':''}>${g==='all'?'Equipe toda':gshort(g)}</button>`).join('')}</div><button type="button" class="btn btn-ghost btn-sm" data-ds-refresh title="Atualizar">${IC('refresh',14)}<span>${DS.at?'Atualizado às '+pad(new Date(DS.at).getHours())+':'+pad(new Date(DS.at).getMinutes()):'Carregando…'}</span></button></div></header>
+ ${dsAlertsHTML(m)}${m.ins.length?`<div class="ds-ins">${m.ins.map((t,i)=>`<p style="--i:${i}">${IC('info',13)}<span>${t}</span></p>`).join('')}</div>`:''}
+ <div class="ds-grid">${dsKpis(m,ld)}${dsNowW(m)}${dsCovW(m)}${ld?dsSk('Banco de horas','chart',2,sk):dsBankW(m)}${ld?dsSk('Apontamentos do mês','edit',2,sk):dsApW(m)}${ld?dsSk('Projetos e demandas','grid',2,sk):dsProjW(m)}${dsAbsW(m)}${dsDutyW(m)}${dsHomeW(m)}</div>
+ ${DS.err?`<p class="ds-err">${hEsc(DS.err)} <button type="button" class="btn btn-ghost btn-sm" data-ds-refresh>Tentar de novo</button></p>`:''}</div>`;
+ gdEnter(el);dsLoad()}
+function dsSk(t,ic,span,sk){return`<section class="gd-w ds-c${span===2?' s2':''}"><div class="gd-wh"><span>${IC(ic,13)}${t}</span></div>${sk}</section>`}
+function dsHeadLine(m){const n=m.now,P=dsPeople().length;return plural(P,'pessoa','pessoas')+(DS.grp==='all'?' na equipe':' no '+gname(DS.grp))+' · '+(n.work.length+n.home.length)+' trabalhando agora · '+plural(m.alerts.filter(a=>a.sev===1).length,'alerta urgente','alertas urgentes')}
+function dsAlertsHTML(m){const A=m.alerts;if(!A.length)return`<div class="ds-alerts ok"><p>${IC('check',14)}<span><b>Nenhum alerta agora.</b> Cobertura, apontamentos e banco dentro do esperado.</span></p></div>`;
+ const lim=DS.allAl?A.length:4;return`<div class="ds-alerts">${A.slice(0,lim).map((a,i)=>`<div class="ds-al sev${a.sev}" style="--i:${i}"><span class="ds-al-ic">${IC(a.ic,15)}</span><span class="ds-al-t"><b>${hEsc(a.t)}</b><small>${hEsc(a.s)}</small></span>${a.act?`<button type="button" class="btn btn-ghost btn-sm" data-ds-act="${a.act[1]}">${a.act[0]}</button>`:''}</div>`).join('')}${A.length>4?`<button type="button" class="ds-more" data-ds-allal>${DS.allAl?'Mostrar só os 4 principais':'Ver mais '+plural(A.length-4,'alerta','alertas')}${IC('down',12)}</button>`:''}</div>`}
+function dsKpis(m,ld){const n=m.now,sched=n.work.length+n.home.length+n.later.length+n.done.length,b=m.bank,mo=m.month,ok=mo?mo.bal.filter(x=>!x.pending).length:0;
+ const k=(lab,val,sub,cls,fmt)=>`<section class="gd-w ds-kpi${cls?' '+cls:''}"><small>${lab}</small><b ${fmt||''}>${val}</b><span>${sub}</span></section>`;
+ return k('Trabalhando agora',`<i data-fmt="n" data-gd-count="${n.work.length+n.home.length}">0</i>`,'de '+plural(sched,'escalado','escalados')+' hoje · '+n.home.length+' em home','')+
+  k('Apontamentos em dia',ld||!mo?'…':`<i data-fmt="n" data-gd-count="${dsPct(ok,mo.bal.length)}">0</i>%`,ld||!mo?'carregando':ok+' de '+mo.bal.length+' pessoas no mês',ld?'':dsPct(ok,mo&&mo.bal.length)>=90?'good':'warn')+
+  k('Horas a pagar',ld||!b?'…':dsH(b.tot.pay),ld||!b?'carregando':'equipe toda · '+b.list.filter(x=>x.b.pay).length+' pessoas',ld?'':b&&b.tot.pay?'bad':'good')+
+  k('Horas a compensar',ld||!b?'…':dsH(b.tot.cmp),ld||!b?'carregando':'+'+dsH(b.tot.plus)+' de extra desde '+dm(bankFrom()),'')}
+function dsChips(L,cls){return L.length?`<div class="ds-chips">${L.slice(0,10).map(p=>`<span class="${cls||''}">${hEsc(p.name.split(' ')[0])}</span>`).join('')}${L.length>10?`<em>+${L.length-10}</em>`:''}</div>`:'<p class="ds-none">ninguém</p>'}
+function dsNowW(m){const n=m.now,row=(t,L,c)=>`<div class="ds-now-r"><h4>${t} <b>${L.length}</b></h4>${dsChips(L,c)}</div>`;
+ return`<section class="gd-w ds-c s2 ds-now"><div class="gd-wh"><span>${IC('clock',13)}Agora</span><em class="ds-live">ao vivo</em></div><div class="ds-now-g">${row('Trabalhando',n.work)}${row('Home office',n.home,'ho')}${row('Ainda vão entrar',n.later,'mu')}${row('Já encerraram',n.done,'mu')}${row('De folga',n.off,'mu')}${row('De férias',n.vac,'vac')}</div>
+ ${n.live.length?`<div class="ds-live-l"><h4>${IC('clock',12)}Em hora extra agora</h4>${n.live.sort((a,b)=>b.m-a.m).map(x=>`<span class="${x.lim?'lim':''}">${hEsc(x.p.name.split(' ')[0])} <b>+${gdDur(x.m)}</b></span>`).join('')}</div>`:''}
+ ${PTS.db===false?'<small class="tm-note">Para ver em tempo real quem passou do horário ou não bateu a entrada, rode o SQL do ponto no Supabase.</small>':''}</section>`}
+function dsCovW(m){const C=m.cov,mn=dsMin(),mx=Math.max(1,...C.map(c=>c.n)),all=DS.grp==='all';
+ return`<section class="gd-w ds-c s2 ds-cov"><div class="gd-wh"><span>${IC('cal',13)}Cobertura · próximas 4 semanas</span>${all?`<button type="button" class="ds-min" data-ds-min>${IC('users',12)}Mínimo: ${mn.wd} em dia útil · ${mn.we} no fim de semana${mn.custom?'':' (sugerido)'}</button>`:`<em>${gname(DS.grp)}</em>`}</div>
+ <div class="ds-heat">${C.map((c,i)=>`<div class="ds-hc${c.we?' we':''}${c.low?' low':''}${c.noDuty?' nod':''}${c.lock?' lk':''}${i===0?' td':''}" style="--i:${i};--v:${(c.n/mx).toFixed(2)}" data-tip="${esc(dsWD(c.d)+(c.hol?' · '+c.hol.name:'')+'\n'+c.n+' trabalhando'+(c.min?' · mínimo '+c.min:'')+'\n'+(c.we?(c.du?c.du+' no plantão':'sem plantão'):''))}"><small>${WD[c.d.getDay()].slice(0,1)}</small><b>${c.d.getDate()}</b><i>${c.lock?'·':c.n}</i></div>`).join('')}</div>
+ <div class="ds-legend"><span><i class="l-ok"></i>cobertura boa</span>${all?'<span><i class="l-low"></i>abaixo do mínimo</span>':''}<span><i class="l-nod"></i>fim de semana ou feriado sem plantão</span></div></section>`}
+function dsSpark(tr){if(tr.length<2)return'<p class="ds-none">A tendência aparece a partir da 2ª semana do banco.</p>';const W=300,H=70,mx=Math.max(60,...tr.map(x=>Math.max(x.pay,x.cmp))),X=i=>8+i*(W-16)/(tr.length-1),Y=v=>H-8-v/mx*(H-18);
+ const path=k=>tr.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).join(' ');
+ return`<svg class="ds-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path('cmp')} L${X(tr.length-1)} ${H} L${X(0)} ${H}Z" class="a-cmp"/><path d="${path('pay')}" class="l-pay" data-gd-draw/><path d="${path('cmp')}" class="l-cmp" data-gd-draw/>${tr.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.pay).toFixed(1)}" r="2.6" class="d-pay"/>`).join('')}</svg><div class="ds-spark-k"><span><i class="k-pay"></i>a pagar</span><span><i class="k-cmp"></i>a compensar</span><em>${tr.length>1?'desde '+dm(bankFrom()):''}</em></div>`}
+function dsBankW(m){const b=m.bank,P=b.list.filter(x=>x.b.pay>0).sort((a,c)=>c.b.pay-a.b.pay).slice(0,5),C=b.list.filter(x=>x.b.toComp>0).sort((a,c)=>c.b.toComp-a.b.toComp).slice(0,5),mx=Math.max(60,...P.map(x=>x.b.pay),...C.map(x=>x.b.toComp));
+ const bar=(x,v,cls)=>`<li><span>${hEsc(x.p.name)}</span><i class="${cls}" style="--w:${(v/mx*100).toFixed(0)}%"></i><b>${cls==='pay'?'−':'+'}${dsH(v)}</b></li>`;
+ const wk=Math.max(1,Math.ceil((nDays(bankFrom(),todayISO()))/7)),pace=(b.tot.plus/wk)-(b.list.reduce((n,x)=>n+x.b.debt,0)/wk);
+ return`<section class="gd-w ds-c s2 ds-bank"><div class="gd-wh"><span>${IC('chart',13)}Banco de horas da equipe</span><em>desde ${dm(bankFrom())}</em></div>${dsSpark(b.trend)}
+ <p class="ds-pace">${b.tot.pay?(pace>=30?'Nesse ritmo, a equipe zera as horas a pagar em <b>~'+plural(Math.ceil(b.tot.pay/pace),'semana','semanas')+'</b>.':'Nesse ritmo, as horas a pagar não diminuem: a média de extra não cobre o débito semanal.'):'Ninguém com horas a pagar.'}${b.tot.over?' · <b>'+dsH(b.tot.over)+'</b> acima do limite de 2h/dia ficaram fora.':''}</p>
+ <div class="ds-two"><div><h4>Mais horas a pagar</h4>${P.length?'<ul class="ds-bars">'+P.map(x=>bar(x,x.b.pay,'pay')).join('')+'</ul>':'<p class="ds-none">ninguém</p>'}</div><div><h4>Mais horas a compensar</h4>${C.length?'<ul class="ds-bars">'+C.map(x=>bar(x,x.b.toComp,'cmp')).join('')+'</ul>':'<p class="ds-none">ninguém</p>'}</div></div></section>`}
+function dsApW(m){const mo=m.month,B=(mo&&mo.bal||[]).slice().sort((a,b)=>b.pending-a.pending||b.deficit-a.deficit),cw=cwWindow(),ok=B.filter(b=>!b.pending).length,pc=dsPct(ok,B.length),R=34,C=2*Math.PI*R;
+ return`<section class="gd-w ds-c s2 ds-ap"><div class="gd-wh"><span>${IC('edit',13)}Apontamentos do mês</span><em>${cw.on?'fechamento '+(cw.left?'em '+plural(cw.left,'dia','dias'):'hoje'):'fecha em '+dm(cw.last)}</em></div>
+ <div class="ds-ap-top"><svg viewBox="0 0 84 84" class="ds-ring" aria-hidden="true"><circle cx="42" cy="42" r="${R}" class="r-tr"/>${pc?`<circle cx="42" cy="42" r="${R}" class="r-v${pc>=90?' good':pc>=60?'':' bad'}" stroke-dasharray="${(C*pc/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)" data-gd-draw/>`:''}<text x="42" y="47" text-anchor="middle">${pc}%</text></svg>
+ <div><b>${ok} de ${B.length}</b><small>pessoas com o mês em dia</small>${B.some(b=>b.pending)?`<button type="button" class="btn btn-ghost btn-sm" data-ds-act="copy">${IC('copy',13)}Copiar lista de pendências</button>`:''}</div></div>
+ <ul class="ds-cmp">${B.slice(0,8).map(b=>{const e=b.expected||0,a=b.actual||0,mx=Math.max(e,a,1);return`<li class="${b.pending?'pend':''}"><span>${hEsc(b.p.name)}${b.pending?`<em>${plural(b.pending,'dia','dias')} pendente${b.pending>1?'s':''}</em>`:''}</span><span class="ds-cmp-b"><i class="e" style="--w:${(e/mx*100).toFixed(0)}%"></i><i class="a" style="--w:${(a/mx*100).toFixed(0)}%"></i></span><b>${dsH(a)}<small>/${dsH(e)}</small></b></li>`}).join('')}</ul>
+ <div class="ds-spark-k"><span><i class="k-e"></i>previsto</span><span><i class="k-a"></i>apontado</span></div></section>`}
+function dsProjW(m){const p=m.proj,mx=Math.max(60,...p.list.map(x=>Math.max(x.c,x.p))),tm=Math.max(60,...p.tasks.map(x=>x[1]));
+ return`<section class="gd-w ds-c s2 ds-proj"><div class="gd-wh"><span>${IC('grid',13)}Projetos e demandas</span><em>${MONTHS[today().getMonth()].toLowerCase()} · ${dsH(p.total)} apontadas</em></div>
+ ${p.list.length?`<ul class="ds-pj">${p.list.slice(0,7).map((x,i)=>{const d=x.p?Math.round((x.c-x.p)/x.p*100):null;return`<li style="--i:${i}"><span>${hEsc(x.n)}${x.dep?`<em title="${esc(x.dep.p?x.dep.p.name:'')}">depende de ${hEsc(x.dep.p?x.dep.p.name.split(' ')[0]:'1 pessoa')} (${Math.round(x.dep.sh*100)}%)</em>`:''}</span><span class="ds-pj-b"><i class="p" style="--w:${(x.p/mx*100).toFixed(0)}%"></i><i class="c" style="--w:${(x.c/mx*100).toFixed(0)}%"></i></span><b>${dsH(x.c)}${d!=null&&x.p>=60?`<small class="${d>=0?'up':'down'}">${d>=0?'+':''}${d}%</small>`:''}</b></li>`}).join('')}</ul>
+ <div class="ds-spark-k"><span><i class="k-c"></i>este mês</span><span><i class="k-p"></i>mês passado</span></div>
+ <h4 class="ds-sub">Tipos de demanda</h4><div class="ds-tasks">${p.tasks.map(([t,v],i)=>`<span style="--i:${i};--w:${(v/tm*100).toFixed(0)}%"><b>${hEsc(t)}</b><em>${dsH(v)}</em></span>`).join('')}</div>`:'<p class="ds-none">Nenhum apontamento no período.</p>'}</section>`}
+function dsAbsW(m){const a=m.abs;return`<section class="gd-w ds-c s2 ds-abs"><div class="gd-wh"><span>${IC('sun',13)}Férias e folgas</span><em>próximos 60 dias</em></div><div class="ds-two">
+ <div><h4>Férias marcadas</h4>${a.next.length?'<ul class="ds-list">'+a.next.slice(0,6).map(x=>`<li><span>${hEsc(x.p.name)}</span><em>${x.now?'até '+dm(x.e):dm(x.s)+'–'+dm(x.e)}</em></li>`).join('')+'</ul>':'<p class="ds-none">Nenhuma nos próximos 60 dias.</p>'}
+  <h4>Pedidos para aprovar <b class="ds-n">${a.req.length}</b></h4>${a.req.length?'<ul class="ds-list">'+a.req.slice(0,4).map(x=>`<li class="${x.age>=5?'warn':''}"><span>${hEsc(x.p?x.p.name:'—')}</span><em>há ${plural(x.age,'dia','dias')}</em></li>`).join('')+'</ul>':'<p class="ds-none">Nenhum pedido aguardando.</p>'}</div>
+ <div><h4>Folgas de feriado a usar <b class="ds-n">${a.fc.length}</b></h4>${a.fc.length?'<ul class="ds-list">'+a.fc.slice(0,5).map(x=>`<li class="${x.left<=15?'warn':''}"><span>${hEsc(x.p.name)}</span><em>${hEsc(x.name)} · até ${dm(x.due)}</em></li>`).join('')+'</ul>':'<p class="ds-none">Nenhuma pendente.</p>'}
+  <h4>Sem férias planejadas para ${a.ny} <b class="ds-n">${a.noVac.length}</b></h4>${dsChips(a.noVac,'mu')}</div></div></section>`}
+function dsDutyW(m){const L=m.duty.past,mx=Math.max(1,...L.map(x=>x.n)),avg=L.reduce((n,x)=>n+x.n,0)/Math.max(1,L.length);
+ return`<section class="gd-w ds-c s2 ds-duty"><div class="gd-wh"><span>${IC('star',13)}Equilíbrio de plantão</span><em>últimos 90 dias · média ${avg.toFixed(1)}</em></div><ul class="ds-bars ds-dbars">${L.slice(0,10).map(x=>`<li class="${x.n>avg*1.3&&x.n-avg>=2?'hi':x.n<avg*.7&&avg-x.n>=2?'lo':''}"><span>${hEsc(x.p.name)}</span><i class="du" style="--w:${(x.n/mx*100).toFixed(0)}%"></i><b>${x.n}<small> · ${x.we} em fds</small></b></li>`).join('')}</ul>${m.duty.streak.length?`<p class="ds-pace">${m.duty.streak.map(x=>'<b>'+hEsc(x.p.name.split(' ')[0])+'</b> em '+x.n+' fins de semana seguidos').join(' · ')}</p>`:''}</section>`}
+function dsHomeW(m){const h=m.home,mx=Math.max(1,...h.r.map(x=>x.pres+x.home));
+ return`<section class="gd-w ds-c s2 ds-home"><div class="gd-wh"><span>${IC('home',13)}Presencial e home office</span><em>média das próximas 4 semanas</em></div><div class="ds-cols">${h.r.map((x,i)=>`<div style="--i:${i}"><span class="ds-col"><i class="pr" style="--h:${(x.pres/mx*100).toFixed(0)}%"></i><i class="ho" style="--h:${(x.home/mx*100).toFixed(0)}%"></i></span><b>${Math.round(x.pres)}<small>+${Math.round(x.home)}</small></b><small>${WD[x.w].slice(0,3)}</small></div>`).join('')}</div>
+ <div class="ds-spark-k"><span><i class="k-pr"></i>presencial</span><span><i class="k-ho"></i>home office</span></div>${h.cut?`<p class="ds-pace">${plural(h.cut,'dia de home virou','dias de home viraram')} presencial pela regra do home principal (folga em dia útil).</p>`:''}</section>`}
+
+/* ---- mínimo de cobertura ---- */
+function dsMinModal(){const m=document.getElementById('modal'),mn=dsMin(),df=dsMinDefault(),ro=!canManageSchedule();m.className='modal';
+ m.innerHTML=`<h2>Mínimo de pessoas por dia</h2><p class="lead">Usado nos alertas e no mapa de cobertura do Painel. O sugerido é 80% do que a escala costuma ter.</p><div class="ds-minf"><label><small>Dia útil</small><input class="input" type="number" min="1" max="99" id="dsMinWd" value="${mn.wd}"${ro?' disabled':''}><em>sugerido ${df.wd}</em></label><label><small>Fim de semana e feriado</small><input class="input" type="number" min="1" max="99" id="dsMinWe" value="${mn.we}"${ro?' disabled':''}><em>sugerido ${df.we}</em></label></div>${ro?'<p class="lead">Só quem gerencia a escala pode mudar.</p>':''}
+ <div class="mfoot"><button type="button" class="btn btn-ghost" data-gd-close>${ro?'Fechar':'Cancelar'}</button>${ro?'':'<button type="button" class="btn btn-ghost" data-ds-min-reset>Usar sugerido</button><button type="button" class="btn btn-primary" data-ds-min-save>Salvar</button>'}</div>`;
+ document.getElementById('mbg').classList.add('on');setTimeout(()=>{const i=document.getElementById('dsMinWd');i&&!i.disabled&&i.focus()},50)}
+
+/* ---- eventos ---- */
+document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;let x;
+ if(x=t.closest('[data-ds-grp]')){DS.grp=x.dataset.dsGrp;return renderDash()}
+ if(t.closest('[data-ds-allal]')){DS.allAl=!DS.allAl;return renderDash()}
+ if(t.closest('[data-ds-refresh]')){DS.at=0;DS.data=null;renderDash();return dsLoad(true)}
+ if(t.closest('[data-ds-min]'))return dsMinModal();
+ if(t.closest('[data-ds-min-save]')||t.closest('[data-ds-min-reset]')){if(!canManageSchedule())return;const reset=!!t.closest('[data-ds-min-reset]'),wd=reset?0:Math.max(1,+document.getElementById('dsMinWd').value||0),we=reset?0:Math.max(1,+document.getElementById('dsMinWe').value||0);
+  commit(()=>{S.cfg=S.cfg||{};if(reset)delete S.cfg.dashMin;else S.cfg.dashMin={wd,we}},reset?'Painel: mínimo sugerido':'Painel: mínimo de '+wd+' em dia útil e '+we+' no fim de semana');closeModal();return renderDash()}
+ if(x=t.closest('[data-ds-act]')){const a=x.dataset.dsAct;if(a.startsWith('go:'))return go(a.slice(3));
+  if(a==='copy'){const B=(dsMonth()||{bal:[]}).bal.filter(b=>b.pending>0),cw=cwWindow(),txt='Apontamentos pendentes · '+MONTHS[today().getMonth()].toLowerCase()+' (fecha em '+dm(cw.last)+')\n'+B.map(b=>'• '+b.p.name+': '+plural(b.pending,'dia','dias')+', faltam '+hoursDurationText(b.deficit)).join('\n');try{await navigator.clipboard.writeText(txt);toast('Lista copiada. É só colar no grupo da equipe.')}catch(err){toast('Não foi possível copiar.')}}}});
+/* ---- aba ---- */
+(function(){const _go=go;go=function(tab){if(tab==='painel'&&!dsCan())tab='escala';return _go.call(this,tab)};
+ const _ra=renderAll;renderAll=function(){const o=_ra.apply(this,arguments);const b=document.querySelector('.tab[data-tab="painel"]');if(b)b.hidden=!hoursSigned()||!dsCan();if(V.tab==='painel')renderDash();return o}})();
+setInterval(()=>{if(V.tab!=='painel'||document.hidden)return;if(Date.now()-DS.at>3*60e3)dsLoad(true);else{const a=document.querySelector('.ds-now');if(a){const m={now:dsNow()};a.outerHTML=dsNowW(m)}}},60e3);
 
 /* ============ secure startup ============ */
 ROLE='colab';fromPub();renderLegend();setThemeIcon();applyRole();
