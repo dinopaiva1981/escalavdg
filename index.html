@@ -997,8 +997,7 @@ body.ro .tab.hours-mgr-visible{display:flex!important}
 .login:before,.login:after{content:"";position:absolute;pointer-events:none;inset:0;opacity:.26}
 .login:before{background-image:linear-gradient(color-mix(in srgb,var(--mu) 10%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--mu) 10%,transparent) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at center,#000 5%,transparent 78%)}
 .login:after{inset:auto auto 8% 8%;width:260px;height:260px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ac) 18%,transparent);box-shadow:0 0 0 34px color-mix(in srgb,var(--ac) 3%,transparent),0 0 0 70px color-mix(in srgb,var(--ac) 2%,transparent)}
-.login[hidden]{display:none}
-.login-shell{position:relative;z-index:1;width:min(1120px,100%);min-height:min(690px,calc(100dvh - 64px));display:grid;grid-template-columns:minmax(0,1.08fr) minmax(390px,.82fr);align-items:center;gap:clamp(30px,6vw,88px);margin:auto}
+.login[hidden]{display:none}.login-shell{position:relative;z-index:1;width:min(1120px,100%);min-height:min(690px,calc(100dvh - 64px));display:grid;grid-template-columns:minmax(0,1.08fr) minmax(390px,.82fr);align-items:center;gap:clamp(30px,6vw,88px);margin:auto}
 .login-story{position:relative;min-width:0;padding:clamp(8px,2vw,24px) 0;color:var(--tx);animation:loginRise .8s .08s var(--ease) both}
 .login-overline{display:inline-flex;align-items:center;gap:9px;margin-bottom:22px;color:var(--ac-ink);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
 .login-overline:before{content:"";width:24px;height:1px;background:var(--ac)}
@@ -1997,8 +1996,7 @@ html[data-theme=light] .gcard>.toolbar .seg,html[data-theme=light] .gcard>.toolb
 .cpx-chip.fc{cursor:pointer;border-style:dashed;color:#ffc35a;font-weight:700}
 .cpx-cnt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12px;color:var(--mu);white-space:nowrap}
 .cpx-cnt b{color:var(--tx)}.cpx-cnt .bad,.cpx-cnt .bad b{color:#ff8f8f}
-.cpx-filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.cpx-filters .seg button em{font-style:normal;font-size:11px;opacity:.65;margin-left:6px}
+.cpx-filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}.cpx-filters .seg button em{font-style:normal;font-size:11px;opacity:.65;margin-left:6px}
 .cpx-q{flex:1 1 200px;max-width:320px}.cpx-q .input{width:100%}
 .cpx-hols{display:flex;flex-direction:column;gap:12px}
 .cpx-hol{border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:var(--s2)}
@@ -2997,8 +2995,7 @@ main{padding-bottom:84px}
 .zbar i.zprev{background:color-mix(in srgb,var(--tx) 16%,transparent)}.zbar i.zprev:after{display:none}
 .zbars li.hi b,.zbars li.hi em{color:var(--neg)}.zbars li.hi .zbar i{background:linear-gradient(90deg,#fdba74,#ea7a1c)}
 .zkey .zk-c{background:var(--lime)}.zkey .zk-p{background:color-mix(in srgb,var(--tx) 16%,transparent)}
-/* mínimo */
-.ds-minf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}.ds-minf label{display:grid;gap:4px}.ds-minf small{font-size:12.5px;font-weight:700;color:var(--mu)}.ds-minf em{font-style:normal;font-size:12px;color:var(--mu)}
+/* mínimo */.ds-minf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}.ds-minf label{display:grid;gap:4px}.ds-minf small{font-size:12.5px;font-weight:700;color:var(--mu)}.ds-minf em{font-style:normal;font-size:12px;color:var(--mu)}
 .ds-err{margin:0;font-size:13.5px;color:var(--bad)}
 /* responsivo */
 @media(max-width:1180px){.ds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dc.s2,.dc.s4{grid-column:1/-1}.zheat{grid-template-columns:repeat(7,minmax(0,1fr))}}
@@ -3997,8 +3994,7 @@ function openRange(pid,d1,d2){if(RO())return;const p=S.people.find(x=>x.id===pid
  placePop(el,popT.anchor)}
 function closePop(){const el=document.getElementById('pop');el.classList.remove('on');if(popT){popT.anchor&&popT.anchor.classList.remove('open');(popT.cells||[]).forEach(b=>b.classList.remove('rng'))}popT=null}
 function applyPop(c){if(!popT)return;const p=S.people.find(x=>x.id===popT.pid),T=popT;if(c==='FC'){closePop();if(T.range)return toast('Vincule cada dia compensado a um feriado individualmente.');return openFCLink(p,T.date,false)}closePop();
- if(T.range){const ch=T.range.filter(d=>(c==='__def'?defStatus(p,d):c)!==status(p,d));if(!ch.length)return;commit(()=>ch.forEach(d=>rawSet(p,d,c==='__def'?defStatus(p,d):c)),c==='__def'?`${p.name}: ${plural(ch.length,'dia voltou','dias voltaram')} ao padrão`:`${p.name}: ${plural(ch.length,'dia marcado','dias marcados')} como ${ST[c].l.toLowerCase()}`);return}
- const d=T.date,def=defStatus(p,d),target=c==='__def'?def:c;if(target===status(p,d))return;
+ if(T.range){const ch=T.range.filter(d=>(c==='__def'?defStatus(p,d):c)!==status(p,d));if(!ch.length)return;commit(()=>ch.forEach(d=>rawSet(p,d,c==='__def'?defStatus(p,d):c)),c==='__def'?`${p.name}: ${plural(ch.length,'dia voltou','dias voltaram')} ao padrão`:`${p.name}: ${plural(ch.length,'dia marcado','dias marcados')} como ${ST[c].l.toLowerCase()}`);return} const d=T.date,def=defStatus(p,d),target=c==='__def'?def:c;if(target===status(p,d))return;
  commit(()=>rawSet(p,d,target),`${p.name} · ${pad(d.getDate())}/${pad(d.getMonth()+1)}: ${ST[target].l}`)}
 function applySwap(oid){if(!popT)return;const p=S.people.find(x=>x.id===popT.pid),o=S.people.find(x=>x.id===oid),d=popT.date;closePop();if(!p||!o)return;const a=status(p,d),b=status(o,d);setTimeout(()=>{fsWarn(p,[d])||fsWarn(o,[d])},0);
  commit(()=>{rawSet(p,d,b);rawSet(o,d,a)},(a==='P'?`${o.name} cobre o plantão de ${p.name} em ${dm(iso(d))}`:`${p.name} e ${o.name} trocaram ${dm(iso(d))}`)+(weekWork(o,d)>5?` · ${o.name} fica com ${weekWork(o,d)} dias na semana`:''))}
@@ -4997,8 +4993,7 @@ async function xlsxHoursReport(){
  ['Colaborador','Dias previstos','Completos','Incompletos','Sem apontamento','Jornada prevista (h)','Horas apontadas (h)','Faltas a apontar (h)','Saldo inicial (h)','Débito 2ª folga (h)','Horas extras (h)','Acima de 2h/dia (h)','Compensações (h)','Banco de horas (h)','A pagar (h)','A compensar (h)'].forEach((v,i)=>bh.set(3,i+1,v,bhHead));let br=4;const H2=n=>Math.round(n/60*100)/100;
  balanceData.balances.forEach(b=>{bh.hts[br]=22;bh.set(br,1,b.p.name,cell);[b.workDays,b.complete,b.partial,b.none,H2(b.expected),H2(b.actual),H2(b.deficit),H2(b.bank?b.bank.start:0),H2(b.bank?b.bank.debt:0),H2(b.bank?b.bank.plus:0),H2(b.bank?b.bank.over:0),H2(b.bank?b.bank.minus:0)].forEach((v,i)=>bh.set(br,i+2,v,bhNum));bh.set(br,14,{f:'I'+br+'-J'+br+'+K'+br+'-M'+br,v:H2(b.saldo)},b.saldo<0?bhNeg:bhNum);bh.set(br,15,{f:'MAX(0,-N'+br+')',v:H2(Math.max(0,-b.saldo))},b.saldo<0?bhNeg:bhNum);bh.set(br,16,{f:'MAX(0,N'+br+')',v:H2(Math.max(0,b.saldo))},bhNum);br++});
  if(!balanceData.balances.length){bh.set(4,1,'Nenhum colaborador com apontamento obrigatório no período.',mute);bh.merge(4,1,4,16);br=5}else{bh.hts[br]=24;bh.set(br,1,'TOTAL DA EQUIPE',totL);const S2=k=>balanceData.balances.reduce((n,b)=>n+(b[k]||0),0);[S2('workDays'),S2('complete'),S2('partial'),S2('none'),H2(S2('expected')),H2(S2('actual')),H2(S2('deficit')),H2(balanceData.balances.reduce((n,b)=>n+(b.bank?b.bank.start:0),0)),H2(balanceData.balances.reduce((n,b)=>n+(b.bank?b.bank.debt:0),0)),H2(balanceData.balances.reduce((n,b)=>n+(b.bank?b.bank.plus:0),0)),H2(balanceData.balances.reduce((n,b)=>n+(b.bank?b.bank.over:0),0)),H2(balanceData.balances.reduce((n,b)=>n+(b.bank?b.bank.minus:0),0)),H2(S2('saldo')),H2(balanceData.balances.reduce((n,b)=>n+Math.max(0,-b.saldo),0)),H2(balanceData.balances.reduce((n,b)=>n+Math.max(0,b.saldo),0))].forEach((v,i)=>bh.set(br,i+2,v,bhTotal))}
- const bd=X.sheet('Detalhe diário',{tab:'F59E0B',freeze:{x:0,y:4},zoom:105});[14,10,28,14,14,12,12,10,18].forEach((w,i)=>bd.cols[i+1]=w);bd.hts[1]=24;bd.set(1,1,'JORNADA × APONTADO · '+apMonthLong().toUpperCase(),dark);bd.box(1,1,1,9,dark);bd.hts[2]=30;bd.set(2,1,'Acumulado desde '+hoursDateLabel(HOURS_START_DATE)+'. Horas apontadas somam todos os lançamentos do dia. Extra = excedente sobre a jornada (ou tudo, em dia de folga); falta = o que ficou abaixo da jornada. Tolerância de '+HOURS_TOL+' min.',sub);bd.merge(2,1,2,9);bd.box(2,1,2,9,sub);bd.hts[3]=24;
- ['Data','Dia','Colaborador','Jornada (h)','Apontado (h)','Extra (h)','Falta (h)','Registros','Situação'].forEach((v,i)=>bd.set(3,i+1,v,bhHead));const warnSt=X.st({fill:'FFF1DE',f:{b:1,sz:10,c:'C2410C'},bd:{b:['thin',XC.ln]},al:{v:'center',ind:1}}),okSt=X.st({f:{b:1,sz:10,c:'15803D'},bd:{b:['thin',XC.ln]},al:{v:'center',ind:1}}),exSt=X.st({f:{b:1,sz:10,c:'6D28D9'},bd:{b:['thin',XC.ln]},al:{v:'center',ind:1}});let dr=4;
+ const bd=X.sheet('Detalhe diário',{tab:'F59E0B',freeze:{x:0,y:4},zoom:105});[14,10,28,14,14,12,12,10,18].forEach((w,i)=>bd.cols[i+1]=w);bd.hts[1]=24;bd.set(1,1,'JORNADA × APONTADO · '+apMonthLong().toUpperCase(),dark);bd.box(1,1,1,9,dark);bd.hts[2]=30;bd.set(2,1,'Acumulado desde '+hoursDateLabel(HOURS_START_DATE)+'. Horas apontadas somam todos os lançamentos do dia. Extra = excedente sobre a jornada (ou tudo, em dia de folga); falta = o que ficou abaixo da jornada. Tolerância de '+HOURS_TOL+' min.',sub);bd.merge(2,1,2,9);bd.box(2,1,2,9,sub);bd.hts[3]=24; ['Data','Dia','Colaborador','Jornada (h)','Apontado (h)','Extra (h)','Falta (h)','Registros','Situação'].forEach((v,i)=>bd.set(3,i+1,v,bhHead));const warnSt=X.st({fill:'FFF1DE',f:{b:1,sz:10,c:'C2410C'},bd:{b:['thin',XC.ln]},al:{v:'center',ind:1}}),okSt=X.st({f:{b:1,sz:10,c:'15803D'},bd:{b:['thin',XC.ln]},al:{v:'center',ind:1}}),exSt=X.st({f:{b:1,sz:10,c:'6D28D9'},bd:{b:['thin',XC.ln]},al:{v:'center',ind:1}});let dr=4;
  balanceData.details.forEach(x=>{bd.hts[dr]=21;bd.set(dr,1,hoursDateLabel(x.date),cell);bd.set(dr,2,WD[pISO(x.date).getDay()],mute);bd.set(dr,3,x.p.name,cell);bd.set(dr,4,Math.round(x.expected/60*100)/100,bhNum);bd.set(dr,5,Math.round(x.actual/60*100)/100,bhNum);bd.set(dr,6,Math.round(x.extra/60*100)/100,bhNum);bd.set(dr,7,Math.round((x.deficit||0)/60*100)/100,bhNum);bd.set(dr,8,x.count,bhNum);bd.set(dr,9,x.state,x.pend?warnSt:x.kind==='completo'?okSt:exSt);dr++});if(!balanceData.details.length){bd.set(4,1,'Sem dias de trabalho no período.',mute);bd.merge(4,1,4,9)}
  xlsxNotesSheet(X);download(X.build(),hoursExportName('xlsx'));toast(manager?'Planilha da equipe exportada':'Planilha dos seus apontamentos exportada')
 }
@@ -5997,8 +5992,7 @@ const apSmart={
  repeat(i){const e=(this.repeatList||[])[i];if(!e)return;const pj=document.getElementById('heProject');if(pj&&[...pj.options].some(x=>x.value===e.project_id))pj.value=e.project_id;const ta=document.getElementById('heTask');ta.value=String(e.task).slice(0,180);document.getElementById('heTaskN').textContent=ta.value.length;
   document.getElementById('heRepeat').hidden=true;this.renderChips();hoursSaveEntryDraft();this.hint();const s=document.getElementById('heStart');if(s&&!s.value)setTimeout(()=>{const f=this.fillSlot();if(f)toast('Projeto e atividade preenchidos. Confira o horário sugerido.')},0)},
  /* jornada do dia: previsto x já apontado */
- dayCtx(){const pid=document.getElementById('hePerson')?.value||HRS.profile?.person_id,date=document.getElementById('heDate')?.value;const p=S.people.find(x=>x.id===pid);if(!p||!/^\d{4}-\d\d-\d\d$/.test(date||''))return null;
-  const d=pISO(date),st=status(p,d),rawH=WORK(st)?dayHours(p,d,st):null,h=rawH?Object.assign({},rawH,{e:clockEndLabel(rawH.s,rawH.e)}):null,expected=hoursShiftMinutes(p,d,st),rows=(HRS.dayEntries&&HRS.dayEntries.date===date&&(!HRS.dayEntries.personId||HRS.dayEntries.personId===pid))?HRS.dayEntries.rows:null;
+ dayCtx(){const pid=document.getElementById('hePerson')?.value||HRS.profile?.person_id,date=document.getElementById('heDate')?.value;const p=S.people.find(x=>x.id===pid);if(!p||!/^\d{4}-\d\d-\d\d$/.test(date||''))return null;  const d=pISO(date),st=status(p,d),rawH=WORK(st)?dayHours(p,d,st):null,h=rawH?Object.assign({},rawH,{e:clockEndLabel(rawH.s,rawH.e)}):null,expected=hoursShiftMinutes(p,d,st),rows=(HRS.dayEntries&&HRS.dayEntries.date===date&&(!HRS.dayEntries.personId||HRS.dayEntries.personId===pid))?HRS.dayEntries.rows:null;
   const done=rows?hoursDayMinutes(rows):0,weekend=d.getDay()===0||d.getDay()===6,bs=weekend&&st==='P'?p.wbS:p.bS,be=weekend&&st==='P'?p.wbE:p.bE;
   return{p,d,st,h,expected,rows,done,bs,be}},
  meter(){const el=document.getElementById('heMeter');if(!el)return;const c=this.dayCtx();if(!c||!c.rows){el.hidden=true;return}
@@ -6997,8 +6991,7 @@ async function r7LateScan(force){if(!hoursSigned()||!momIsMgr()||R7.lateBusy)ret
    if(streak.length)out.push({p,days:streak.length,dates:streak.slice().reverse(),last})});
   R7.late=out.sort((a,b)=>b.days-a.days||a.p.name.localeCompare(b.p.name,'pt-BR'));R7.lateAt=Date.now();if(c.lateAlert)await r7AlertManagers();return R7.late}
  catch(e){console.warn('Verificação de apontamentos atrasados:',e);R7.late=R7.late||[];return R7.late}
- finally{R7.lateBusy=false;if(V.tab==='notificacoes')r7PaintSide()}}
-async function r7AlertManagers(){const c=r7Cfg(),due=(R7.late||[]).filter(x=>x.days>=c.lateDays);for(const x of due){const key='late|'+x.p.id+'|'+x.dates[0];if(R7.sent[key])continue;R7.sent[key]=1;
+ finally{R7.lateBusy=false;if(V.tab==='notificacoes')r7PaintSide()}}async function r7AlertManagers(){const c=r7Cfg(),due=(R7.late||[]).filter(x=>x.days>=c.lateDays);for(const x of due){const key='late|'+x.p.id+'|'+x.dates[0];if(R7.sent[key])continue;R7.sent[key]=1;
   const nm=x.p.name.split(' ')[0],ds=x.dates.slice(-6).map(dm).join(', ')+(x.dates.length>6?'…':'');
   try{const r=await HRS.client.rpc('esc_alert_managers',{p_key:key,p_title:nm+' está há '+x.days+' dias sem apontar',p_body:'Dias de trabalho sem nenhum registro: '+ds+'.'+(x.last?' Último apontamento em '+dm(x.last)+'.':'')+' Vale um contato: a pessoa pode não ter entrado na plataforma.',p_data:{tab:'horas',kind:'hours_late',person_id:x.p.id,days:x.days}});
    if(r.error){if(/function|does not exist|schema cache|not found/i.test(r.error.message||''))R7.rpcMissing=true;delete R7.sent[key]}else{R7.rpcMissing=false;if(+r.data>0)notificationsLoad&&notificationsLoad()}}catch(e){delete R7.sent[key]}}}
@@ -7223,7 +7216,7 @@ async function pdfGMedia(){if(RO())return toast('Disponível apenas para o gesto
   gmGrid(K,days,R,lab,'GMEDIA  ·  ESCALA SEMANAL',sub,[['Pessoas',R.length,matched+' na lista'],['Plantões',R.reduce((n,r)=>n+days.filter(d=>duty(r.p,d)).length,0),''],['Feriados',days.filter(d=>holOn(d)).length,'']],(p,d)=>weekCell(p,d,true),p=>String(days.filter(d=>WORK(status(p,d))).length),'DIAS');
   let tot=0;const cell=(p,d)=>{const k=iso(d),L=byPD[p.id+'|'+k]||[],s=status(p,d),n=dayNote(p,d);
    if(L.length){const mins=hoursDayMinutes(L),st=L.map(e=>e.start_time).filter(Boolean).sort()[0],en=L.map(e=>e.end_time).filter(Boolean).sort().slice(-1)[0],pr=[...new Set(L.map(e=>hoursProjectName(e.project_id)))];return{c:WORK(s)?PDS.T:PDS.P,main:(mins?hoursDurationText(mins):'—')+(st?'  '+st.slice(0,5)+'–'+clockEndLabel(st.slice(0,5),String(en||'').slice(0,5)):''),sub:(L.length>1?L.length+' lanç. · ':'')+pr.join(', '),ov:!WORK(s)}}
-   if(n)return{c:PDS[n.k],main:ST[n.k].f,sub:n.sh};
+   if(n)return{c:PDS[n.k]||PDS.BHE,main:(ST[n.k]&&ST[n.k].f)||(n.k==='BHE'?'H.EXTRA':n.k),sub:n.sh};
    if(WORK(s)){if(k<td)return{c:[[255,241,222],[194,65,12]],main:'SEM REGISTRO',sub:''};return{c:[PDC.bg3,PDC.fa],main:'—',sub:k===td?'hoje':''}}
    return{c:PDS[s]||PDS.F,main:s==='F'?fsTag(p,d):ST[s]?ST[s].f:s,sub:''}};
   const totMin=p=>days.reduce((n,d)=>n+hoursDayMinutes(byPD[p.id+'|'+iso(d)]||[]),0);
