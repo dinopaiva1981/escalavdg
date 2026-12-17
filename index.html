@@ -6584,7 +6584,7 @@ async function submitHoursEntry(e){
  if(!person_id)return toast('Selecione um colaborador.');
  if(!hoursManager()){const p=S.people.find(x=>x.id===person_id),day=new Date(date+'T12:00:00');if(!p||LOCK(day)||!WORK(status(p,day)))return toast('A data não corresponde a um dia de trabalho ou plantão na sua escala.')}
  let payloads;
- if(mode==='close'){const c=apSmart.dayCtx();let rem=apRemaining(c);payloads=[];for(const [a,b] of apGaps(c)){if(rem<=0)break;const len=Math.min(b-a,rem);payloads.push({person_id,project_id,work_date:date,task,start_time:apHHMM(a),end_time:apHHMM(a+len)});rem-=len}
+ if(mode==='close'){if(!hoursManager()&&date===todayISO()){const cNow=apSmart.dayCtx();if(cNow&&cNow.h){let endAt=apMin(cNow.h.e),startAt=apMin(cNow.h.s);if(endAt!=null&&startAt!=null&&endAt<=startAt)endAt+=1440;const now=new Date(),nowAt=now.getHours()*60+now.getMinutes();if(endAt!=null&&nowAt<endAt)return toast('Sua jornada ainda está em andamento. O apontamento do dia inteiro só pode ser concluído após o horário previsto de saída. Enquanto isso, registre apenas os períodos já trabalhados.')}}const c=apSmart.dayCtx();let rem=apRemaining(c);payloads=[];for(const [a,b] of apGaps(c)){if(rem<=0)break;const len=Math.min(b-a,rem);payloads.push({person_id,project_id,work_date:date,task,start_time:apHHMM(a),end_time:apHHMM(a+len)});rem-=len}
   if(!payloads.length)return toast('A jornada deste dia já está completa.')}
  else{if(!start||!end)return apNudge('heStart','Escolha um horário nas sugestões ou digite início e fim.');
   if(end<=start)return apNudge('heEnd','O fim precisa ser depois do início. Use 24:00 quando a jornada terminar à meia-noite.');
