@@ -56,6 +56,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--tx);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
 body:before{content:'';position:fixed;inset:-20% -10% auto;height:620px;z-index:-1;pointer-events:none;background:radial-gradient(600px 300px at 18% 30%,rgba(200,255,77,.07),transparent 70%),radial-gradient(700px 340px at 82% 10%,rgba(139,92,246,.11),transparent 70%);animation:aurora 38s ease-in-out infinite alternate;contain:strict}
 html[data-theme=light] body:before{background:radial-gradient(600px 300px at 18% 30%,rgba(163,230,53,.18),transparent 70%),radial-gradient(700px 340px at 82% 10%,rgba(167,139,250,.16),transparent 70%)}
+html[data-theme=light] body:before{animation:none!important;transform:none!important;will-change:auto}
 @keyframes aurora{to{transform:translate3d(3%,4%,0) scale(1.06)}}
 h1,h2,h3,.num,.brand b{font-family:var(--disp)}
 button,input,select{font:inherit;color:inherit}
