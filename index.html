@@ -3511,6 +3511,186 @@ main{padding-bottom:84px}
 @keyframes wxStar{50%{opacity:.48}}@keyframes wxSweat{0%,100%{transform:translateY(-2px);opacity:.8}70%{transform:translateY(6px);opacity:.2}}@keyframes wxGust{0%,100%{transform:translateX(-4px);opacity:.3}50%{transform:translateX(6px);opacity:.8}}@keyframes wxUmbrella{50%{transform:rotate(7deg)}}@keyframes wxBoltSoft{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){#restPanel .gd-wx *{animation:none!important;transition:none!important}.wb-drops path,.wb-snow circle{opacity:.8}}
 
+/* R17 — Gadgets: editorial layout, accessible contrast and undistorted charts */
+#restPanel .gd-grid{gap:18px;grid-auto-flow:row}
+#restPanel .gd-grid .gd-w{min-width:0}
+#restPanel .gd-grid .gd-timer{padding:24px;gap:20px!important;border-radius:24px;grid-column:1/-1;grid-row:auto;background:var(--s1);border:1px solid var(--ln2)}
+#restPanel .gd-timer .gd-wh{color:var(--tx);font-size:17px;gap:12px}
+#restPanel .gd-timer .gd-wh>span svg{color:var(--tm-ac)}
+#restPanel .gd-timer .tm-themes{border-radius:12px;background:var(--s2);padding:4px}
+#restPanel .gd-timer .tm-themes button{height:36px;padding:0 15px;font-size:12px;color:var(--mu)}
+#restPanel .gd-timer .tm-themes button.on{color:var(--tx);background:var(--s1);box-shadow:0 0 0 1px var(--ln2),0 2px 6px #0002}
+#restPanel .gd-timer .tm-body{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:28px;align-items:stretch}
+#restPanel .gd-timer .tm-stage{min-height:365px;border-radius:19px;container-type:inline-size}
+#restPanel .gd-timer .tm-scene-caption{top:18px;left:18px;right:18px;color:#fff;letter-spacing:.06em;z-index:8;font-size:10px;font-weight:750}
+#restPanel .gd-timer .tm-scene-caption>span{color:#fff;background:#090c1b9c;padding:7px 9px;border-radius:7px;backdrop-filter:blur(10px)}
+#restPanel .gd-timer .tm-stage:after{background:linear-gradient(180deg,transparent 46%,#06081188 73%,#060811 100%)}
+#restPanel .gd-timer .tm-sol{background:#121126!important}
+#restPanel .gd-timer .tm-sky{background:linear-gradient(180deg,#141735 0%,#514477 29%,#af6478 49%,#f8ad70 65%,#402b48 100%);filter:none}
+#restPanel .gd-timer .tm-sun{width:clamp(88px,31cqw,146px);height:auto;aspect-ratio:1;left:50%;margin-left:0;translate:-50% 0;top:calc(14% + (1 - var(--f)) * 46%);background:linear-gradient(#fff3bd,#ffbc73 52%,#ff7b5f);filter:none;box-shadow:0 0 36px #ffb16a72;z-index:1}
+#restPanel .gd-timer .tm-horizon{top:52%;background:#302740;clip-path:polygon(0 20%,10% 12%,23% 20%,39% 5%,53% 19%,65% 12%,85% 23%,100% 6%,100% 100%,0 100%);box-shadow:none;z-index:2}
+#restPanel .gd-timer .tm-water{top:67%;background:repeating-linear-gradient(0deg,transparent 0 10px,#f5bf8542 11px 12px,transparent 13px 20px)}
+#restPanel .gd-timer .tm-orb-wrap{width:min(220px,67%);margin-bottom:85px}
+#restPanel .gd-timer .tm-orbe-dig,#restPanel .gd-timer .tm-sol-digits{bottom:34px;gap:7px;text-shadow:0 2px 12px #0006;z-index:7}
+#restPanel .gd-timer .tm-orbe-dig b,#restPanel .gd-timer .tm-sol-digits b{font-size:clamp(42px,18cqw,80px)!important;line-height:.93!important;font-weight:750!important;letter-spacing:-.075em!important;color:#fff!important}
+#restPanel .gd-timer .tm-orbe-dig small,#restPanel .gd-timer .tm-sol-digits small{font-size:11px;color:#fff;opacity:.82;letter-spacing:.05em;text-transform:none}
+#restPanel .gd-timer .tm-progress{bottom:13px;left:18px;right:18px;height:4px;z-index:8;background:#ffffff35}
+#restPanel .gd-timer .tm-plate{position:relative;z-index:6;margin:14px 0 0;width:min(240px,86%);height:auto;align-self:center;padding:24px 18px 18px}
+#restPanel .gd-timer .tm-dial-dig span{font-size:clamp(30px,11cqw,46px);font-weight:800}
+#restPanel .gd-timer .tm-side{gap:16px;align-content:center}
+#restPanel .gd-timer .tm-head{gap:6px}
+#restPanel .gd-timer .tm-label{font-size:clamp(26px,3vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.045em}
+#restPanel .gd-timer .tm-head small{font-size:13px;color:var(--mu);font-weight:650}
+.tm-field{display:grid;gap:9px;min-width:0}
+.tm-field-title{font-size:12px;font-weight:750;color:var(--mu);line-height:1.3}
+#restPanel .gd-timer .tm-presets{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#restPanel .gd-timer .tm-presets button{min-width:0;grid-template-columns:1fr;grid-template-areas:"i" "l" "t";gap:5px;padding:12px 10px;border:1px solid var(--ln2);border-radius:12px;min-height:86px;background:var(--s2);box-shadow:none}
+#restPanel .gd-timer .tm-presets button:last-child{grid-column:auto}
+#restPanel .gd-timer .tm-presets button svg{width:16px;height:16px}
+#restPanel .gd-timer .tm-presets button span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#restPanel .gd-timer .tm-presets button em{font-size:11px}
+#restPanel .gd-timer .tm-presets button.on{background:color-mix(in srgb,var(--tm-ac) 12%,var(--s1));border-color:var(--tm-ac);box-shadow:0 0 0 1px var(--tm-ac) inset}
+#restPanel .gd-timer .tm-adj{display:grid;grid-template-columns:44px minmax(65px,1fr) 44px 48px;gap:6px}
+#restPanel .gd-timer .tm-adj>button,#restPanel .gd-timer .tm-min{height:43px;border-radius:10px;min-width:0;justify-content:center}
+#restPanel .gd-timer .tm-min input{width:44px}
+.tm-setting-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:end}
+#restPanel .gd-timer .tm-snd{display:flex;flex-wrap:nowrap;gap:6px;align-items:end}
+#restPanel .gd-timer .tm-snd label{flex:1;display:block}
+#restPanel .gd-timer .tm-snd .input{width:100%;min-width:0;max-width:none;height:43px;border-radius:10px}
+#restPanel .gd-timer .tm-try{height:43px;background:var(--s2);border:1px solid var(--ln2);border-radius:10px;padding:0 10px;flex:none}
+#restPanel .gd-timer .tm-ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+#restPanel .gd-timer .tm-go{height:53px;border-radius:12px;font-size:15px;font-weight:800;background:var(--tm-ac2);color:#151222;box-shadow:none}
+#restPanel .gd-timer.run .tm-go{animation:none}
+#restPanel .gd-timer .tm-reset{height:53px;width:auto;padding:0 16px;display:flex;gap:8px;align-items:center;border-radius:12px;color:var(--tx);font:inherit;font-size:13px;font-weight:700}
+#restPanel .gd-timer .tm-reset:hover{transform:none;background:var(--s2)}
+#restPanel .gd-timer .tm-foot{gap:8px;padding-top:16px;color:var(--tx);font-size:13px}
+#restPanel .gd-timer .tm-foot .gd-tg{padding:9px 12px;border-radius:10px;height:auto;min-height:36px;border:1px solid var(--ln2)}
+#restPanel .gd-timer .tm-foot .gd-tg.on{background:color-mix(in srgb,var(--ac) 12%,var(--s1));border-color:color-mix(in srgb,var(--ac) 68%,var(--ln2));color:var(--tx)}
+/* Weather: the data stays readable across every condition; the illustration has its own climate palette. */
+#restPanel .gd-grid .gd-wx.wx2[class][class][class]{background:#111a2a!important}
+@media(min-width:1101px){#restPanel .gd-grid .gd-wx.wx2{grid-column:span 2}}
+@media(min-width:641px) and (max-width:1100px){#restPanel .gd-grid .gd-wx.wx2{grid-column:span 2}}
+#restPanel .gd-grid .gd-wx.wx2{--wx-tone:#a5c7fa;--wx-glow:#2a4365;color:#f7faff!important;padding:20px;gap:16px!important;background:#111a2a!important;border:1px solid #526681!important;border-radius:24px;box-shadow:none;container-type:inline-size}
+#restPanel .gd-grid .gd-wx.wx2.k-sun{--wx-tone:#ffd18d;--wx-glow:#59402d}
+#restPanel .gd-grid .gd-wx.wx2.k-partly{--wx-tone:#ffe0a8;--wx-glow:#424c65}
+#restPanel .gd-grid .gd-wx.wx2.k-fog{--wx-tone:#c8d6e5;--wx-glow:#3c4d5d}
+#restPanel .gd-grid .gd-wx.wx2.k-rain,#restPanel .gd-grid .gd-wx.wx2.k-drizzle{--wx-tone:#9bc8ff;--wx-glow:#263d65}
+#restPanel .gd-grid .gd-wx.wx2.k-storm{--wx-tone:#c6b8ff;--wx-glow:#40305d}
+#restPanel .gd-grid .gd-wx.wx2.k-snow{--wx-tone:#cef0ff;--wx-glow:#35516b}
+#restPanel .gd-grid .gd-wx.wx2.night{--wx-tone:#c9c5ff;--wx-glow:#292748}
+#restPanel .gd-wx.wx2 .wx-sky{display:none}
+#restPanel .gd-wx.wx2 .gd-wh{color:#f5f8ff!important;font-size:16px;gap:10px}
+#restPanel .gd-wx.wx2 .gd-wh>span svg{color:var(--wx-tone)}
+#restPanel .gd-wx.wx2 .gd-loc{display:flex;gap:7px;align-items:center;max-width:66%;min-width:0;color:#f7faff;background:#243248;border:1px solid #43536d;box-shadow:none;white-space:normal;text-align:left;font-size:11px;padding:8px 10px;border-radius:9px;line-height:1.3}
+#restPanel .gd-wx.wx2 .gd-loc svg{flex:none}
+#restPanel .gd-wx.wx2 .wx-hero{position:relative;overflow:hidden;padding:18px 20px;border:1px solid #ffffff19;border-radius:16px;background:radial-gradient(ellipse at 90% 20%,var(--wx-glow),transparent 78%),#172439;gap:12px;min-height:174px}
+#restPanel .gd-wx.wx2 .wx-t{gap:5px;z-index:1}
+#restPanel .gd-wx.wx2 .wx-t>b{color:#fff;font:750 clamp(48px,14cqw,78px)/.96 var(--disp,system-ui)!important;letter-spacing:-.075em;text-shadow:none}
+#restPanel .gd-wx.wx2 .wx-t>span:not(.wx-thermal){font-size:15px;font-weight:750;color:#f2f6ff;gap:5px}
+#restPanel .gd-wx.wx2 .wx-t small{font-size:12px;color:#d1dcec;opacity:1}
+#restPanel .gd-wx.wx2 .wx-thermal{color:var(--wx-tone);background:#0a14268c;border-color:#ffffff22;line-height:1.3;padding:5px 8px;font-size:11px!important;margin-top:5px}
+#restPanel .gd-wx.wx2 .wx-mascot{width:clamp(102px,30cqw,174px);height:auto;aspect-ratio:1;margin:0;filter:drop-shadow(0 8px 16px #0005)}
+#restPanel .gd-wx.wx2 .wx-curve{margin:0;padding:0 0 12px;border-bottom:1px solid #35445a;display:grid;gap:7px}
+.wx-curve-title{font-weight:750;font-size:12px;color:#f1f5ff;display:flex;justify-content:space-between;align-items:center}
+.wx-curve-title small{color:#b9c9df;font-size:11px;font-weight:550}
+.wx-plot{position:relative;height:91px;margin:0 20px;background:repeating-linear-gradient(to bottom,transparent 0 29px,#b7caff15 29px 30px)}
+#restPanel .gd-wx.wx2 .wx-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#restPanel .gd-wx.wx2 .wx-line{stroke:var(--wx-tone);stroke-width:2.5;filter:none}
+.wx-chart-label{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-100%);color:#f7faff;font-size:12px;line-height:1.1;font-weight:750;white-space:nowrap;padding-bottom:8px;font-variant-numeric:tabular-nums}
+.wx-chart-dot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:var(--wx-tone);border:1px solid #111a2a}
+.wx-chart-dot.now{width:10px;height:10px;box-shadow:0 0 0 3px #ffffff26}
+.wx-chart-times{position:relative;height:15px;margin:0 20px}
+.wx-chart-times span{position:absolute;left:var(--x);transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#c0cee2;font-variant-numeric:tabular-nums}
+#restPanel .gd-wx.wx2 .wx-chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#restPanel .gd-wx.wx2 .wx-chips span{display:flex;flex-direction:column;justify-content:space-between;gap:7px;padding:10px;min-width:0;min-height:70px;border-radius:10px;border:1px solid #394b64;background:#1c2a40;box-shadow:none;backdrop-filter:none;animation:none}
+#restPanel .gd-wx.wx2 .wx-chips small{color:#c3d0e4;font-size:11px;font-weight:600;line-height:1.25;opacity:1;overflow-wrap:anywhere}
+#restPanel .gd-wx.wx2 .wx-chips b{color:#f6f9ff;font-size:21px;font-weight:750;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#restPanel .gd-wx.wx2 .wx-chips b em{font-size:10px;color:#c3d0e4;opacity:1;margin-left:3px;white-space:nowrap}
+#restPanel .gd-wx.wx2 .wx-fresh{color:#c5d1e2;opacity:1;font-size:11px}
+#restPanel .gd-wx.wx2 .wx-fresh button{background:#25344a;border-color:#455773}
+#restPanel .gd-wx.wx2.wx-stale .wx-fresh{color:#ffda9e}
+#restPanel .gd-wx.wx2 .gd-wx-tip{background:#1c2b40;border:1px solid #394c65;color:#edf4ff;border-radius:10px;padding:11px;line-height:1.45;font-size:12px;backdrop-filter:none}
+#restPanel .gd-wx.wx2 .gd-wx-tip.dry svg,#restPanel .gd-wx.wx2 .gd-wx-tip.home svg{color:#93dfb3}
+#restPanel .gd-wx.wx2 .gd-wx-tip.rain svg{color:#a4c8ff}
+@container (max-width:380px){#restPanel .gd-wx.wx2 .wx-chips{grid-template-columns:repeat(2,minmax(0,1fr))}#restPanel .gd-wx.wx2 .wx-hero{padding:14px 12px}#restPanel .gd-wx.wx2 .wx-mascot{width:100px}}
+@media(max-width:1150px){#restPanel .gd-timer .tm-body{grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:20px}#restPanel .gd-timer .tm-presets{grid-template-columns:repeat(3,minmax(0,1fr))}.tm-setting-row{grid-template-columns:1fr;gap:12px}#restPanel .gd-timer .tm-stage{min-height:365px}}
+@media(max-width:760px){#restPanel .gd-grid{gap:12px}#restPanel .gd-grid .gd-timer,#restPanel .gd-grid .gd-wx.wx2{padding:16px;border-radius:20px;gap:16px!important}#restPanel .gd-timer .tm-body{grid-template-columns:1fr;gap:20px}#restPanel .gd-timer .tm-stage{min-height:325px;max-height:400px}#restPanel .gd-timer .tm-themes{width:100%}#restPanel .gd-timer .gd-wh{flex-wrap:wrap}#restPanel .gd-timer .tm-presets{grid-template-columns:repeat(3,minmax(0,1fr))}#restPanel .gd-timer .tm-presets button{min-height:74px}#restPanel .gd-timer .tm-foot span{width:100%;margin:0}}
+@media(max-width:380px){#restPanel .gd-timer .tm-reset{padding:0 11px}#restPanel .gd-timer .tm-themes button{padding:0 7px}#restPanel .gd-timer .tm-presets button{padding:9px 7px}}
+@media(prefers-reduced-motion:reduce){#restPanel .gd-timer *,#restPanel .gd-wx.wx2 *{animation:none!important;transition:none!important}}
+
+
+/* Theme motion: a slow celestial orbit, sun reflection, and physical dial accents */
+@keyframes r17Orbit{to{transform:rotate(360deg)}}
+@keyframes r17SunHalo{0%,100%{opacity:.48;scale:.94}50%{opacity:.78;scale:1.12}}
+@keyframes r17Water{0%,100%{transform:translateX(-5%);opacity:.52}50%{transform:translateX(5%);opacity:.94}}
+@keyframes r17DialLed{0%,100%{box-shadow:0 0 5px #bcffaf}50%{box-shadow:0 0 17px #bcffaf,0 0 0 4px #bcffaf19}}
+@keyframes r17ChartDot{0%,100%{box-shadow:0 0 0 2px #ffffff26}50%{box-shadow:0 0 0 6px #ffffff10}}
+@keyframes r17ChartIn{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes r17MascotGlow{0%,100%{opacity:.5;scale:.94}50%{opacity:.85;scale:1.05}}
+#restPanel .gd-timer .tm-orbe:before{background:radial-gradient(1.5px 1.5px at 19% 21%,#fff,transparent),radial-gradient(2px 2px at 83% 38%,#c9c3ff,transparent),radial-gradient(1px 1px at 26% 70%,#b8a6ff,transparent),radial-gradient(1px 1px at 80% 74%,#fff,transparent);animation:r15Twinkle 5s ease-in-out infinite}
+#restPanel .gd-timer .tm-orb .tm-ring-a{transform-origin:100px 100px;animation:r17Orbit 20s linear infinite}
+#restPanel .gd-timer .tm-orb .tm-ring-b{transform-origin:100px 100px;animation:r17Orbit 32s linear infinite reverse}
+#restPanel .gd-timer .tm-sun-glow{animation:r17SunHalo 7s ease-in-out infinite;z-index:0}
+#restPanel .gd-timer .tm-sol .tm-water{animation:r17Water 6s ease-in-out infinite}
+#restPanel .gd-timer .tm-led.on{animation:r17DialLed 2s ease-in-out infinite}
+#restPanel .gd-wx.wx2 .wx-hero:before{content:'';position:absolute;right:4%;top:10%;width:46%;height:85%;background:radial-gradient(ellipse,var(--wx-glow),transparent 70%);animation:r17MascotGlow 7s ease-in-out infinite;pointer-events:none}
+#restPanel .gd-wx.wx2 .wx-mascot{position:relative;z-index:1}
+.wx-chart-dot.now{animation:r17ChartDot 2.8s ease-in-out infinite}
+.wx-chart-label,.wx-chart-times span{animation:r17ChartIn .45s ease-out both}
+@media(prefers-reduced-motion:reduce){#restPanel .gd-timer *,#restPanel .gd-wx.wx2 *,#restPanel .gd-wx.wx2 .wx-hero:before,#restPanel .gd-timer .tm-orbe:before{animation:none!important;transition:none!important}}
+
+/* R17.2 — immersive timer scenes, no raster textures or external runtime */
+#restPanel .gd-timer .tm-stage{min-height:385px}
+#restPanel .gd-timer .tm-scene-caption>span{background:#080c1b98}
+#restPanel .gd-timer .tm-stage .tm-scene-caption{font-size:10px}
+#restPanel .gd-timer .tm-orbe{background:#080b21!important}
+#restPanel .gd-timer .tm-orbe:before{display:none}
+#restPanel .gd-timer .tm-aurora{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.tm-aurora:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 36% 20%,#263969 0%,transparent 50%),radial-gradient(ellipse at 85% 32%,#39235e,transparent 55%),#080c20}
+.tm-aurora-ribbon{position:absolute;left:-25%;top:0;width:150%;height:61%;transform:rotate(-19deg);transform-origin:50% 50%;background:linear-gradient(180deg,transparent 15%,#78ffd800 25%,#a7ffda88 43%,#58e2cbdf 49%,#6e75e4a0 57%,#a85cf000 74%);border-radius:45% 70% 40% 80%;filter:blur(13px);mix-blend-mode:screen;animation:r17Aurora 12s ease-in-out infinite alternate}
+.tm-aurora-ribbon.b{top:-8%;transform:rotate(24deg);background:linear-gradient(180deg,transparent 20%,#5783ff35 32%,#9d8dffb0 49%,#d6b7ff93 58%,transparent 74%);animation:r17AuroraB 15s ease-in-out infinite alternate;opacity:.9}
+.tm-aurora-ribbon.c{left:-15%;top:3%;width:130%;height:55%;background:linear-gradient(180deg,transparent 28%,#77b8f100 35%,#baf6d58f 49%,#7a83ff80 53%,transparent 60%);animation:r17AuroraC 9s ease-in-out infinite alternate;filter:blur(5px)}
+.tm-aurora-stars{position:absolute;inset:0;overflow:hidden}
+.tm-aurora-stars i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#e0eaff;box-shadow:0 0 8px #b0c5ff;opacity:.6;animation:r17Star 4s ease-in-out var(--delay) infinite}
+.tm-aurora-front{position:absolute;bottom:0;left:0;right:0;height:48%;background:linear-gradient(0deg,#070a19 4%,#070a19c9 40%,transparent 100%);z-index:2}
+.tm-aurora-land{position:absolute;inset:0;z-index:1;background:linear-gradient(145deg,#151a3b,#081024);clip-path:polygon(0 59%,12% 52%,24% 58%,37% 45%,48% 53%,62% 48%,78% 59%,90% 46%,100% 52%,100% 100%,0 100%)}
+#restPanel .gd-timer .tm-orbe .tm-orbe-dig{bottom:35px}
+@keyframes r17Aurora{0%{transform:translate(-3%,-7%) rotate(-24deg) skewX(10deg);opacity:.65}100%{transform:translate(8%,11%) rotate(9deg) skewX(-12deg);opacity:1}}
+@keyframes r17AuroraB{0%{transform:translate(-10%,6%) rotate(30deg) scaleY(.8)}100%{transform:translate(2%,-7%) rotate(-12deg) scaleY(1.25)}}
+@keyframes r17AuroraC{0%{transform:translateY(-8%) rotate(-13deg)}100%{transform:translateY(16%) rotate(18deg)}}
+@keyframes r17Star{0%,100%{opacity:.23;scale:.8}50%{opacity:1;scale:1.4}}
+#restPanel .gd-timer:not(.run) .tm-aurora-ribbon{animation-play-state:paused}
+#restPanel .gd-timer .tm-aurora{filter:saturate(calc(.65 + var(--f) * .65))}
+#restPanel .gd-timer .tm-sol .tm-sky{background:linear-gradient(180deg,#111b38 0%,#553f74 27%,#b86a86 47%,#ffc387 64%,#734257 100%);filter:brightness(calc(.7 + var(--f)*.3))}
+#restPanel .gd-timer .tm-sol .tm-horizon{top:0;background:linear-gradient(145deg,#70395f,#242640);clip-path:polygon(0 55%,14% 44%,23% 48%,36% 35%,47% 50%,60% 41%,74% 52%,85% 38%,100% 53%,100% 100%,0 100%);opacity:.86}
+.tm-mountain-near{position:absolute;inset:0;z-index:3;background:linear-gradient(145deg,#242c52,#11182d);clip-path:polygon(0 60%,10% 51%,19% 58%,33% 51%,43% 67%,59% 57%,70% 62%,83% 52%,100% 61%,100% 100%,0 100%)}
+#restPanel .gd-timer .tm-sol .tm-water{top:63%;z-index:4;background:radial-gradient(ellipse at 50% 0%,#fbb87b5e,transparent 65%),repeating-linear-gradient(0deg,transparent 0 9px,#ffc18c35 10px 11px,transparent 12px 16px);mask-image:linear-gradient(90deg,transparent,#000 42%,#000 58%,transparent)}
+.tm-sunset-birds{position:absolute;inset:0;z-index:2;pointer-events:none;animation:r17Birds 18s linear infinite}
+.tm-sunset-birds i{position:absolute;top:30%;left:16%;width:14px;height:6px;border-top:1.5px solid #241d38;border-radius:50%;transform:rotate(14deg)}
+.tm-sunset-birds i:after{content:'';position:absolute;left:10px;top:-1px;width:12px;height:6px;border-top:1.5px solid #241d38;border-radius:50%;transform:rotate(-24deg)}
+.tm-sunset-birds i:nth-child(2){left:24%;top:35%;scale:.65}.tm-sunset-birds i:nth-child(3){left:8%;top:37%;scale:.8}
+@keyframes r17Birds{from{translate:-35% 5%}to{translate:92% -12%}}
+#restPanel .gd-timer .tm-dial{background:radial-gradient(ellipse at 50% 43%,#18302b,#071310 75%)!important}
+#restPanel .gd-timer .tm-dial:before{content:'';position:absolute;inset:0;background:linear-gradient(#9be9bf0a 1px,transparent 1px),linear-gradient(90deg,#9be9bf0a 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse,#000,transparent 75%)}
+#restPanel .gd-timer .tm-dial .tm-plate{width:min(254px,75%);aspect-ratio:1;position:relative;background:none!important;box-shadow:none!important;border:0;padding:0;margin:0 0 13px;display:grid;place-items:center}
+#restPanel .gd-timer .tm-dial .tm-plate:before{inset:0;border-radius:50%;border:1px solid #9fffd129}
+#restPanel .gd-timer .tm-dial .tm-knob{width:100%;height:100%;border-radius:50%;position:absolute;inset:0;transition:transform .25s linear}
+#restPanel .gd-timer .tm-dial .tm-knob:before{inset:12px;background:conic-gradient(#d2ffb2 calc(var(--f)*1turn),#9cffbd19 0);mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 7px));box-shadow:none}
+#restPanel .gd-timer .tm-knob-ridge{inset:0;background:repeating-conic-gradient(#a9ffc640 0 .9deg,transparent 1deg 6deg);mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 8px));box-shadow:none}
+#restPanel .gd-timer .tm-dial .tm-knob-cap{inset:26px;background:radial-gradient(circle at 50% 48%,#152f27,#0c1a18);box-shadow:inset 0 0 0 1px #b7ffd027}
+#restPanel .gd-timer .tm-dial .tm-knob-mark{top:1px;height:14px;width:3px;background:#e0ffc4}
+#restPanel .gd-timer .tm-dial .tm-led{display:none}
+#restPanel .gd-timer .tm-pulse-digits{position:relative;z-index:6;pointer-events:none;display:flex;align-items:center;flex-direction:column;gap:5px;color:#e7ffda}
+#restPanel .gd-timer .tm-pulse-digits b{font:750 clamp(36px,12cqw,65px)/1 var(--disp,system-ui);letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+#restPanel .gd-timer .tm-pulse-digits small{font-size:10px;color:#bbd7ca;font-weight:650}
+.tm-pulse-wave{position:absolute;bottom:12%;left:0;right:0;height:15%;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);opacity:.48}
+.tm-pulse-wave svg{width:100%;height:100%;overflow:visible;stroke:#b8ffad;stroke-width:1.5;fill:none;vector-effect:non-scaling-stroke}
+.tm-pulse-wave path{stroke-dasharray:30 9;animation:r17Signal 3.5s linear infinite}
+@keyframes r17Signal{to{stroke-dashoffset:-78}}
+#restPanel .gd-timer:not(.run) .tm-pulse-wave path{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#restPanel .gd-timer .tm-aurora *,#restPanel .gd-timer .tm-sunset-birds,#restPanel .gd-timer .tm-pulse-wave path{animation:none!important}}
+@media(max-width:760px){#restPanel .gd-timer .tm-stage{min-height:325px}}
+
 </style>
 </head>
 <body>
@@ -8293,7 +8473,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
 PTS.db=false; /* o ponto saiu: nada de consultar a tabela de batidas */
 const TMP=[['Café',15*60,'coffee'],['Almoço',60*60,'coffee'],['Pausa',10*60,'clock'],['Foco',25*60,'star'],['Alongar',5*60,'sun']];
 const TMS={radar:'Radar',sinos:'Sinos',cristal:'Cristal',marimba:'Marimba',alvorada:'Alvorada',pulso:'Pulso'};
-const TMT={orbe:'Orbe',sol:'Pôr do sol',dial:'Dial'};
+const TMT={orbe:'Aurora',sol:'Horizonte',dial:'Pulso'};
 function tmGet(){const t=gdLS('tm')||{};const v=Object.assign({dur:15*60,end:0,left:15*60,run:false,label:'Café',theme:'orbe',snd:'radar'},t);if(!Object.prototype.hasOwnProperty.call(TMT,v.theme))v.theme='orbe';if(!Number.isFinite(v.dur)||v.dur<60||v.dur>36000)v.dur=900;if(!Number.isFinite(v.left))v.left=v.dur;if(!Number.isFinite(v.end))v.run=false;return v}
 function tmSet(fn){const t=tmGet();fn(t);gdLS('tm',t);return t}
 function tmLeft(t){t=t||tmGet();return t.run?Math.max(0,(t.end-Date.now())/1000):Math.max(0,t.left)}
@@ -8317,17 +8497,11 @@ function tmPlay(name,loop){const ac=tmCtx();if(!ac)return()=>{};const syn=TMSYN[
  const go=()=>{if(stop)return;const len=syn(ac,ac.currentTime+.03);n++;if(loop&&n<30)timer=setTimeout(go,(len+.5)*1000)};go();return()=>{stop=true;clearTimeout(timer)}}
 
 /* ---- visual ---- */
-function tmStage(t,left){const f=t.dur?Math.max(0,Math.min(1,left/t.dur)):0,th=t.theme,caption='<div class="tm-scene-caption"><span>'+({orbe:'Orbe',sol:'Pôr do sol',dial:'Dial'}[th]||'Orbe')+'</span><span>'+(t.run?'Em andamento':left<t.dur&&left>0?'Pausado':'Timer')+'</span></div>',progress='<div class="tm-progress" aria-hidden="true"><i></i></div>';
- if(th==='sol')return`<div class="tm-stage tm-sol" style="--f:${f.toFixed(3)}">${caption}<div class="tm-sky"></div><div class="tm-clouds"></div><div class="tm-sun"></div><div class="tm-sun-glow"></div><div class="tm-horizon"></div><div class="tm-water"></div><div class="tm-sol-digits"><b id="tmDigits">${tmFmt(left)}</b><small>tempo restante</small></div>${progress}</div>`;
- if(th==='dial'){const ang=(1-f)*360;return`<div class="tm-stage tm-dial" style="--f:${f.toFixed(3)}">${caption}<div class="tm-plate"><span class="tm-led${t.run?' on':''}"></span><div class="tm-knob" id="tmKnob" role="slider" tabindex="0" aria-label="Girar para escolher os minutos" aria-valuemin="1" aria-valuemax="60" aria-valuenow="${Math.round(t.dur/60)}" style="--a:${ang.toFixed(1)}deg"><i class="tm-knob-ridge"></i><i class="tm-knob-cap"></i><i class="tm-knob-mark"></i></div>
-  <div class="tm-dial-dig"><span id="tmDM">${pad(Math.floor(Math.ceil(left)/60))}</span><em>:</em><span id="tmDS">${pad(Math.ceil(left)%60)}</span></div></div>${progress}</div>`}
- const lv=(1-f)*100; /* orbe: o líquido desce conforme o tempo passa */
- return`<div class="tm-stage tm-orbe" style="--f:${f.toFixed(3)}">${caption}<div class="tm-orb-wrap"><svg viewBox="0 0 200 200" class="tm-orb" aria-hidden="true"><defs><clipPath id="tmClip"><circle cx="100" cy="100" r="74"/></clipPath><radialGradient id="tmGlass" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#e9e3ff" stop-opacity=".55"/><stop offset="1" stop-color="#b9a8ff" stop-opacity=".35"/></radialGradient><linearGradient id="tmLiq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b7ff"/><stop offset="1" stop-color="#5b35dc"/></linearGradient></defs>
-  <circle cx="100" cy="100" r="92" class="tm-ring-a"/><circle cx="100" cy="100" r="86" class="tm-ring-b"/>
-  <circle cx="100" cy="100" r="74" fill="url(#tmGlass)"/>
-  <g clip-path="url(#tmClip)"><g class="tm-liq" id="tmLiq" style="transform:translateY(${(26+lv*1.48).toFixed(1)}px)"><path class="tm-wave w1" d="M-200 30 Q-175 18 -150 30 T-100 30 T-50 30 T0 30 T50 30 T100 30 T150 30 T200 30 T250 30 T300 30 T350 30 T400 30 V260 H-200Z" fill="url(#tmLiq)"/><path class="tm-wave w2" d="M-200 34 Q-170 24 -140 34 T-80 34 T-20 34 T40 34 T100 34 T160 34 T220 34 T280 34 T340 34 T400 34 V260 H-200Z" fill="#7a5cff" opacity=".55"/></g></g>
-  <ellipse cx="78" cy="66" rx="24" ry="8" fill="#fff" opacity=".42" transform="rotate(-28 78 66)"/><circle cx="100" cy="100" r="74" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg></div>
-  <div class="tm-orbe-dig"><b id="tmDigits">${tmFmt(left)}</b><small>tempo restante</small></div>${progress}</div>`}
+function tmStage(t,left){const f=t.dur?Math.max(0,Math.min(1,left/t.dur)):0,th=t.theme,caption='<div class="tm-scene-caption"><span>'+({orbe:'Aurora',sol:'Horizonte',dial:'Pulso'}[th]||'Aurora')+'</span><span>'+(t.run?'Em andamento':left<t.dur&&left>0?'Pausado':'Timer')+'</span></div>',progress='<div class="tm-progress" aria-hidden="true"><i></i></div>',digits='<b id="tmDigits">'+tmFmt(left)+'</b><small>tempo restante</small>';
+ if(th==='sol')return '<div class="tm-stage tm-sol" style="--f:'+f.toFixed(3)+'">'+caption+'<div class="tm-sky"></div><div class="tm-clouds"></div><div class="tm-sun"></div><div class="tm-sun-glow"></div><div class="tm-sunset-birds" aria-hidden="true"><i></i><i></i><i></i></div><div class="tm-horizon"></div><div class="tm-mountain-near"></div><div class="tm-water"></div><div class="tm-sol-digits">'+digits+'</div>'+progress+'</div>';
+ if(th==='dial'){const ang=(1-f)*360;return '<div class="tm-stage tm-dial" style="--f:'+f.toFixed(3)+'">'+caption+'<div class="tm-plate"><div class="tm-knob" id="tmKnob" role="slider" tabindex="0" aria-label="Girar para escolher os minutos" aria-valuemin="1" aria-valuemax="60" aria-valuenow="'+Math.min(60,Math.max(1,Math.round(t.dur/60)))+'" style="--a:'+ang.toFixed(1)+'deg"><i class="tm-knob-ridge"></i><i class="tm-knob-cap"></i><i class="tm-knob-mark"></i></div><div class="tm-pulse-digits">'+digits+'</div></div><div class="tm-pulse-wave" aria-hidden="true"><svg viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 20H94L106 12 117 28 128 20H137L146 1 154 38 162 20H175L184 13 193 26 205 20H300"/></svg></div>'+progress+'</div>'}
+ const stars=Array.from({length:26},(_,i)=>'<i style="--x:'+((i*37+11)%97)+'%;--y:'+((i*19+3)%57)+'%;--s:'+(i%7===0?3:1.5)+'px;--delay:-'+(i*.23).toFixed(2)+'s"></i>').join('');
+ return '<div class="tm-stage tm-orbe" style="--f:'+f.toFixed(3)+'">'+caption+'<div class="tm-aurora" aria-hidden="true"><div class="tm-aurora-stars">'+stars+'</div><div class="tm-aurora-ribbon"></div><div class="tm-aurora-ribbon b"></div><div class="tm-aurora-ribbon c"></div><div class="tm-aurora-land"></div><div class="tm-aurora-front"></div></div><div class="tm-orbe-dig">'+digits+'</div>'+progress+'</div>'}
 function gdTimerW(p){const t=tmGet(),left=tmLeft(t),run=t.run,al=gdOpt('alarm',true),pre=gdOpt('pre',true);
  const pres=TMP.slice();const x=p?gdDay(p,today()):null;if(x&&x.br){const L=x.br.b-x.br.a;pres[1]=['Almoço',L*60,'coffee']}
  return`<section class="gd-w gd-timer th-${t.theme}${run?' run':''}${!run&&left<t.dur&&left>0?' paused':''}" style="--d:1">
@@ -8335,17 +8509,17 @@ function gdTimerW(p){const t=tmGet(),left=tmLeft(t),run=t.run,al=gdOpt('alarm',t
  <div class="tm-body">${tmStage(t,left)}
   <div class="tm-side">
    <div class="tm-head"><input class="tm-label" data-tm-label value="${hEsc(t.label||'')}" maxlength="24" aria-label="Nome do timer" placeholder="Nome do timer"><small id="tmEnd">${run?'termina às '+tmEndLabel(t):left>0&&left<t.dur?'pausado · faltam '+tmFmt(left):'duração de '+gdDur(Math.round(t.dur/60))}</small></div>
-   <div class="tm-presets">${pres.map(([l,s,ic])=>`<button type="button" data-tm-pre="${s}" data-tm-lab="${hEsc(l)}"${t.label===l&&t.dur===s?' class="on"':''}>${IC(ic,13)}<span>${l}</span><em>${gdDur(Math.round(s/60))}</em></button>`).join('')}</div>
-   <div class="tm-adj"><button type="button" data-tm-add="-60" aria-label="Menos 1 minuto">−1</button><label class="tm-min"><input type="number" min="1" max="600" inputmode="numeric" data-tm-min value="${Math.max(1,Math.round(t.dur/60))}" aria-label="Minutos"><span>min</span></label><button type="button" data-tm-add="60" aria-label="Mais 1 minuto">+1</button><button type="button" data-tm-add="300" aria-label="Mais 5 minutos">+5</button></div>
-   <div class="tm-ctl"><button type="button" class="tm-go" data-tm-go aria-label="${run?'Pausar':'Iniciar'}">${run?'<i class="tm-pause"></i>':'<i class="tm-play"></i>'}<span>${run?'Pausar':left>0&&left<t.dur?'Continuar':'Iniciar'}</span></button><button type="button" class="tm-reset" data-tm-reset aria-label="Zerar" title="Zerar">${IC('refresh',16)}</button></div>
-   <div class="tm-snd"><label><span>${IC('bell',12)}Som</span><select class="input" data-tm-snd>${Object.entries(TMS).map(([k,l])=>`<option value="${k}"${t.snd===k?' selected':''}>${l}</option>`).join('')}</select></label><button type="button" class="tm-try" data-tm-try aria-label="Ouvir o som">${IC('play',13)}Ouvir</button></div>
+   <div class="tm-field"><div class="tm-field-title">Duração rápida</div><div class="tm-presets">${pres.map(([l,s,ic])=>`<button type="button" data-tm-pre="${s}" data-tm-lab="${hEsc(l)}" aria-pressed="${t.label===l&&t.dur===s}"${t.label===l&&t.dur===s?' class="on"':''}>${IC(ic,13)}<span>${l}</span><em>${gdDur(Math.round(s/60))}</em></button>`).join('')}</div></div>
+   <div class="tm-setting-row"><div class="tm-field"><div class="tm-field-title">Ajustar minutos</div><div class="tm-adj"><button type="button" data-tm-add="-60" aria-label="Menos 1 minuto">−1</button><label class="tm-min"><input type="number" min="1" max="600" inputmode="numeric" data-tm-min value="${Math.max(1,Math.round(t.dur/60))}" aria-label="Minutos"><span>min</span></label><button type="button" data-tm-add="60" aria-label="Mais 1 minuto">+1</button><button type="button" data-tm-add="300" aria-label="Mais 5 minutos">+5</button></div></div>
+   <div class="tm-field"><div class="tm-field-title">Som do alarme</div><div class="tm-snd"><label><select class="input" data-tm-snd aria-label="Som do alarme">${Object.entries(TMS).map(([k,l])=>`<option value="${k}"${t.snd===k?' selected':''}>${l}</option>`).join('')}</select></label><button type="button" class="tm-try" data-tm-try aria-label="Ouvir o som">${IC('play',13)}Ouvir</button></div></div></div>
+   <div class="tm-ctl"><button type="button" class="tm-go" data-tm-go aria-label="${run?'Pausar':left>0&&left<t.dur?'Continuar':'Iniciar'}">${run?'<i class="tm-pause"></i>':'<i class="tm-play"></i>'}<span>${run?'Pausar':left>0&&left<t.dur?'Continuar':'Iniciar'}</span></button><button type="button" class="tm-reset" data-tm-reset aria-label="Zerar" title="Zerar">${IC('refresh',16)}<span>Zerar</span></button></div>
   </div></div>
  <div class="tm-foot"><span>Lembretes da jornada</span><button type="button" class="gd-tg${al?' on':''}" data-gd-opt="alarm" title="Avisa no horário de entrada, almoço e saída da escala">${IC('bell',12)}Avisos</button><button type="button" class="gd-tg${pre?' on':''}" data-gd-opt="pre" title="Também avisa 5 minutos antes">5 min antes</button></div></section>`}
 function gdPontoW(p){return gdTimerW(p)}
 function tmRepaint(){if(V.tab!=='descanso')return;const a=document.querySelector('.gd-timer');if(!a)return;const p=gdPerson();const h=document.createElement('div');h.innerHTML=gdTimerW(p);const n=h.firstElementChild;a.replaceWith(n);tmTick()}
 function tmTick(){const t=tmGet(),left=tmLeft(t);
  if(t.run&&left<=0){tmSet(x=>{x.run=false;x.left=0});tmDone(t);tmRepaint();return}
- if(V.tab==='descanso'){const box=document.querySelector('.gd-timer');if(box){const f=t.dur?Math.max(0,Math.min(1,left/t.dur)):0;box.querySelector('.tm-stage').style.setProperty('--f',f.toFixed(4));
+ if(V.tab==='descanso'){const box=document.querySelector('.gd-timer');if(box&&!TMD.drag){const f=t.dur?Math.max(0,Math.min(1,left/t.dur)):0;box.querySelector('.tm-stage').style.setProperty('--f',f.toFixed(4));
   const dg=document.getElementById('tmDigits');if(dg)dg.textContent=tmFmt(left);const dm2=document.getElementById('tmDM'),ds=document.getElementById('tmDS');if(dm2){dm2.textContent=pad(Math.floor(Math.ceil(left)/60));ds.textContent=pad(Math.ceil(left)%60)}
   const lq=document.getElementById('tmLiq');if(lq)lq.style.transform='translateY('+(26+(1-f)*148).toFixed(1)+'px)';const kn=document.getElementById('tmKnob');if(kn&&!TMD.drag)kn.style.setProperty('--a',((1-f)*360).toFixed(1)+'deg');
   const e=document.getElementById('tmEnd');if(e&&t.run)e.textContent='termina às '+tmEndLabel(t)}}
@@ -8376,7 +8550,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
  if(t.matches('[data-tm-label]')){tmSet(s=>s.label=t.value.trim().slice(0,24)||'Timer');return}});
 /* dial: girar o botão escolhe os minutos (uma volta = 60 min) */
 document.addEventListener('pointerdown',e=>{const k=e.target.closest&&e.target.closest('#tmKnob');if(!k||tmGet().run)return;e.preventDefault();TMD.drag=true;k.setPointerCapture&&k.setPointerCapture(e.pointerId);const r=k.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- const mv=ev=>{let a=Math.atan2(ev.clientX-cx,-(ev.clientY-cy))*180/Math.PI;if(a<0)a+=360;const min=Math.max(1,Math.round(a/6));k.style.setProperty('--a',(min*6)+'deg');k.setAttribute('aria-valuenow',min);const d1=document.getElementById('tmDM'),d2=document.getElementById('tmDS');if(d1){d1.textContent=pad(min);d2.textContent='00'}if(min!==TMD.last){TMD.last=min;if(gdOpt('sound',true)){const ac=tmCtx();ac&&tmTone(ac,{f:2400,t:ac.currentTime,d:.025,g:.05,type:'square'})}}};
+ const mv=ev=>{let a=Math.atan2(ev.clientX-cx,-(ev.clientY-cy))*180/Math.PI;if(a<0)a+=360;const min=Math.max(1,Math.round(a/6));k.style.setProperty('--a',(min*6)+'deg');k.setAttribute('aria-valuenow',min);const dg=document.getElementById('tmDigits');if(dg)dg.textContent=tmFmt(min*60);const stage=k.closest('.tm-stage');if(stage)stage.style.setProperty('--f',(min/60).toFixed(3));if(min!==TMD.last){TMD.last=min;if(gdOpt('sound',true)){const ac=tmCtx();ac&&tmTone(ac,{f:2400,t:ac.currentTime,d:.025,g:.05,type:'square'})}}};
  const up=()=>{TMD.drag=false;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(TMD.last)tmSetDur(TMD.last*60,tmGet().label);TMD.last=0};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
 document.addEventListener('keydown',e=>{const k=e.target.closest&&e.target.closest('#tmKnob');if(!k)return;const s=tmGet();if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();tmSetDur(s.dur+60)}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();tmSetDur(s.dur-60)}});
 /* lembretes da jornada: o mesmo popup, sem "bater ponto" */
@@ -8423,11 +8597,12 @@ function wxBlob(kind,night,c={}){
  return '<svg viewBox="-10 -10 128 128" class="wb wb-'+p.kind+' thermal-'+t+(night?' night':'')+(p.windy?' windy':'')+'" aria-hidden="true"><defs><radialGradient id="'+id+'" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></radialGradient></defs>'+fx+cloud+'<ellipse cx="54" cy="104" rx="30" ry="6" fill="'+c2+'" opacity=".4" class="wb-shadow"/><g class="wb-body"><path d="M54 18c22 0 38 16 38 40c0 22-16 38-38 38s-38-16-38-38c0-24 16-40 38-40z" fill="url(#'+id+')"/><ellipse cx="40" cy="34" rx="11" ry="6" fill="#fff" opacity=".6" transform="rotate(-24 40 34)"/><g class="wb-face">'+wxFace(p)+'</g>'+hat+sweat+'</g>'+umbrella+bolt+rain+flakes+mist+wind+'</svg>';
 }
 function wxCurve(w){const H=w.hourly;if(!H||!H.temperature_2m||!H.time)return'';const key=String(w.current&&w.current.time||'').slice(0,13)+':00';let i0=H.time.indexOf(key);if(i0<0)return'';
- const pts=[];for(let i=0;i<=12;i++){const j=i0+i;if(j>=H.time.length)break;pts.push({t:i===0&&Number.isFinite(w.current.temperature_2m)?w.current.temperature_2m:+H.temperature_2m[j],h:+H.time[j].slice(11,13),p:H.precipitation_probability?+H.precipitation_probability[j]:0})}if(pts.length<4)return'';
- const W=300,Ht=86,lo=Math.min(...pts.map(p=>p.t))-1,hi=Math.max(...pts.map(p=>p.t))+1,X=i=>10+i*(W-20)/(pts.length-1),Y=v=>Ht-18-(v-lo)/(hi-lo||1)*(Ht-38);
- let d=`M${X(0)} ${Y(pts[0].t)}`;for(let i=1;i<pts.length;i++){const x0=X(i-1),x1=X(i),y0=Y(pts[i-1].t),y1=Y(pts[i].t),cx=(x0+x1)/2;d+=` C${cx} ${y0} ${cx} ${y1} ${x1} ${y1}`}
- const area=d+` L${X(pts.length-1)} ${Ht} L${X(0)} ${Ht}Z`;
- return`<div class="wx-curve"><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wxA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#wxA)" class="wx-area"/><path d="${d}" class="wx-line" data-gd-draw/>${pts.map((p,i)=>i%3===0?`<g class="wx-pt" style="--i:${i}"><circle cx="${X(i)}" cy="${Y(p.t)}" r="${i?2.6:5}" class="${i?'':'now'}"/><text x="${X(i)}" y="${Y(p.t)-9}" text-anchor="middle">${Math.round(p.t)}°</text><text x="${X(i)}" y="${Ht-3}" text-anchor="middle" class="h">${i?pad(p.h)+'h':'agora'}</text></g>`:'').join('')}</svg></div>`}
+ const pts=[];for(let i=0;i<=12;i++){const j=i0+i;if(j>=H.time.length)break;pts.push({t:i===0&&Number.isFinite(w.current.temperature_2m)?w.current.temperature_2m:(Number.isFinite(H.temperature_2m[j])?H.temperature_2m[j]:NaN),h:+H.time[j].slice(11,13),p:H.precipitation_probability?+H.precipitation_probability[j]:0})}if(pts.length<4)return'';
+ const W=100,Ht=100,lo=Math.min(...pts.map(p=>p.t))-1,hi=Math.max(...pts.map(p=>p.t))+1,X=i=>i*W/(pts.length-1),Y=v=>88-(v-lo)/(hi-lo||1)*61;
+ if(pts.some(p=>!Number.isFinite(p.t)))return'';
+ let d='M'+X(0)+' '+Y(pts[0].t);for(let i=1;i<pts.length;i++){const x0=X(i-1),x1=X(i),y0=Y(pts[i-1].t),y1=Y(pts[i].t),cx=(x0+x1)/2;d+=' C'+cx+' '+y0+' '+cx+' '+y1+' '+x1+' '+y1}
+ const area=d+' L'+W+' '+Ht+' L0 '+Ht+'Z',samples=pts.map((p,i)=>({p,i})).filter(({i})=>i%3===0),style=(p,i)=>'--x:'+X(i)+'%;--y:'+Y(p.t)+'%';
+ return '<div class="wx-curve"><div class="wx-curve-title">Previsão horária <small>Próximas '+(pts.length-1)+'h</small></div><div class="wx-plot" role="img" aria-label="'+samples.map(({p,i})=>(i?pad(p.h)+'h':'Agora')+': '+Math.round(p.t)+' graus').join(', ')+'"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wxA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--wx-tone)" stop-opacity=".24"/><stop offset="1" stop-color="var(--wx-tone)" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#wxA)" class="wx-area"/><path d="'+d+'" class="wx-line" data-gd-draw/></svg>'+samples.map(({p,i})=>'<span class="wx-chart-label" aria-hidden="true" style="'+style(p,i)+'">'+Math.round(p.t)+'°</span><span class="wx-chart-dot'+(i?'':' now')+'" aria-hidden="true" style="'+style(p,i)+'"></span>').join('')+'</div><div class="wx-chart-times" aria-hidden="true">'+samples.map(({p,i})=>'<span style="--x:'+X(i)+'%">'+(i?pad(p.h)+'h':'Agora')+'</span>').join('')+'</div></div>'}
 function wxModelAge(w){const stamp=String(w.current&&w.current.time||''),offset=Number(w.utc_offset_seconds);if(!stamp||!Number.isFinite(offset))return null;const when=Date.parse(stamp+'Z')-offset*1000;return Number.isFinite(when)?Math.max(0,Date.now()-when):null}
 function wxStamp(w){const v=String(w.current&&w.current.time||'');return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)?v.slice(8,10)+'/'+v.slice(5,7)+' · '+v.slice(11,16):'Horário indisponível'}
 function gdWxNowW(){const w=GD.wx,loc=gdLoc();if(!w)return `<section class="gd-w gd-wx wx2" style="--d:2"><div class="gd-wh"><span>${IC('sun',13)}Clima</span><button type="button" class="gd-loc" data-gd-loc>${hEsc(loc.name)}</button></div><div class="gd-wx-load">${GD.wxErr?'<p>'+hEsc(GD.wxErr)+'</p><button type="button" class="gd-tg" data-gd-wx-retry>Tentar de novo</button>':'<span class="gd-skel"></span><span class="gd-skel s2"></span>'}</div></section>`;
