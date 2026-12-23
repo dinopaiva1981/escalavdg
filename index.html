@@ -3478,6 +3478,39 @@ main{padding-bottom:84px}
 .gd-weather-icon{display:inline-block;width:32px;height:32px;object-fit:contain;vertical-align:middle}.wx-t .gd-weather-icon{width:35px;height:35px;margin-left:-3px}.gd-fc .gd-weather-icon{width:29px;height:29px}
 @media(prefers-reduced-motion:reduce){.gd-weather-icon{display:none}}
 
+
+/* R16: current weather drives every environmental and thermal element */
+#restPanel .gd-wx.wx2{color:#fff!important;min-width:0}
+#restPanel .gd-wx.wx2.k-sun:not(.night).t-hot{background:linear-gradient(155deg,#a74020,#ce7339 55%,#dc9c53)!important}
+#restPanel .gd-wx.wx2.k-sun:not(.night).t-warm{background:linear-gradient(155deg,#3775bb,#73a4d9 57%,#dca65b)!important}
+#restPanel .gd-wx.wx2.k-sun:not(.night).t-cold,#restPanel .gd-wx.wx2.k-sun:not(.night).t-freeze{background:linear-gradient(155deg,#355f98,#6d9bc7)!important}
+#restPanel .gd-wx.wx2.k-rain.night,#restPanel .gd-wx.wx2.k-drizzle.night,#restPanel .gd-wx.wx2.k-storm.night{background:linear-gradient(155deg,#11182e,#293456 65%,#455b83)!important}
+#restPanel .gd-wx.wx2.k-cloud.night,#restPanel .gd-wx.wx2.k-fog.night{background:linear-gradient(155deg,#1a2134,#3c4a63 75%,#63768f)!important}
+#restPanel .gd-wx.wx2.k-snow{background:linear-gradient(155deg,#385a88,#6e9cbf)!important}
+#restPanel .gd-wx.wx2.k-snow.night{background:linear-gradient(155deg,#142349,#3e5e89)!important}
+#restPanel .gd-wx.wx2.k-unknown{background:linear-gradient(155deg,#39445d,#53667d)!important}
+#restPanel .gd-wx.wx2.k-storm{animation:none!important}
+#restPanel .gd-wx.wx2 .wx-t{min-width:0}
+#restPanel .gd-wx.wx2 .wx-t>span:not(.wx-thermal){display:flex;align-items:center;gap:4px;line-height:1.2}
+#restPanel .gd-wx.wx2 .wx-mascot{width:clamp(93px,8vw,139px);height:clamp(93px,8vw,139px);margin:0;flex-shrink:0}
+.wx-thermal{font-size:11px!important;line-height:1.2;align-self:start;justify-self:start;display:block;margin-top:5px;padding:5px 8px;border-radius:8px;background:#0002;border:1px solid #ffffff30;white-space:normal}
+.wx-fresh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-weight:650;color:#fff;opacity:.92;line-height:1.2}
+.wx-fresh button{background:#ffffff20;border:1px solid #ffffff30;color:inherit;border-radius:8px;display:grid;place-items:center;width:28px;height:28px;cursor:pointer;flex:none}
+.wx-stale .wx-fresh{color:#ffe2af}.wx-warning{font-size:11px;color:#fff1d3}
+.wx2.k-snow .gd-wh,.wx2.k-snow .wx-pt text{color:#fff;fill:#fff}
+.wx2.k-snow .wx-line,.wx2.k-snow .wx-pt circle{stroke:#fff;fill:none}
+.wb.thermal-hot .wb-body{animation:wxHeat 3.8s ease-in-out infinite}.wb.thermal-freeze .wb-body,.wb.thermal-cold .wb-body{animation:wxShiver 1.25s ease-in-out infinite}
+.wb.thermal-cool .wb-body{animation:wbSquish 4.8s ease-in-out infinite}
+.wb.night:not(.thermal-hot):not(.thermal-cold):not(.thermal-freeze) .wb-body{animation:wxSleep 5s ease-in-out infinite}
+.wb-stars{fill:#ffefc5;animation:wxStar 4s ease-in-out infinite}.wb-sweat{animation:wxSweat 2.7s ease-in-out infinite}
+.wb-drops.heavy path{animation-duration:.65s}.wb-drops.light path{animation-duration:1.9s}
+.wb-mist,.wb-wind{fill:none;stroke:#e6f6ff;stroke-width:2.1;stroke-linecap:round;opacity:.65;animation:wxGust 3s ease-in-out infinite}
+.wb-wind{animation-duration:1.6s}.wb-umbrella{transform-origin:54px 30px}.wb.windy .wb-umbrella{animation:wxUmbrella 2s ease-in-out infinite}
+.wb-bolt{animation:wxBoltSoft 3.5s ease-in-out infinite;opacity:.9}
+@keyframes wxHeat{50%{transform:scale(1.045,.92) translateY(3px)}}@keyframes wxShiver{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.6px)}75%{transform:translateX(1.6px)}}@keyframes wxSleep{50%{transform:scale(1.02,.96)}}
+@keyframes wxStar{50%{opacity:.48}}@keyframes wxSweat{0%,100%{transform:translateY(-2px);opacity:.8}70%{transform:translateY(6px);opacity:.2}}@keyframes wxGust{0%,100%{transform:translateX(-4px);opacity:.3}50%{transform:translateX(6px);opacity:.8}}@keyframes wxUmbrella{50%{transform:rotate(7deg)}}@keyframes wxBoltSoft{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#restPanel .gd-wx *{animation:none!important;transition:none!important}.wb-drops path,.wb-snow circle{opacity:.8}}
+
 </style>
 </head>
 <body>
@@ -7765,9 +7798,31 @@ function gdWxWeekW(){const w=GD.wx;if(!w)return`<section class="gd-w gd-wk7" sty
  const D7=w.daily,lo=Math.min(...D7.temperature_2m_min),hi=Math.max(...D7.temperature_2m_max),rng=Math.max(1,hi-lo),cur=w.current.temperature_2m;
  return`<section class="gd-w gd-wk7" style="--d:4"><div class="gd-wh"><span>${IC('cal',13)}Previsão da semana</span><em>${hEsc(gdLoc().name)}</em></div><ul class="gd-fc">${D7.time.map((t,i)=>{const d=pISO(t),[lab,kind]=WX[D7.weather_code[i]]||['—','cloud'],a=(D7.temperature_2m_min[i]-lo)/rng*100,b=(D7.temperature_2m_max[i]-lo)/rng*100,rain=(D7.precipitation_probability_max||[])[i];
   return`<li style="--i:${i}"><span class="dd">${i?WD[d.getDay()]:'Hoje'}</span><span class="ic" title="${lab}">${gdWeatherAsset(kind,false,26)}</span><span class="rn">${rain!=null&&rain>=20?'<b class="gd-dp"></b>'+rain+'%':''}</span><span class="mn" title="Mínima">${Math.round(D7.temperature_2m_min[i])}°</span><span class="rg" title="Variação do dia: mínima ${Math.round(D7.temperature_2m_min[i])}° → máxima ${Math.round(D7.temperature_2m_max[i])}°${i===0?' · agora '+Math.round(cur)+'°':''}"><i style="left:${a.toFixed(1)}%;width:${Math.max(4,b-a).toFixed(1)}%"></i>${i===0?`<u style="left:${Math.min(100,Math.max(0,(cur-lo)/rng*100)).toFixed(1)}%"></u>`:''}</span><span class="mx" title="Máxima">${Math.round(D7.temperature_2m_max[i])}°</span></li>`}).join('')}</ul><p class="gd-fc-k"><span><i class="k-rg"></i>Barra: da mínima à máxima do dia, na escala de ${Math.round(lo)}° a ${Math.round(hi)}° da semana</span><span><i class="k-now"></i>temperatura agora</span><span><b class="gd-dp"></b>chance de chuva</span></p></section>`}
-async function gdLoadWx(force){if(GD.wxBusy)return;const loc=gdLoc(),key='wx3-'+loc.lat.toFixed(2)+','+loc.lon.toFixed(2),c=gdLS(key);if(!force&&c&&Date.now()-c.at<30*60e3){if(!GD.wx||GD.wxKey!==key){GD.wx=c.data;GD.wxKey=key;gdRepaintWx()}return}
- GD.wxBusy=true;GD.wxErr='';try{const u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&hourly=precipitation_probability,weather_code,temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=7';
-  const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();GD.wx=data;GD.wxKey=key;gdLS(key,{at:Date.now(),data})}catch(e){GD.wxErr='Não foi possível carregar o clima agora.'}finally{GD.wxBusy=false;gdRepaintWx()}}
+const WX_REFRESH=5*60e3,WX_STALE=30*60e3;
+function wxKey(loc){return 'wx4-'+Number(loc.lat).toFixed(3)+','+Number(loc.lon).toFixed(3)}
+function wxValid(data){return !!(data&&data.current&&typeof data.current.time==='string'&&Number.isFinite(data.current.temperature_2m)&&Number.isFinite(data.current.weather_code)&&data.daily&&Array.isArray(data.daily.temperature_2m_max)&&data.daily.temperature_2m_max.length&&data.hourly&&Array.isArray(data.hourly.time))}
+async function gdLoadWx(force=false){
+ const loc=gdLoc(),key=wxKey(loc),cache=gdLS(key),now=Date.now();
+ if(GD.wxKey!==key){GD.wx=null;GD.wxAt=0;GD.wxErr='';GD.wxKey=key}
+ if(!GD.wx&&cache&&wxValid(cache.data)){GD.wx=cache.data;GD.wxAt=cache.at;gdRepaintWx()}
+ if(GD.wxBusy&&GD.wxRequestKey===key)return;
+ if(!force&&GD.wx&&now-GD.wxAt<WX_REFRESH&&!GD.wxErr)return;
+ if(!force&&GD.wxTryAt&&GD.wxTryKey===key&&now-GD.wxTryAt<60000)return;
+ const request=Symbol('weather');GD.wxRequest=request;GD.wxRequestKey=key;GD.wxTryAt=now;GD.wxTryKey=key;GD.wxBusy=true;GD.wxErr='';
+ try{
+  const params=new URLSearchParams({latitude:String(loc.lat),longitude:String(loc.lon),current:'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day,precipitation,rain,showers,snowfall,cloud_cover',hourly:'precipitation_probability,weather_code,temperature_2m',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',timezone:'auto',forecast_days:'7'});
+  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),12000);let data;
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);data=await r.json()}finally{clearTimeout(timeout)}
+  if(!wxValid(data))throw new Error('Resposta meteorológica indisponível');
+  if(GD.wxRequest!==request||wxKey(gdLoc())!==key)return;
+  GD.wx=data;GD.wxKey=key;GD.wxAt=Date.now();gdLS(key,{at:GD.wxAt,data});
+ }catch(e){if(GD.wxRequest===request&&wxKey(gdLoc())===key)GD.wxErr='Não foi possível atualizar o clima agora.'}
+ finally{if(GD.wxRequest===request){GD.wxBusy=false;gdRepaintWx()}}
+}
+function wxRefreshVisible(force=false){if(V.tab==='descanso'&&!document.hidden&&hoursSigned())gdLoadWx(force)}
+setInterval(()=>wxRefreshVisible(false),60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wxRefreshVisible(false)});
+window.addEventListener('online',()=>wxRefreshVisible(true));
 function gdAnimIn(n){if(!n)return;gdEnter({querySelectorAll:sel=>sel==='.gd-w'?[n]:n.querySelectorAll(sel)})}
 function gdRepaintWx(){if(V.tab!=='descanso')return;const a=document.querySelector('.gd-wx'),b=document.querySelector('.gd-wk7');if(a){a.outerHTML=gdWxNowW();gdAnimIn(document.querySelector('.gd-wx'))}if(b){b.outerHTML=gdWxWeekW();gdAnimIn(document.querySelector('.gd-wk7'))}}
 async function gdCity(q){try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=pt&name='+encodeURIComponent(q));const j=await r.json();return(j.results||[]).map(x=>({lat:x.latitude,lon:x.longitude,name:x.name+(x.admin1?' · '+x.admin1:'')}))}catch(e){return[]}}
@@ -8334,32 +8389,57 @@ function ptSnooze(){const q=GD.alQ;gdAlarmClose();if(q)setTimeout(()=>{GD.popOn=
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#gdAlarm [data-ga-close]'))gdAlarmClose()},true);
 
 /* ============ RODADA 14 · Clima com mascote gelatina, céu vivo e curva do dia ============ */
-const WXC={sun:['#ffd25a','#ff9a3c'],partly:['#ffe08a','#9fc3ff'],cloud:['#dfe3f2','#a9b2d6'],fog:['#e7e9ef','#b7bccb'],drizzle:['#9fd4ff','#5d8cff'],rain:['#8fc2ff','#4f6ef0'],snow:['#ffffff','#bfe6ff'],storm:['#c6a6ff','#6c4bd8']};
-function wxFace(kind,night){const sleepy=night&&(kind==='sun'||kind==='partly'),e=sleepy?'<path d="M37 52q5 4 10 0M61 52q5 4 10 0" class="wb-lid"/>':'<g class="wb-eyes"><ellipse cx="42" cy="52" rx="3.6" ry="4.4"/><ellipse cx="66" cy="52" rx="3.6" ry="4.4"/></g>';
- const m={sun:'<path d="M46 62q8 8 16 0" class="wb-m"/>',partly:'<path d="M47 63q7 5 14 0" class="wb-m"/>',cloud:'<path d="M48 64h12" class="wb-m"/>',fog:'<path d="M48 64q6-2 12 0" class="wb-m"/>',drizzle:'<path d="M47 66q7-5 14 0" class="wb-m"/>',rain:'<path d="M46 67q8-7 16 0" class="wb-m"/>',snow:'<ellipse cx="54" cy="64" rx="4" ry="3" class="wb-mo"/>',storm:'<ellipse cx="54" cy="65" rx="5" ry="6" class="wb-mo"/>'}[kind]||'';
- return e+m+(kind==='sun'&&!night?'<ellipse cx="34" cy="60" rx="5" ry="3" class="wb-blush"/><ellipse cx="74" cy="60" rx="5" ry="3" class="wb-blush"/>':'')}
-function wxBlob(kind,night){const [c1,c2]=night&&(kind==='sun'||kind==='partly')?['#b9b4ff','#5a54c9']:WXC[kind]||WXC.cloud,id='wb'+kind+(night?'n':'');
- const fx=kind==='sun'&&!night?`<g class="wb-rays">${[...Array(10)].map((_,i)=>`<rect x="52" y="-2" width="4" height="12" rx="2" transform="rotate(${i*36} 54 54)"/>`).join('')}</g>`:'';
- const drops=(kind==='rain'||kind==='drizzle'||kind==='storm')?`<g class="wb-drops">${[...Array(7)].map((_,i)=>`<path d="M0 0q3 5 0 7q-3-2 0-7z" style="--x:${14+i*13}px;--d:${(i*.23).toFixed(2)}s"/>`).join('')}</g>`:kind==='snow'?`<g class="wb-snow">${[...Array(8)].map((_,i)=>`<circle r="2.4" style="--x:${10+i*12}px;--d:${(i*.3).toFixed(2)}s"/>`).join('')}</g>`:'';
- const bolt=kind==='storm'?'<path class="wb-bolt" d="M86 20l-9 16h7l-6 14 14-19h-8l6-11z"/>':'';
- const hat=(kind==='cloud'||kind==='fog'||kind==='partly')?'<path class="wb-cloud" d="M64 18h22a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0-3 16z"/>':kind==='snow'?'<path class="wb-hat" d="M34 26q20-18 40 0z"/><circle class="wb-hat" cx="54" cy="12" r="4"/>':'';
- const sprout=kind==='sun'||kind==='partly'?'<path class="wb-sprout" d="M54 18q-2-8 4-12M54 18q4-6 10-4"/>':'<path class="wb-sprout" d="M54 18v-8"/><circle class="wb-tip" cx="54" cy="8" r="3"/>';
- return`<svg viewBox="-8 -8 124 124" class="wb wb-${kind}${night?' night':''}" aria-hidden="true"><defs><radialGradient id="${id}" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient><radialGradient id="${id}s" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${c2}" stop-opacity=".45"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient></defs>
- ${fx}<ellipse cx="54" cy="104" rx="30" ry="6" fill="url(#${id}s)" class="wb-shadow"/><g class="wb-body">${sprout}<path d="M54 18c22 0 38 16 38 40c0 22-16 38-38 38s-38-16-38-38c0-24 16-40 38-40z" fill="url(#${id})"/><ellipse cx="40" cy="34" rx="11" ry="6" fill="#fff" opacity=".7" transform="rotate(-24 40 34)"/><g class="wb-face">${wxFace(kind,night)}</g>${hat}</g>${bolt}${drops}</svg>`}
-function wxCurve(w){const H=w.hourly;if(!H||!H.temperature_2m||!H.time)return'';const now=new Date(),key=iso(now)+'T'+pad(now.getHours())+':00';let i0=H.time.indexOf(key);if(i0<0)return'';
- const pts=[];for(let i=0;i<=12;i++){const j=i0+i;if(j>=H.time.length)break;pts.push({t:+H.temperature_2m[j],h:+H.time[j].slice(11,13),p:H.precipitation_probability?+H.precipitation_probability[j]:0})}if(pts.length<4)return'';
+const WXC={sun:['#ffd96c','#f79c29'],partly:['#ffe9a1','#96baff'],cloud:['#dce8fa','#95a8c9'],fog:['#e0e8ef','#a8bac7'],drizzle:['#a6dfff','#5b8bef'],rain:['#90c8ff','#4b73dd'],snow:['#fff','#b4e6ff'],storm:['#c6afff','#7250c5']};
+function wxProfile(c){
+ const temp=Number.isFinite(c.temperature_2m)?c.temperature_2m:null,feels=Number.isFinite(c.apparent_temperature)?c.apparent_temperature:temp,code=c.weather_code,[label,kind]=WX[code]||['Condição indisponível','unknown'];
+ const thermal=feels===null?'unknown':feels<=0?'freeze':feels<12?'cold':feels<18?'cool':feels<26?'mild':feels<32?'warm':'hot';
+ const tLabel={freeze:'Congelante',cold:'Frio',cool:'Fresco',mild:'Agradável',warm:'Quente',hot:'Muito quente',unknown:'Sensação indisponível'}[thermal];
+ const night=c.is_day===0,wind=Math.max(Number(c.wind_speed_10m)||0,Number(c.wind_gusts_10m)||0),windy=wind>=35;
+ const wet=['drizzle','rain','storm'].includes(kind),intensity=[55,57,65,67,82,96,99].includes(code)?'heavy':[51,56,61,80].includes(code)?'light':'normal';
+ return {temp,feels,code,label,kind,thermal,tLabel,night,windy,wet,intensity,hail:code===96||code===99};
+}
+function wxFace(p){
+ const {kind,thermal,night}=p,cold=thermal==='cold'||thermal==='freeze',hot=thermal==='hot',sleepy=night&&['sun','partly'].includes(kind)&&!cold&&!hot;
+ const eyes=sleepy?'<path d="M37 52q5 4 10 0M61 52q5 4 10 0" class="wb-lid"/>':hot?'<path d="M37 49q5-5 10 0M61 49q5-5 10 0" class="wb-lid"/>':'<g class="wb-eyes"><ellipse cx="42" cy="52" rx="3.6" ry="4.4"/><ellipse cx="66" cy="52" rx="3.6" ry="4.4"/></g>';
+ const mouth=hot?'<ellipse cx="54" cy="65" rx="4.5" ry="6" class="wb-mo"/>':cold?'<path d="M46 65l4-3 4 3 4-3 4 3" class="wb-m"/>':kind==='storm'?'<ellipse cx="54" cy="65" rx="4" ry="5" class="wb-mo"/>':p.wet?'<path d="M47 65q7-4 14 0" class="wb-m"/>':'<path d="M46 62q8 8 16 0" class="wb-m"/>';
+ return eyes+mouth+(hot||thermal==='warm'?'<ellipse cx="34" cy="60" rx="6" ry="3.7" class="wb-blush"/><ellipse cx="74" cy="60" rx="6" ry="3.7" class="wb-blush"/>':'');
+}
+function wxBlob(kind,night,c={}){
+ const p=wxProfile({...c,weather_code:Number.isFinite(c.weather_code)?c.weather_code:({sun:0,partly:2,cloud:3,fog:45,drizzle:51,rain:63,snow:71,storm:95}[kind]??-1),is_day:night?0:1}),t=p.thermal;
+ const thermalColors={freeze:['#ecfbff','#70aeea'],cold:['#bceeff','#628bd3'],cool:['#cce7f3','#91bace'],mild:['#e0f1be','#8abd96'],warm:['#ffe7a1','#f6b15c'],hot:['#ffba90','#ec5b48']};
+ const [c1,c2]=thermalColors[t]||WXC[p.kind]||WXC.cloud,id='wb'+p.kind+t+(night?'n':'d');
+ const cold=t==='freeze'||t==='cold',warm=t==='hot'||t==='warm',count=p.intensity==='heavy'?12:p.intensity==='light'?4:7;
+ const sunny=p.kind==='sun'&&!night,clearNight=night&&['sun','partly'].includes(p.kind);
+ const fx=sunny?'<g class="wb-rays">'+Array.from({length:10},(_,i)=>'<rect x="52" y="-2" width="4" height="11" rx="2" transform="rotate('+(i*36)+' 54 54)"/>').join('')+'</g>':clearNight?'<g class="wb-stars"><circle cx="12" cy="18" r="2"/><circle cx="97" cy="13" r="2"/><circle cx="101" cy="59" r="1.4"/><path d="M85 2a16 16 0 1 0 17 22A13 13 0 0 1 85 2z" fill="#ffe7a3"/></g>':'';
+ const rain=p.wet?'<g class="wb-drops '+p.intensity+'">'+Array.from({length:count},(_,i)=>'<path d="M0 0q3 5 0 7q-3-2 0-7z" style="--x:'+(8+i*91/Math.max(1,count-1)).toFixed(1)+'px;--d:'+(i*.18).toFixed(2)+'s"/>').join('')+'</g>':'';
+ const flakes=p.kind==='snow'||p.hail?'<g class="wb-snow">'+Array.from({length:8},(_,i)=>'<circle r="'+(p.hail?2:2.6)+'" style="--x:'+(10+i*12)+'px;--d:'+(i*.3).toFixed(2)+'s"/>').join('')+'</g>':'';
+ const mist=p.kind==='fog'?'<g class="wb-mist"><path d="M0 62h108M9 74h90M0 86h108"/></g>':'';
+ const cloud=['cloud','fog','partly','storm'].includes(p.kind)?'<path class="wb-cloud" d="M64 18h22a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0-3 16z"/>':'';
+ const hat=cold?'<g class="wb-coat"><path d="M29 31q2-24 25-24t25 24z" fill="#5855b9"/><rect x="28" y="25" width="52" height="9" rx="4.5" fill="#b6b8ff"/><circle cx="54" cy="7" r="6" fill="#e1deff"/><path d="M24 78q30 14 60 0v12q-30 14-60 0z" fill="#5855b9"/><path d="M64 83v20h13V85z" fill="#8275de"/></g>':t==='cool'?'<path d="M24 80q30 14 60 0v9q-30 14-60 0z" fill="#7299d2"/>':'';
+ const sweat=warm?'<g class="wb-sweat"><path d="M82 47q7 9 0 13q-7-4 0-13z" fill="#d5f8ff"/><path d="M19 50q5 7 0 10q-5-3 0-10z" fill="#d5f8ff"/></g>':'';
+ const umbrella=p.wet?'<g class="wb-umbrella"><path d="M11 31Q16 1 54 1T97 31Q83 23 69 31Q54 23 40 31Q25 23 11 31Z" fill="#3a397d" stroke="#bfcaff" stroke-width="1.2"/><path d="M54 31v52q0 9 9 9" fill="none" stroke="#383765" stroke-width="2.4" stroke-linecap="round"/></g>':'';
+ const wind=p.windy?'<g class="wb-wind"><path d="M-2 35h26q9 0 9-7M78 74h32q8 0 8-6M-3 50h19"/></g>':'';
+ const bolt=p.kind==='storm'?'<path class="wb-bolt" d="M94 33l-9 16h7l-6 14 14-19h-8l6-11z"/>':'';
+ return '<svg viewBox="-10 -10 128 128" class="wb wb-'+p.kind+' thermal-'+t+(night?' night':'')+(p.windy?' windy':'')+'" aria-hidden="true"><defs><radialGradient id="'+id+'" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></radialGradient></defs>'+fx+cloud+'<ellipse cx="54" cy="104" rx="30" ry="6" fill="'+c2+'" opacity=".4" class="wb-shadow"/><g class="wb-body"><path d="M54 18c22 0 38 16 38 40c0 22-16 38-38 38s-38-16-38-38c0-24 16-40 38-40z" fill="url(#'+id+')"/><ellipse cx="40" cy="34" rx="11" ry="6" fill="#fff" opacity=".6" transform="rotate(-24 40 34)"/><g class="wb-face">'+wxFace(p)+'</g>'+hat+sweat+'</g>'+umbrella+bolt+rain+flakes+mist+wind+'</svg>';
+}
+function wxCurve(w){const H=w.hourly;if(!H||!H.temperature_2m||!H.time)return'';const key=String(w.current&&w.current.time||'').slice(0,13)+':00';let i0=H.time.indexOf(key);if(i0<0)return'';
+ const pts=[];for(let i=0;i<=12;i++){const j=i0+i;if(j>=H.time.length)break;pts.push({t:i===0&&Number.isFinite(w.current.temperature_2m)?w.current.temperature_2m:+H.temperature_2m[j],h:+H.time[j].slice(11,13),p:H.precipitation_probability?+H.precipitation_probability[j]:0})}if(pts.length<4)return'';
  const W=300,Ht=86,lo=Math.min(...pts.map(p=>p.t))-1,hi=Math.max(...pts.map(p=>p.t))+1,X=i=>10+i*(W-20)/(pts.length-1),Y=v=>Ht-18-(v-lo)/(hi-lo||1)*(Ht-38);
  let d=`M${X(0)} ${Y(pts[0].t)}`;for(let i=1;i<pts.length;i++){const x0=X(i-1),x1=X(i),y0=Y(pts[i-1].t),y1=Y(pts[i].t),cx=(x0+x1)/2;d+=` C${cx} ${y0} ${cx} ${y1} ${x1} ${y1}`}
  const area=d+` L${X(pts.length-1)} ${Ht} L${X(0)} ${Ht}Z`;
  return`<div class="wx-curve"><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wxA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#wxA)" class="wx-area"/><path d="${d}" class="wx-line" data-gd-draw/>${pts.map((p,i)=>i%3===0?`<g class="wx-pt" style="--i:${i}"><circle cx="${X(i)}" cy="${Y(p.t)}" r="${i?2.6:5}" class="${i?'':'now'}"/><text x="${X(i)}" y="${Y(p.t)-9}" text-anchor="middle">${Math.round(p.t)}°</text><text x="${X(i)}" y="${Ht-3}" text-anchor="middle" class="h">${i?pad(p.h)+'h':'agora'}</text></g>`:'').join('')}</svg></div>`}
-function gdWxNowW(){const w=GD.wx,loc=gdLoc();if(!w)return`<section class="gd-w gd-wx wx2" style="--d:2"><div class="gd-wh"><span>${IC('sun',13)}Clima</span><em>${hEsc(loc.name)}</em></div><div class="gd-wx-load">${GD.wxErr?'<p>'+hEsc(GD.wxErr)+'</p><button type="button" class="gd-tg" data-gd-wx-retry>Tentar de novo</button>':'<span class="gd-skel"></span><span class="gd-skel s2"></span>'}</div></section>`;
- const c=w.current,[lab,kind]=WX[c.weather_code]||['—','cloud'],night=c.is_day===0,dmax=w.daily.temperature_2m_max[0],dmin=w.daily.temperature_2m_min[0],rain=w.daily.precipitation_probability_max?w.daily.precipitation_probability_max[0]:null;
- return`<section class="gd-w gd-wx wx2 k-${kind}${night?' night':''}" style="--d:2"><div class="wx-sky" aria-hidden="true"><i class="wx-b1"></i><i class="wx-b2"></i><i class="wx-b3"></i></div>
+function wxModelAge(w){const stamp=String(w.current&&w.current.time||''),offset=Number(w.utc_offset_seconds);if(!stamp||!Number.isFinite(offset))return null;const when=Date.parse(stamp+'Z')-offset*1000;return Number.isFinite(when)?Math.max(0,Date.now()-when):null}
+function wxStamp(w){const v=String(w.current&&w.current.time||'');return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)?v.slice(8,10)+'/'+v.slice(5,7)+' · '+v.slice(11,16):'Horário indisponível'}
+function gdWxNowW(){const w=GD.wx,loc=gdLoc();if(!w)return `<section class="gd-w gd-wx wx2" style="--d:2"><div class="gd-wh"><span>${IC('sun',13)}Clima</span><button type="button" class="gd-loc" data-gd-loc>${hEsc(loc.name)}</button></div><div class="gd-wx-load">${GD.wxErr?'<p>'+hEsc(GD.wxErr)+'</p><button type="button" class="gd-tg" data-gd-wx-retry>Tentar de novo</button>':'<span class="gd-skel"></span><span class="gd-skel s2"></span>'}</div></section>`;
+ const c=w.current,p=wxProfile(c),{label:lab,kind,night,thermal,tLabel}=p,dmax=w.daily.temperature_2m_max[0],dmin=w.daily.temperature_2m_min[0],rain=w.daily.precipitation_probability_max?w.daily.precipitation_probability_max[0]:null,stale=!!GD.wxErr||!GD.wxAt||Date.now()-GD.wxAt>WX_STALE||(wxModelAge(w)??0)>WX_STALE;
+ const val=(v,suffix='')=>Number.isFinite(v)?Math.round(v)+suffix:'—';
+ return`<section class="gd-w gd-wx wx2 k-${kind} t-${thermal}${night?' night':''}${stale?' wx-stale':''}" style="--d:2"><div class="wx-sky" aria-hidden="true"><i class="wx-b1"></i><i class="wx-b2"></i><i class="wx-b3"></i></div>
  <div class="gd-wh"><span>${IC('sun',13)}Clima</span><button type="button" class="gd-loc" data-gd-loc title="Trocar cidade">${hEsc(loc.name)}${IC('down',11)}</button></div>
- <div class="wx-hero"><div class="wx-t"><b data-gd-count="${Math.round(c.temperature_2m)}">${Math.round(c.temperature_2m)}°</b><span>${gdWeatherAsset(kind,night,35)}${lab}</span><small>máx ${Math.round(dmax)}° · mín ${Math.round(dmin)}°</small></div><div class="wx-mascot">${wxBlob(kind,night)}</div></div>
+ <div class="wx-hero"><div class="wx-t"><b>${val(c.temperature_2m,'°')}</b><span>${kind==='unknown'?'':gdWeatherAsset(kind,night,35)}${lab}</span><small>máx ${val(dmax,'°')} · mín ${val(dmin,'°')}</small><span class="wx-thermal">${tLabel} · ${night?'Noite':'Dia'}</span></div><div class="wx-mascot" title="${hEsc(tLabel+' · '+lab)}">${wxBlob(kind,night,c)}</div></div>
  ${wxCurve(w)}
- <div class="wx-chips"><span><small>Sensação</small><b>${Math.round(c.apparent_temperature)}°</b></span><span><small>Umidade</small><b>${c.relative_humidity_2m}%</b></span><span><small>Vento</small><b>${Math.round(c.wind_speed_10m)}<em>km/h</em></b></span>${rain!=null?`<span><small>Chuva</small><b>${rain}%</b></span>`:''}</div></section>`}
-
+ <div class="wx-chips"><span><small>Sensação</small><b>${val(c.apparent_temperature,'°')}</b></span><span><small>Umidade</small><b>${val(c.relative_humidity_2m,'%')}</b></span><span><small>Vento</small><b>${val(c.wind_speed_10m)}<em>km/h</em></b></span>${rain!=null?`<span><small>Chance de chuva hoje</small><b>${val(rain,'%')}</b></span>`:''}</div>
+ <div class="wx-fresh"><span>${stale?'Últimos dados disponíveis':'Dados de'} · ${hEsc(wxStamp(w))}</span><button type="button" data-gd-wx-retry title="Atualizar clima" aria-label="Atualizar clima">${IC('refresh',13)}</button></div>${GD.wxErr?'<small class="wx-warning">Atualização indisponível. Mostrando o último dado recebido.</small>':''}</section>`}
+ 
 /* ============ RODADA 14 · filtro por faixa de horário (manhã, tarde, noite) ============ */
 const FX={man:['Manhã','sunrise','entra antes do meio-dia'],tar:['Tarde','sun','entra entre 12h e 17h59'],noi:['Noite','moon','entra a partir das 18h']};
 function fxStart(p){let s=p.start;if(!s){const h=baseHours(p,'T');s=h&&h.s}const m=/^(\d{1,2}):?(\d{2})?/.exec(String(s||''));return m?(+m[1])*60+(+(m[2]||0)):null}
