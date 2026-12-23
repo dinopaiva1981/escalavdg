@@ -1,2 +1,5 @@
 [functions.system-backup]
 verify_jwt = false
+
+[functions.news]
+verify_jwt = true
