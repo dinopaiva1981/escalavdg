@@ -3691,6 +3691,32 @@ main{padding-bottom:84px}
 @media(prefers-reduced-motion:reduce){#restPanel .gd-timer .tm-aurora *,#restPanel .gd-timer .tm-sunset-birds,#restPanel .gd-timer .tm-pulse-wave path{animation:none!important}}
 @media(max-width:760px){#restPanel .gd-timer .tm-stage{min-height:325px}}
 
+/* R18 — a collection of interactive motion prints. Typography uses real HTML. */
+#restPanel .gd-timer.th-orbe{--tm-ac:#ed9db6;--tm-ac2:#f8cbce}
+#restPanel .gd-timer.th-sol{--tm-ac:#55cfc0;--tm-ac2:#a4f6db}
+#restPanel .gd-timer.th-dial{--tm-ac:#a9e59f;--tm-ac2:#d9fbb7}
+#restPanel .gd-timer .tm-stage.tm-art-stage{min-height:390px;position:relative;display:block;isolation:isolate;border:1px solid #ffffff1c;border-radius:20px;box-shadow:none;background:#16191f!important;overflow:hidden;container-type:inline-size}
+#restPanel .gd-timer .tm-art-stage:before,#restPanel .gd-timer .tm-art-stage:after{display:none!important;content:none!important}
+#restPanel .gd-timer .tm-art-stage .tm-art{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}
+#restPanel .gd-timer .tm-art-hdr{position:absolute;top:19px;left:21px;right:21px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;font-size:12px;font-weight:700;z-index:3}
+.tm-art-hdr>span:first-child{font-size:14px;letter-spacing:-.025em;font-weight:750}
+.tm-art-hdr>span:last-child{display:flex;align-items:center;gap:6px;background:#0a0d17a8;border:1px solid #ffffff24;padding:6px 9px;border-radius:8px;white-space:nowrap;font-size:10.5px}
+.tm-art-hdr i{display:block;width:6px;height:6px;background:var(--tm-ac2);border-radius:50%;box-shadow:0 0 10px var(--tm-ac2)}
+#restPanel .gd-timer .tm-art-bottom{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;padding:42px 22px 20px;background:linear-gradient(transparent,#070911b8 38%,#070911eb);z-index:3;pointer-events:none}
+.tm-art-time{display:grid;gap:6px;min-width:0}
+#restPanel .gd-timer .tm-art-time b{font:750 clamp(42px,17cqw,76px)/.95 var(--disp,system-ui);letter-spacing:-.07em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:none;white-space:nowrap}
+.tm-art-time small{color:#f2f2f5;font-size:12px;font-weight:600;letter-spacing:0}
+.tm-art-percent{color:var(--tm-ac2);font:700 15px/1 var(--disp,system-ui);font-variant-numeric:tabular-nums;padding-bottom:2px}
+#restPanel .gd-timer .tm-art-stage .tm-progress{position:relative;inset:auto;grid-column:1/-1;height:4px;width:100%;margin-top:8px;background:#ffffff30;border-radius:4px}
+#restPanel .gd-timer .tm-art-stage .tm-progress i{background:var(--tm-ac2);box-shadow:0 0 12px var(--tm-ac2)}
+#restPanel .gd-timer .tm-art-dial{position:absolute;left:50%;top:40%;width:min(66%,240px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:2;cursor:grab;touch-action:none}
+#restPanel .gd-timer .tm-art-dial:focus-visible{outline:2px dashed var(--tm-ac2);outline-offset:3px}
+#restPanel .gd-timer.run .tm-art-dial{cursor:default}
+#restPanel .gd-timer .tm-art-dial:hover{border:1px dashed #daffb255}
+#restPanel .gd-timer.run .tm-art-dial:hover{border:0}
+@media(max-width:760px){#restPanel .gd-timer .tm-stage.tm-art-stage{min-height:335px}}
+@media(max-width:380px){#restPanel .gd-timer .tm-art-hdr{left:15px;right:15px;top:15px}#restPanel .gd-timer .tm-art-bottom{padding:40px 15px 17px}#restPanel .gd-timer .tm-art-time b{font-size:clamp(38px,16cqw,58px)}}
+
 </style>
 </head>
 <body>
@@ -8473,7 +8499,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
 PTS.db=false; /* o ponto saiu: nada de consultar a tabela de batidas */
 const TMP=[['Café',15*60,'coffee'],['Almoço',60*60,'coffee'],['Pausa',10*60,'clock'],['Foco',25*60,'star'],['Alongar',5*60,'sun']];
 const TMS={radar:'Radar',sinos:'Sinos',cristal:'Cristal',marimba:'Marimba',alvorada:'Alvorada',pulso:'Pulso'};
-const TMT={orbe:'Aurora',sol:'Horizonte',dial:'Pulso'};
+const TMT={orbe:'Origami',sol:'Maré',dial:'Prisma'};
 function tmGet(){const t=gdLS('tm')||{};const v=Object.assign({dur:15*60,end:0,left:15*60,run:false,label:'Café',theme:'orbe',snd:'radar'},t);if(!Object.prototype.hasOwnProperty.call(TMT,v.theme))v.theme='orbe';if(!Number.isFinite(v.dur)||v.dur<60||v.dur>36000)v.dur=900;if(!Number.isFinite(v.left))v.left=v.dur;if(!Number.isFinite(v.end))v.run=false;return v}
 function tmSet(fn){const t=tmGet();fn(t);gdLS('tm',t);return t}
 function tmLeft(t){t=t||tmGet();return t.run?Math.max(0,(t.end-Date.now())/1000):Math.max(0,t.left)}
@@ -8497,11 +8523,53 @@ function tmPlay(name,loop){const ac=tmCtx();if(!ac)return()=>{};const syn=TMSYN[
  const go=()=>{if(stop)return;const len=syn(ac,ac.currentTime+.03);n++;if(loop&&n<30)timer=setTimeout(go,(len+.5)*1000)};go();return()=>{stop=true;clearTimeout(timer)}}
 
 /* ---- visual ---- */
-function tmStage(t,left){const f=t.dur?Math.max(0,Math.min(1,left/t.dur)):0,th=t.theme,caption='<div class="tm-scene-caption"><span>'+({orbe:'Aurora',sol:'Horizonte',dial:'Pulso'}[th]||'Aurora')+'</span><span>'+(t.run?'Em andamento':left<t.dur&&left>0?'Pausado':'Timer')+'</span></div>',progress='<div class="tm-progress" aria-hidden="true"><i></i></div>',digits='<b id="tmDigits">'+tmFmt(left)+'</b><small>tempo restante</small>';
- if(th==='sol')return '<div class="tm-stage tm-sol" style="--f:'+f.toFixed(3)+'">'+caption+'<div class="tm-sky"></div><div class="tm-clouds"></div><div class="tm-sun"></div><div class="tm-sun-glow"></div><div class="tm-sunset-birds" aria-hidden="true"><i></i><i></i><i></i></div><div class="tm-horizon"></div><div class="tm-mountain-near"></div><div class="tm-water"></div><div class="tm-sol-digits">'+digits+'</div>'+progress+'</div>';
- if(th==='dial'){const ang=(1-f)*360;return '<div class="tm-stage tm-dial" style="--f:'+f.toFixed(3)+'">'+caption+'<div class="tm-plate"><div class="tm-knob" id="tmKnob" role="slider" tabindex="0" aria-label="Girar para escolher os minutos" aria-valuemin="1" aria-valuemax="60" aria-valuenow="'+Math.min(60,Math.max(1,Math.round(t.dur/60)))+'" style="--a:'+ang.toFixed(1)+'deg"><i class="tm-knob-ridge"></i><i class="tm-knob-cap"></i><i class="tm-knob-mark"></i></div><div class="tm-pulse-digits">'+digits+'</div></div><div class="tm-pulse-wave" aria-hidden="true"><svg viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 20H94L106 12 117 28 128 20H137L146 1 154 38 162 20H175L184 13 193 26 205 20H300"/></svg></div>'+progress+'</div>'}
- const stars=Array.from({length:26},(_,i)=>'<i style="--x:'+((i*37+11)%97)+'%;--y:'+((i*19+3)%57)+'%;--s:'+(i%7===0?3:1.5)+'px;--delay:-'+(i*.23).toFixed(2)+'s"></i>').join('');
- return '<div class="tm-stage tm-orbe" style="--f:'+f.toFixed(3)+'">'+caption+'<div class="tm-aurora" aria-hidden="true"><div class="tm-aurora-stars">'+stars+'</div><div class="tm-aurora-ribbon"></div><div class="tm-aurora-ribbon b"></div><div class="tm-aurora-ribbon c"></div><div class="tm-aurora-land"></div><div class="tm-aurora-front"></div></div><div class="tm-orbe-dig">'+digits+'</div>'+progress+'</div>'}
+/* R18 · original, responsive procedural motion artworks. Timer data is independent of rendering. */
+function tmStage(t,left){const f=t.dur?Math.max(0,Math.min(1,left/t.dur)):0,th=t.theme,name={orbe:'Origami',sol:'Maré',dial:'Prisma'}[th]||'Origami',status=t.run?'Em andamento':left<t.dur&&left>0?'Pausado':left===0?'Concluído':'Pronto';
+ const control=th==='dial'?'<div class="tm-art-dial" id="tmKnob" role="slider" tabindex="0" aria-label="Girar para ajustar os minutos" aria-valuemin="1" aria-valuemax="60" aria-valuenow="'+Math.max(1,Math.min(60,Math.round(t.dur/60)))+'"></div>':'';
+ return '<div class="tm-stage tm-'+th+' tm-art-stage" style="--f:'+f.toFixed(3)+'"><canvas class="tm-art" data-art="'+th+'" aria-hidden="true"></canvas>'+control+'<div class="tm-art-hdr"><span>'+name+'</span><span><i></i>'+status+'</span></div><div class="tm-art-bottom"><div class="tm-art-time"><b id="tmDigits">'+tmFmt(left)+'</b><small>tempo restante</small></div><span class="tm-art-percent" aria-hidden="true"> '+Math.round(f*100)+'%</span><div class="tm-progress" aria-hidden="true"><i></i></div></div></div>'}
+function tmArtDraw(ctx,w,h,kind,phase,f){const TAU=2*Math.PI,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),s=Math.min(w,h),cx=w*.5,cy=h*.40,scale=s/300,e=1-f;
+ const palettes={orbe:['#1d1221','#3e203a','#130e1b'],sol:['#071d25','#154b4d','#08161c'],dial:['#12191e','#24322d','#101515']},pal=palettes[kind]||palettes.orbe;
+ const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.78);bg.addColorStop(0,pal[1]);bg.addColorStop(.58,pal[0]);bg.addColorStop(1,pal[2]);ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const dot=(x,y,r,color)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=color;ctx.fill()};
+ // Deliberately sparse fine-grain print texture (deterministic, no random frame flicker).
+ ctx.globalAlpha=.12;for(let i=0;i<180;i++){const x=((i*191.917+71)%997)/997*w,y=((i*73.319+21)%991)/991*h;ctx.fillStyle=i%4===0?'#ffffff':'#050709';ctx.fillRect(x,y,1,1)}ctx.globalAlpha=1;
+ if(kind==='orbe'){
+  // Folded paper sculpture with gently unfurling, shaded individual leaves.
+  const p=phase*.22,open=.72+.28*e,rad=Math.min(w*.35,h*.35),tipColors=[['#f9c8a5','#e67d72','#7b315e'],['#ffc9dc','#ca649d','#73316c'],['#f2ad92','#c35f9c','#6d3b88'],['#ffdfb0','#e99178','#9c466d']];
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-.23+Math.sin(p*.6)*.07);
+  const halo=ctx.createRadialGradient(0,0,rad*.05,0,0,rad*1.45);halo.addColorStop(0,'#e983a62e');halo.addColorStop(1,'#e983a600');ctx.fillStyle=halo;ctx.fillRect(-rad*1.5,-rad*1.5,rad*3,rad*3);
+  for(let layer=0;layer<2;layer++){
+   const n=layer?7:9;
+   for(let i=0;i<n;i++){const a=i*TAU/n+layer*.44+Math.sin(p+i*.58)*.045,r=rad*(layer?.68:1)*open*(1+.08*Math.sin(p+i*.8)),bend=Math.sin(p+i*.7)*r*.09,wide=r*(layer?.28:.34),c=tipColors[(i+layer)%tipColors.length];
+    ctx.save();ctx.rotate(a);ctx.translate(0,layer?-rad*.045:0);
+    const g=ctx.createLinearGradient(-wide,0,wide,-r);g.addColorStop(0,c[2]);g.addColorStop(.40,c[1]);g.addColorStop(.78,c[0]);g.addColorStop(1,'#fff0d7');
+    ctx.beginPath();ctx.moveTo(0,rad*.045);ctx.bezierCurveTo(-wide*.85,-r*.19,-wide*1.23,-r*.63,bend,-r);ctx.bezierCurveTo(wide*.77+bend,-r*.72,wide*.95,-r*.39,0,rad*.045);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,rad*.045);ctx.quadraticCurveTo(wide*.29,-r*.57,bend,-r);ctx.quadraticCurveTo(wide*.77+bend,-r*.72,wide*.95,-r*.39);ctx.quadraticCurveTo(wide*.45,-r*.10,0,rad*.045);ctx.fillStyle='#2e103627';ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,rad*.02);ctx.quadraticCurveTo(wide*.29,-r*.57,bend,-r);ctx.strokeStyle='#fff0df80';ctx.lineWidth=.75*scale;ctx.stroke();ctx.restore();
+   }
+  }
+  const core=ctx.createRadialGradient(-rad*.025,-rad*.025,0,0,0,rad*.12);core.addColorStop(0,'#fff5d3');core.addColorStop(.35,'#ffd2ae');core.addColorStop(1,'#ac5079');dot(0,0,rad*.11,core);ctx.restore();
+  for(let i=0;i<10;i++){const a=i*2.399+phase*.055,rr=rad*(1.15+(i%3)*.19),x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.8;dot(x,y,(i%3+1)*.65*scale,'#ffd8c978')}
+ }else if(kind==='sol'){
+  // A wave field resembling a luminous, silk-like topographic print.
+  const top=h*.16,span=h*.49,amp=s*.095*(.62+e*.45),time=phase*.48;ctx.save();ctx.beginPath();ctx.rect(0,top-25,w,span+65);ctx.clip();
+  for(let j=0;j<39;j++){const v=j/38,y0=top+span*v,alpha=.12+.55*Math.sin(Math.PI*v);ctx.beginPath();for(let x=-8;x<=w+8;x+=Math.max(3,w/120)){const u=x/w,yy=y0+amp*Math.sin(u*TAU*1.1+time+v*2.4)*Math.sin(Math.PI*u)+amp*.38*Math.sin(u*TAU*2.2-time*.65+v*5);if(x===-8)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}const g=ctx.createLinearGradient(0,0,w,0);g.addColorStop(0,'#46bfc733');g.addColorStop(.32,'#65f5d5');g.addColorStop(.65,'#e3ffad');g.addColorStop(1,'#419eb8');ctx.strokeStyle=g;ctx.globalAlpha=alpha;ctx.lineWidth=j%7===0?1.6:0.85;ctx.stroke()}
+  ctx.globalAlpha=1;ctx.restore();for(let i=0;i<16;i++){const u=((i*.618+phase*.012)%1),v=(i*.377)%1,x=u*w,y=top+span*v+amp*.4*Math.sin(phase*.35+i);dot(x,y,(i%4===0?2:1)*scale,'#d5ffe0a0')}
+ }else{
+  // Mechanical time as a jewel-cut ring, with one segment per minute on the dial.
+  const r=Math.min(w*.33,h*.31),p=phase*.7;ctx.save();ctx.translate(cx,cy);ctx.beginPath();ctx.arc(0,0,r*.81,0,TAU);ctx.strokeStyle='#d2ffbb1c';ctx.lineWidth=1;ctx.stroke();
+  for(let i=0;i<60;i++){const a=i*TAU/60-Math.PI/2,lit=i/60<f,major=i%5===0,b=.033,rr=r*(.91+.05*Math.sin(p-i*.28)),inner=r*(major?.71:.80),outer=rr+(lit?scale*3:0);
+   ctx.beginPath();ctx.moveTo(Math.cos(a-b)*inner,Math.sin(a-b)*inner);ctx.lineTo(Math.cos(a-b)*outer,Math.sin(a-b)*outer);ctx.lineTo(Math.cos(a+b)*outer,Math.sin(a+b)*outer);ctx.lineTo(Math.cos(a+b)*inner,Math.sin(a+b)*inner);ctx.closePath();
+   const g=ctx.createLinearGradient(Math.cos(a)*inner,Math.sin(a)*inner,Math.cos(a)*outer,Math.sin(a)*outer);g.addColorStop(0,lit?'#6da38a':'#354a43');g.addColorStop(1,lit?'#d7ffb1':'#54635b');ctx.fillStyle=g;ctx.fill();
+  }
+  const a=f*TAU-Math.PI/2;dot(Math.cos(a)*r,Math.sin(a)*r,3.6*scale,'#e7ffd3');ctx.beginPath();ctx.arc(0,0,r*1.03,-Math.PI/2,a);ctx.strokeStyle='#d4ffa8b0';ctx.lineWidth=1.5;ctx.stroke();
+  // A single moving geometric crystal suspended inside the ring.
+  const v=r*.44,t=p*.40;const verts=[[-.75,-.22],[.0,-.91],[.76,-.22],[.47,.63],[0,.88],[-.47,.63]],cols=['#bdffc1','#79c8a8','#a6e6af','#4d8979','#93cda2','#c9f4c0'];
+  ctx.rotate(t);for(let i=0;i<6;i++){const q=verts[i],n=verts[(i+1)%6];ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(q[0]*v,q[1]*v);ctx.lineTo(n[0]*v,n[1]*v);ctx.closePath();ctx.fillStyle=cols[i];ctx.fill();ctx.strokeStyle='#15251f77';ctx.lineWidth=.8;ctx.stroke()}ctx.restore();
+ }
+}
+const TMART={node:null,raf:0,last:0,phase:0};
+function tmArtSync(box){const canvas=box&&box.querySelector('.tm-art');if(!canvas||document.hidden)return;if(TMART.node!==canvas){if(TMART.raf)cancelAnimationFrame(TMART.raf);const same=TMART.node&&TMART.node.dataset.art===canvas.dataset.art;TMART.node=canvas;TMART.raf=0;TMART.last=0;if(!same)TMART.phase=0}if(TMART.raf)return;const frame=ts=>{TMART.raf=0;if(!canvas.isConnected||document.hidden||V.tab!=='descanso'||TMART.node!==canvas)return;const rect=canvas.getBoundingClientRect(),w=Math.round(rect.width),h=Math.round(rect.height);if(w<2||h<2)return;const dpr=Math.min(window.devicePixelRatio||1,1.7),stage=canvas.parentElement,run=box.classList.contains('run'),paused=box.classList.contains('paused'),f=Math.max(0,Math.min(1,Number(stage.style.getPropertyValue('--f'))||0)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const needs=!TMART.last||ts-TMART.last>=1000/30;if(needs){if(!paused&&!reduced)TMART.phase+=TMART.last?Math.min(.08,(ts-TMART.last)/1000):0;TMART.last=ts;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}const ctx=canvas.getContext('2d');if(!ctx)return;ctx.setTransform(dpr,0,0,dpr,0,0);tmArtDraw(ctx,w,h,canvas.dataset.art,TMART.phase,f);const pct=stage.querySelector('.tm-art-percent');if(pct)pct.textContent=Math.round(f*100)+'%'}if(!reduced&&!paused)TMART.raf=requestAnimationFrame(frame)};TMART.raf=requestAnimationFrame(frame)}
 function gdTimerW(p){const t=tmGet(),left=tmLeft(t),run=t.run,al=gdOpt('alarm',true),pre=gdOpt('pre',true);
  const pres=TMP.slice();const x=p?gdDay(p,today()):null;if(x&&x.br){const L=x.br.b-x.br.a;pres[1]=['Almoço',L*60,'coffee']}
  return`<section class="gd-w gd-timer th-${t.theme}${run?' run':''}${!run&&left<t.dur&&left>0?' paused':''}" style="--d:1">
@@ -8519,7 +8587,7 @@ function gdPontoW(p){return gdTimerW(p)}
 function tmRepaint(){if(V.tab!=='descanso')return;const a=document.querySelector('.gd-timer');if(!a)return;const p=gdPerson();const h=document.createElement('div');h.innerHTML=gdTimerW(p);const n=h.firstElementChild;a.replaceWith(n);tmTick()}
 function tmTick(){const t=tmGet(),left=tmLeft(t);
  if(t.run&&left<=0){tmSet(x=>{x.run=false;x.left=0});tmDone(t);tmRepaint();return}
- if(V.tab==='descanso'){const box=document.querySelector('.gd-timer');if(box&&!TMD.drag){const f=t.dur?Math.max(0,Math.min(1,left/t.dur)):0;box.querySelector('.tm-stage').style.setProperty('--f',f.toFixed(4));
+ if(V.tab==='descanso'){const box=document.querySelector('.gd-timer');if(box)tmArtSync(box);if(box&&!TMD.drag){const f=t.dur?Math.max(0,Math.min(1,left/t.dur)):0;box.querySelector('.tm-stage').style.setProperty('--f',f.toFixed(4));
   const dg=document.getElementById('tmDigits');if(dg)dg.textContent=tmFmt(left);const dm2=document.getElementById('tmDM'),ds=document.getElementById('tmDS');if(dm2){dm2.textContent=pad(Math.floor(Math.ceil(left)/60));ds.textContent=pad(Math.ceil(left)%60)}
   const lq=document.getElementById('tmLiq');if(lq)lq.style.transform='translateY('+(26+(1-f)*148).toFixed(1)+'px)';const kn=document.getElementById('tmKnob');if(kn&&!TMD.drag)kn.style.setProperty('--a',((1-f)*360).toFixed(1)+'deg');
   const e=document.getElementById('tmEnd');if(e&&t.run)e.textContent='termina às '+tmEndLabel(t)}}
@@ -8622,7 +8690,7 @@ function fxOf(p){const m=fxStart(p);if(m==null)return'';return m<720?'man':m<108
 function fxOk(p){return!V.fx||fxOf(p)===V.fx}
 function renderFx(){const el=document.getElementById('fxSeg');if(!el)return;const base=active().filter(p=>V.grp==='Todos'||grpM(p)===V.grp),n={man:0,tar:0,noi:0};base.forEach(p=>{const f=fxOf(p);if(f)n[f]++});
  const rng=k=>{const L=base.filter(p=>fxOf(p)===k).map(fxStart).filter(x=>x!=null);if(!L.length)return'';const a=Math.min(...L),b=Math.max(...L),f=x=>pad(Math.floor(x/60))+':'+pad(x%60);return a===b?f(a):f(a)+'–'+f(b)};
- el.innerHTML=`<button type="button" data-fx=""${!V.fx?' class="on"':''}>Todos</button>`+Object.entries(FX).map(([k,[l,ic,t]])=>`<button type="button" data-fx="${k}"${V.fx===k?' class="on"':''}${!n[k]?' disabled':''} title="${esc(l+': '+t+(rng(k)?' · entradas '+rng(k):''))}"><span class="fx-ic fx-${k}"></span>${l}<em>${n[k]}</em></button>`).join('')}
+ el.innerHTML=`<button type="button" data-fx="" title="Exibir todos os turnos" aria-pressed="${!V.fx}"${!V.fx?' class="on"':''}>Turnos</button>`+Object.entries(FX).map(([k,[l,ic,t]])=>`<button type="button" data-fx="${k}" aria-pressed="${V.fx===k}"${V.fx===k?' class="on"':''}${!n[k]?' disabled':''} title="${esc(l+': '+t+(rng(k)?' · entradas '+rng(k):''))}"><span class="fx-ic fx-${k}"></span>${l}<em>${n[k]}</em></button>`).join('')}
 (function(){const _g=renderGrid;renderGrid=function(){const o=_g.apply(this,arguments);try{renderFx()}catch(e){}return o}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#fxSeg [data-fx]');if(!b||b.disabled)return;V.fx=b.dataset.fx||'';try{sessionStorage.setItem('esc-fx',V.fx)}catch(x){}renderGrid();if(V.fx&&!RM){const tb=document.querySelector('#grid tbody');tb&&tb.animate([{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})}});
 try{V.fx=sessionStorage.getItem('esc-fx')||''}catch(e){V.fx=''}
