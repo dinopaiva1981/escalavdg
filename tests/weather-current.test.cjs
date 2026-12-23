@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const s=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const range=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+a.length);assert(i>=0&&j>i);return s.slice(i,j)};
-const mockData=new Map(),day={current:{time:'2026-12-23T13:00',temperature_2m:33,apparent_temperature:36,weather_code:0,is_day:1},daily:{temperature_2m_max:[35]},hourly:{time:['2026-12-23T13:00']}};
+const mockData=new Map(),day={current:{time:'2026-12-23T13:00',temperature_2m:33,apparent_temperature:36,weather_code:0,is_day:1},daily:{time:['2026-12-23'],temperature_2m_max:[35],temperature_2m_min:[19],weather_code:[0]},hourly:{time:['2026-12-23T13:00'],temperature_2m:[33]}};
 let loc={lat:-23.55,lon:-46.63,name:'São Paulo'},calls=[];
 const c=vm.createContext({console,Date,Math,JSON,Number,String,Array,Object,Symbol,URLSearchParams,AbortController,setTimeout,clearTimeout,setInterval(){},document:{hidden:false,addEventListener(){}},window:{addEventListener(){}},V:{tab:'descanso'},hoursSigned:()=>true,GD:{wx:null,wxAt:0},gdLoc:()=>loc,gdLS:(k,v)=>v===undefined?mockData.get(k):mockData.set(k,v),gdRepaintWx(){},fetch:async u=>{calls.push(u);return{ok:true,json:async()=>day}}});
 vm.runInContext(range('const WX=','function gdLoc')+range('const WX_REFRESH=','async function gdCity')+range('function wxProfile','function wxModelAge')+range('function gxDress','function gxWxW'),c);

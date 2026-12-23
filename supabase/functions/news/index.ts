@@ -24,6 +24,7 @@ const TTL = 4 * 60_000;
 type Item = { src: string; title: string; url: string; img: string; sum: string; at: number; pos: number };
 let cache: { at: number; items: Item[]; status: Record<string, number> } | null = null;
 let running: Promise<void> | null = null;
+let retryAfter = 0;
 
 async function get(url: string, ms: number, max = 1_500_000): Promise<string> {
   const c = new AbortController();
@@ -101,7 +102,7 @@ async function source(src: string): Promise<Item[]> {
 }
 // feed sem foto: pega a imagem de compartilhamento da própria matéria
 async function og(n: Item) {
-  const h = await get(n.url, 5000, 120_000);
+  const h = await get(n.url, 5000, 320_000);
   const m = /<meta\b(?=[^>]*(?:property|name)=["'](?:og:image|twitter:image)["'])[^>]*\bcontent=["']([^"']+)/i.exec(h);
   if (m) n.img = https(m[1]);
 }
@@ -109,16 +110,16 @@ async function refresh() {
   const keys = Object.keys(FEEDS), L = await Promise.all(keys.map(source));
   const status = Object.fromEntries(keys.map((k, i) => [k, L[i].length]));
   const items = L.flatMap((x) => x.slice(0, 12));
-  await Promise.all(L.flatMap((x) => x.slice(0, 5).filter((n) => !n.img)).map(og));
-  if (items.length) cache = { at: Date.now(), items, status };
-  else if (cache) cache.at = Date.now() - TTL + 60_000;
+  await Promise.all(items.filter((n) => !n.img).map(og));
+  if (items.length) { cache = { at: Date.now(), items, status }; retryAfter = 0; }
+  else retryAfter = Date.now() + 60_000;
 }
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (!["GET", "POST"].includes(req.method)) return new Response("Method not allowed", { status: 405, headers: CORS });
-  if (!cache || Date.now() - cache.at > TTL) { running ??= refresh().finally(() => { running = null; }); await running; }
+  if ((!cache || Date.now() - cache.at > TTL) && Date.now() >= retryAfter) { running ??= refresh().finally(() => { running = null; }); await running; }
   const ok = !!cache;
-  return new Response(JSON.stringify(ok ? { at: cache!.at, status: cache!.status, items: cache!.items } : { error: "Nenhuma fonte respondeu agora." }), {
+  return new Response(JSON.stringify(ok ? { at: cache!.at, stale: Date.now() - cache!.at > TTL, status: cache!.status, items: cache!.items } : { error: "Nenhuma fonte respondeu agora." }), {
     status: ok ? 200 : 503, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, max-age=120" },
   });
 });
