@@ -7657,7 +7657,7 @@ function gdNextList(p){const t=today(),ts=status(p,t),out=[];let f=null,h=null,v
   if(!f&&i<=45&&!WORK(s)&&s!=='FE')f={d,i,ic:'sun',t:s==='F'?'Próxima folga':(ST[s]?ST[s].l:'Folga'),s:s==='F'?fsTag(p,d):ST[s]?ST[s].s:s,hz:7};
   if(!h&&i<=366){const H=holOn(d);if(H)h={d,i,ic:'star',t:H.name,s:'Feriado',hz:120}}
   if(!v&&s==='FE'&&ts!=='FE')v={d,i,ic:'plane',t:'Férias',s:'começam',hz:180};
-  if(!ho&&i<=21&&WORK(s)&&isHome(p,d,s))ho={d,i,ic:'home',t:'Home office',s:fmtH(dayHours(p,d,s).s),hz:7}}
+  if(!ho&&i<=21&&WORK(s)&&isHome(p,d,s)){const hours=dayHours(p,d,s);ho={d,i,ic:'home',t:'Home office',s:hours&&hours.s?fmtH(hours.s):'Horário a definir',hz:7}}}
  if(ts==='FE'){let e=0;while(e<60&&status(p,addD(t,e+1))==='FE')e++;out.push({d:addD(t,e),i:e,ic:'plane',t:'Férias',s:'você volta em '+dm(iso(addD(t,e+1))),hz:30,now:1})}
  [f,ho,h,v].forEach(x=>x&&out.push(x));return out.sort((a,b)=>a.i-b.i)}
 
