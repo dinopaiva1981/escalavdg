@@ -3397,6 +3397,87 @@ main{padding-bottom:84px}
 @media(prefers-reduced-motion:reduce){.logo .lg5-sp{animation:none}}
 .orbit-core b{display:grid;place-items:center;width:100%;height:100%}.orbit-core .lg5{width:78%;height:78%;overflow:visible}
 .lg5 .lg5-sp{transform-origin:0 0;animation:lg5Twinkle 5s ease-in-out infinite}
+/* R15 • Gadgets — motion studies, original CSS, no external runtime */
+.gd-grid{gap:20px;grid-auto-rows:minmax(170px,auto)}
+#restPanel .gd-w{border-radius:26px;box-shadow:0 16px 36px -24px #0008,inset 0 1px 0 #ffffff0a;transition:border-color .3s,box-shadow .3s;min-width:0}
+#restPanel .gd-w:hover{border-color:color-mix(in srgb,var(--ln2) 78%,var(--ac) 22%);box-shadow:0 18px 32px -22px #0008}
+#restPanel .gd-wh{font-size:13px;letter-spacing:0}
+#restPanel .gd-wh>span{gap:9px;font-weight:800}
+#restPanel .gd-wh>span>svg{width:17px;height:17px}
+#restPanel .gd-clock{background:radial-gradient(ellipse at 50% 42%,#24352b 0%,#111c1a 48%,#0b0d11 88%);border-color:#91d5a12b}
+#restPanel .gd-clock .gd-face b{font-size:clamp(42px,5vw,64px);letter-spacing:-.075em}
+#restPanel .gd-clock .gd-dial svg{filter:drop-shadow(0 0 20px #a8ff7414)}
+#restPanel .gd-bank{background:linear-gradient(155deg,color-mix(in srgb,var(--s1) 94%,#6b79fa),var(--s1));}
+#restPanel .gd-wk7 .gd-day,#restPanel .gd-week .gd-day{border-radius:15px;transition:transform .22s,background .22s}
+#restPanel .gd-day:hover{transform:translateY(-3px)}
+#restPanel .gd-day.today{box-shadow:0 0 0 1px var(--ac-ink) inset,0 8px 16px -12px var(--ac-ink)}
+#restPanel .gd-wx.wx2{border-radius:26px;box-shadow:0 16px 32px -20px #254e9488}
+#restPanel .gd-wx .wx-t b{font-size:clamp(39px,4.4vw,60px);letter-spacing:-.065em}
+#restPanel .gd-wx .wx-chips span{border-radius:13px;background:#ffffff1b;box-shadow:0 1px 0 #fff3 inset}
+#restPanel .gd-timer{grid-column:span 2;grid-row:span 2;padding:20px;gap:18px!important;--tm-ac:#8061ff;--tm-ac2:#c5b2ff;--tm-ink:#fff;background:var(--s1);border-color:color-mix(in srgb,var(--tm-ac) 26%,var(--ln))}
+#restPanel .gd-timer:before{display:none}
+#restPanel .gd-timer.th-sol{--tm-ac:#e96b32;--tm-ac2:#ffd28a}
+#restPanel .gd-timer.th-dial{--tm-ac:#93df80;--tm-ac2:#d8ffb8}
+.tm-themes{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;gap:3px;background:var(--s2);border:1px solid var(--ln);border-radius:14px}
+.tm-themes button{height:34px;padding:0 12px;border-radius:10px;white-space:nowrap;font-size:12px}
+.tm-themes button.on{color:var(--tx);background:var(--s3);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tm-ac) 52%,var(--ln)),0 4px 10px -6px var(--tm-ac)}
+.tm-body{display:grid;grid-template-columns:minmax(210px,0.95fr) minmax(0,1.05fr);gap:20px;align-items:stretch}
+.tm-stage{min-height:350px;aspect-ratio:auto;display:grid;isolation:isolate;overflow:hidden;border-radius:21px;box-shadow:inset 0 0 0 1px #ffffff24;position:relative;color:#fff!important}
+.tm-scene-caption{position:absolute;z-index:5;top:15px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:700;color:#fff9;letter-spacing:.085em;text-transform:uppercase}
+.tm-scene-caption>span:last-child{display:flex;align-items:center;gap:5px}.tm-scene-caption>span:last-child:before{content:'';width:5px;height:5px;border-radius:50%;background:var(--tm-ac2);box-shadow:0 0 8px var(--tm-ac2)}
+.tm-scene-caption:empty{display:none}.tm-stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#fff1,transparent 28%,transparent 80%,#0003);z-index:4;border-radius:inherit}
+.tm-orbe{background:radial-gradient(ellipse at 50% 38%,#362b76 0%,#171634 46%,#090d1d 92%)!important;place-items:center}
+.tm-orbe:before{content:'';position:absolute;inset:0;background:radial-gradient(1px 1px at 18% 21%,#fff7,transparent),radial-gradient(1.5px 1.5px at 83% 38%,#c9c3ff,transparent),radial-gradient(2px 2px at 26% 70%,#b8a6ff,transparent),radial-gradient(1px 1px at 80% 74%,#fff8,transparent);animation:r15Twinkle 5s ease-in-out infinite;pointer-events:none}
+.tm-orb-wrap{width:min(225px,85%);margin-bottom:52px;animation:r15Float 7s ease-in-out infinite}
+.tm-orb{filter:drop-shadow(0 18px 24px #5035ed66)}
+.tm-ring-a{stroke:#aa91ff;stroke-width:1.4;stroke-dasharray:100 43 24 110;opacity:.85}.tm-ring-b{stroke:#f2e4ff;stroke-width:1;stroke-dasharray:26 115 13 120}
+.tm-wave.w1{animation-duration:4s}.tm-wave.w2{animation-duration:6s}.gd-timer:not(.run) .tm-wave{animation-duration:12s}
+.tm-orbe-dig,.tm-sol-digits{position:absolute;bottom:29px;left:0;right:0;z-index:5;color:#f4edff!important;display:flex;flex-direction:column;align-items:center;gap:4px;text-shadow:0 3px 16px #0006}
+.tm-orbe-dig b,.tm-sol-digits b{font:700 clamp(36px,4.2vw,54px)/1 var(--disp,system-ui)!important;letter-spacing:-.06em!important;color:#f8f5ff!important;font-variant-numeric:tabular-nums}
+.tm-orbe-dig small,.tm-sol-digits small{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.72}
+.tm-sol{background:#1b1428;place-items:stretch}
+.tm-sky{background:linear-gradient(180deg,#171a3d 0%,#6d4564 34%,#f5a96b 66%,#5a2b3d 100%);transition:none}
+.tm-sun{width:124px;height:124px;margin-left:-62px;top:calc(10% + (1 - var(--f)) * 45%);background:linear-gradient(180deg,#fff2ba,#ffb467 52%,#fb7465);filter:none;box-shadow:0 0 28px #ffad6177,0 0 75px #ef795b44;animation:r15Sun 7s ease-in-out infinite}
+.tm-sun-glow{background:radial-gradient(circle,#ffd08b55,transparent 66%);filter:none;animation:r15Glow 6s ease-in-out infinite}
+.tm-horizon{top:55%;bottom:0;background:linear-gradient(158deg,transparent 12%,#3d2945 12.4% 29%,transparent 29.4%),linear-gradient(204deg,transparent 22%,#593546 22.5% 46%,transparent 46.4%),linear-gradient(172deg,transparent 43%,#2f223a 43.5% 58%,#181827 58.5%);z-index:2;filter:none}
+.tm-sol .tm-water{position:absolute;top:66%;bottom:0;left:0;right:0;z-index:3;background:repeating-linear-gradient(0deg,transparent 0 10px,#f3b36a16 11px 12px,transparent 13px 19px);mask-image:linear-gradient(90deg,transparent 8%,#000 48%,transparent 92%);animation:r15Shimmer 7s ease-in-out infinite}
+.tm-sol .tm-clouds{position:absolute;inset:0;z-index:1;opacity:.5;background:radial-gradient(ellipse 54px 1px at 20% 30%,#ffe6cf,transparent),radial-gradient(ellipse 83px 2px at 75% 42%,#ffe6cf,transparent),radial-gradient(ellipse 120px 2px at 56% 58%,#ffb9a0,transparent);animation:r15Cloud 18s ease-in-out infinite alternate}
+.tm-sol-digits{color:#ffeddc!important}.tm-sol-digits b{color:#ffeddc!important}
+.tm-dial{background:radial-gradient(ellipse at 50% 35%,#27352e,#111a18 65%,#0a110e)!important}
+.tm-plate{width:min(230px,90%);background:linear-gradient(150deg,#38443d,#171e1a)!important;border:1px solid #ffffff23;box-shadow:0 15px 30px #0007,inset 0 1px 0 #fff3!important;padding:23px 18px 18px;border-radius:27px;margin-top:18px;gap:15px}
+.tm-plate:before{content:'';position:absolute;inset:12px;border-radius:20px;border:1px solid #ffffff0f;pointer-events:none}
+.tm-knob{width:133px;height:133px;outline-offset:9px}
+.tm-knob:before{content:'';position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(var(--tm-ac2) calc(var(--f)*1turn),#ffffff10 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px));transform:rotate(calc(-1 * var(--a)));opacity:.86;pointer-events:none}
+.tm-knob-ridge{background:repeating-conic-gradient(#202b23 0 3deg,#47534b 3.4deg 5.5deg);box-shadow:0 10px 18px -6px #000d}
+.tm-knob-cap{background:conic-gradient(from 45deg,#24352d,#5c7161,#24352d,#111b15,#24352d);inset:13px;box-shadow:inset 0 1px 3px #fff5,inset 0 -3px 6px #000b}
+.tm-knob-mark{background:#d9ffb9;box-shadow:0 0 9px #b8ffa0}
+.tm-led.on{background:#b8ffa0;box-shadow:0 0 10px #b8ffa0;animation:r15Glow 1.4s ease-in-out infinite}
+.tm-dial-dig span{background:#0f1b14!important;color:#c9ffa8!important;box-shadow:inset 0 1px 8px #0009;font-size:33px;letter-spacing:-.06em}
+.tm-dial-dig em{color:#a2c7a2}
+.tm-progress{position:absolute;bottom:10px;left:18px;right:18px;z-index:6;height:3px;background:#ffffff24;border-radius:9px;overflow:hidden}
+.tm-progress i{display:block;height:100%;width:100%;background:var(--tm-ac2);transform-origin:left;transform:scaleX(var(--f));transition:transform .25s linear;border-radius:9px}
+.tm-side{gap:15px;align-content:center}.tm-label{font-size:clamp(23px,2.5vw,32px);letter-spacing:-.045em}.tm-head small{font-size:12px}
+.tm-presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tm-presets button{padding:10px 11px;min-height:48px;border-radius:13px;box-shadow:0 1px 0 #ffffff0a inset}.tm-presets button:last-child{grid-column:1/-1}
+.tm-presets button.on{box-shadow:inset 2px 0 0 var(--tm-ac),0 6px 15px -12px var(--tm-ac)}
+.tm-adj>button,.tm-min{height:36px}.tm-go{flex:1;justify-content:center;height:48px;border-radius:14px;color:#14111c;background:var(--tm-ac2);box-shadow:0 7px 16px -9px var(--tm-ac)}.tm-play{border-left-color:currentColor}.tm-pause{border-left-color:currentColor;border-right-color:currentColor}
+.tm-snd label{min-width:0}.tm-snd .input{min-width:96px;max-width:160px}
+.tm-foot{padding-top:13px}
+.tma-card.th-dial{--tm-ac:#6faf5e;--tm-ac2:#d7ffb6}
+.tma-card.th-sol .tma-burst{animation:r15Sun 4s ease-in-out infinite}.tma-card.th-dial .tma-orb{border-radius:16px;animation:r15Glow .8s ease-in-out infinite}.tma-card.th-dial .tma-burst{display:none}
+@keyframes r15Float{50%{transform:translateY(-8px)}}@keyframes r15Twinkle{50%{opacity:.3}}@keyframes r15Sun{50%{transform:scale(1.035)}}@keyframes r15Glow{50%{opacity:.58}}@keyframes r15Shimmer{50%{opacity:.35;transform:scaleX(.72)}}@keyframes r15Cloud{to{transform:translateX(12px)}}
+@media(min-width:1181px) and (max-width:1450px){#restPanel .gd-timer{grid-column:1/-1;grid-row:auto}.tm-body{grid-template-columns:minmax(270px,.85fr) minmax(0,1.15fr)}.tm-presets{grid-template-columns:repeat(3,minmax(0,1fr))}.tm-presets button:last-child{grid-column:auto}}
+@media(max-width:1180px){#restPanel .gd-timer{grid-column:1/-1;grid-row:auto}.tm-presets{grid-template-columns:repeat(3,minmax(0,1fr))}.tm-presets button:last-child{grid-column:auto}}
+@media(max-width:640px){#restPanel .gd-timer{padding:14px;gap:13px!important}.gd-grid{gap:12px}.gd-timer .gd-wh{flex-wrap:wrap}.tm-themes{width:100%}.tm-themes button{padding:0 8px}.tm-body{grid-template-columns:1fr;gap:16px}.tm-stage{min-height:300px}.tm-orb-wrap{width:190px}.tm-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.tm-presets button:last-child{grid-column:1/-1}.tm-sol-digits b,.tm-orbe-dig b{font-size:42px!important}}
+@media(prefers-reduced-motion:reduce){#restPanel .gd-w,#restPanel .gd-w *,.tma-card,.tma-card *{animation:none!important;transition:none!important}}
+
+
+/* hero layout: never compress the timer into a narrow gadget column */
+#restPanel .gd-grid .gd-timer{grid-column:1/-1;grid-row:auto;order:-1}
+@media(min-width:641px){#restPanel .gd-timer .tm-body{grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr)}#restPanel .gd-timer .tm-presets{grid-template-columns:repeat(3,minmax(0,1fr))}#restPanel .gd-timer .tm-presets button:last-child{grid-column:auto}}
+@media(min-width:1000px){#restPanel .gd-timer .tm-body{grid-template-columns:minmax(300px,.78fr) minmax(0,1.22fr)}#restPanel .gd-timer .tm-presets{grid-template-columns:repeat(5,minmax(0,1fr))}#restPanel .gd-timer .tm-stage{min-height:322px}.tm-side{gap:18px}.tm-presets button{padding:10px 9px}}
+.gd-weather-icon{display:inline-block;width:32px;height:32px;object-fit:contain;vertical-align:middle}.wx-t .gd-weather-icon{width:35px;height:35px;margin-left:-3px}.gd-fc .gd-weather-icon{width:29px;height:29px}
+@media(prefers-reduced-motion:reduce){.gd-weather-icon{display:none}}
+
 </style>
 </head>
 <body>
@@ -3751,7 +3832,7 @@ function unflat(f){let ids=[];try{ids=JSON.parse(f.po||'[]')}catch(e){}Object.ke
 /* junta dois estados: em cada campo vence a alteração mais recente; empate = a (local) */
 function mergeSt(a,b){const fa=flat(a),fb=flat(b),ka=a.kt||{},kb=b.kt||{},f={},kt={};
  new Set([...Object.keys(fa),...Object.keys(fb),...Object.keys(ka),...Object.keys(kb)]).forEach(k=>{const ta=ka[k]||0,tb=kb[k]||0,v=tb>ta?fb[k]:fa[k]!==undefined||ta?fa[k]:fb[k];if(v!==undefined)f[k]=v;const t=Math.max(ta,tb);if(t)kt[k]=t});
- return Object.assign(unflat(f),{kt,seedV:Math.max(a.seedV||0,b.seedV||0)})}
+ const out=Object.assign(unflat(f),{kt,seedV:Math.max(a.seedV||0,b.seedV||0)});if(Array.isArray(a.cfg&&a.cfg.log)||Array.isArray(b.cfg&&b.cfg.log))out.cfg.log=lgMergeLogs(a.cfg&&a.cfg.log,b.cfg&&b.cfg.log);return out}
 /* mesma pessoa em versões diferentes: casa por nome (Dino Paiva = Dino P.) + grupo e usa um único id */
 const nkey=n=>{const w=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\./g,'').trim().split(/\s+/);return w.length<2?w[0]:w[0]+' '+w[w.length-1][0]};
 function alignIds(base,o){const ids=new Set(o.people.map(p=>p.id)),bIds=new Set(base.people.map(p=>p.id)),used=new Set(),map={};
@@ -5560,7 +5641,8 @@ document.addEventListener('submit',e=>{
 });
 
 function scalePack(){return{people:S.people,ov:S.ov||{},cfg:S.cfg||{},comp:normComp(S.comp||{}),seedV:S.seedV||3,kt:S.kt||{},priv:SSV.priv||null,shiftbaseline:SSV.shiftbaseline||null}}
-function scaleSignature(){try{return JSON.stringify(scalePack())}catch(e){return''}}
+function scaleStable(v){return JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)}
+function scaleSignature(){try{return scaleStable(scalePack())}catch(e){return''}}
 function scaleRestore(data){
  const d=data||{};S={people:Array.isArray(d.people)?d.people.map(normPerson):seedPeople(),ov:d.ov&&typeof d.ov==='object'?d.ov:{},cfg:Object.assign({plS:'',plE:''},d.cfg||{}),comp:normComp(d.comp||{v:1,links:{}}),seedV:d.seedV||3,kt:d.kt||{}};
  SSV.priv=d.priv||null;SSV.shiftbaseline=d.shiftbaseline||null;COMP_PUB=normComp(S.comp);
@@ -5575,10 +5657,10 @@ function scaleSubscribeRealtime(){
  const ch=HRS.client.channel('escala-state-live').on('postgres_changes',{event:'UPDATE',schema:'public',table:'scale_state',filter:'id=eq.main'},payload=>{
   const row=payload.new;if(!row||!row.state)return;const before=scaleSignature(),previousSynced=SSV.lastSig,incoming=row.state;
   const remote={people:(incoming.people||[]).map(normPerson),ov:incoming.ov||{},cfg:incoming.cfg||{},comp:normComp(incoming.comp||{}),seedV:incoming.seedV||3,kt:incoming.kt||{}};
-  S=SSV.loaded?mergeSt(S,remote):remote;SSV.version=Number(row.version||SSV.version);SSV.updatedAt=row.updated_at;if(incoming.priv)SSV.priv=incoming.priv;if(incoming.shiftbaseline)SSV.shiftbaseline=incoming.shiftbaseline;
-  const after=scaleSignature();SSV.lastSig=after;
+  S=SSV.loaded&&before!==previousSynced?mergeSt(S,remote):remote;SSV.version=Number(row.version||SSV.version);SSV.updatedAt=row.updated_at;if(incoming.priv)SSV.priv=incoming.priv;if(incoming.shiftbaseline)SSV.shiftbaseline=incoming.shiftbaseline;
+  const after=scaleSignature();SSV.lastSig=before!==previousSynced?scaleStable({people:remote.people,ov:remote.ov,cfg:remote.cfg,comp:remote.comp,seedV:remote.seedV,kt:remote.kt,priv:SSV.priv||null,shiftbaseline:SSV.shiftbaseline||null}):after;
   if(after!==before){COMP_PUB=normComp(S.comp);TD={mode:'supabase',at:row.updated_at,people:S.people,ov:S.ov,cfg:S.cfg,seedV:S.seedV,kt:S.kt,priv:SSV.priv};rebase();renderAll();queueWeekendShiftChanges(TD);if(RO()&&HRS.profile&&HRS.profile.role==='collaborator')hoursCheckDailyReminder()}
-  if(canManageSchedule()&&after!==previousSynced)scaleCloudSoon();
+  if(canManageSchedule()&&before!==previousSynced&&after!==SSV.lastSig)scaleCloudSoon();
  }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')HRS.scaleChannel=null});
  HRS.scaleChannel=ch;
 }
@@ -5588,10 +5670,10 @@ async function scalePersist(){
  const client=HRS.client;SSV.busy=true;
  try{
   for(let i=0;i<4;i++){
-   const state=scalePack(),expected=SSV.version;
+   const state=JSON.parse(JSON.stringify(scalePack())),expected=SSV.version;
    const u=await client.from('scale_state').update({state,version:expected+1,updated_at:new Date().toISOString(),updated_by:HRS.profile.auth_user_id}).eq('id','main').eq('version',expected).select('version,updated_at').maybeSingle();
    if(u.error)throw u.error;
-   if(u.data){SSV.version=Number(u.data.version);SSV.updatedAt=u.data.updated_at;SSV.lastSig=scaleSignature();syncPill('ok','Escala salva · '+new Date(u.data.updated_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),'Todas as alterações da escala estão salvas e visíveis para a equipe.');return}
+   if(u.data){if(Number(u.data.version)<SSV.version)return;SSV.version=Number(u.data.version);SSV.updatedAt=u.data.updated_at;SSV.lastSig=scaleStable(state);syncPill('ok','Escala salva · '+new Date(u.data.updated_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),'Todas as alterações da escala estão salvas e visíveis para a equipe.');return}
    const latest=await scaleFetch(),inc=latest.state||{},remote={people:(inc.people||[]).map(normPerson),ov:inc.ov||{},cfg:inc.cfg||{},comp:normComp(inc.comp||{}),seedV:inc.seedV||3,kt:inc.kt||{}};
    const before=scaleSignature();S=mergeSt(S,remote);SSV.version=Number(latest.version||SSV.version);SSV.updatedAt=latest.updated_at;if(inc.priv)SSV.priv=inc.priv;if(inc.shiftbaseline)SSV.shiftbaseline=inc.shiftbaseline;
    const changed=scaleSignature()!==before;rebase();renderAll();if(!changed&&i>0)return;
@@ -5673,17 +5755,21 @@ document.addEventListener('click',e=>{
 /* ============ CENTRAL DE NOTIFICAÇÕES + WEB PUSH ============ */
 async function notificationsLoad(){
  if(!hoursSigned())return;
+ const uid=HRS.profile.auth_user_id; if(HRS.notificationLoading){HRS.notifRefreshQueued=true;return}
  HRS.notificationLoading=true;
- try{const r=await HRS.client.from('notifications').select('id,type,title,body,priority,data,created_at,read_at').order('created_at',{ascending:false}).limit(100);if(r.error)throw r.error;const prev=new Set((HRS.notificationRows||[]).map(x=>x.id)),fresh=(r.data||[]).filter(x=>!x.read_at&&!prev.has(x.id));if(HRS.notifOnce&&fresh.length)toast(fresh.length===1?'Novo aviso: '+fresh[0].title:fresh.length+' novos avisos');HRS.notifOnce=true;HRS.notificationRows=r.data||[];HRS.notificationErr=''}
- catch(e){HRS.notificationErr=e.message||'Não foi possível carregar os avisos.'}
- finally{HRS.notificationLoading=false;const n=HRS.notificationRows.filter(x=>!x.read_at).length,b=document.getElementById('notifBadge');if(b){b.textContent=n>99?'99+':String(n);b.hidden=!n}if(V.tab==='notificacoes')renderNotifications()}
+ try{const r=await HRS.client.from('notifications').select('id,type,title,body,priority,data,created_at,read_at').order('created_at',{ascending:false}).limit(100);if(r.error)throw r.error;if(!hoursSigned()||HRS.profile.auth_user_id!==uid)return;const prev=new Set((HRS.notificationRows||[]).map(x=>x.id)),fresh=(r.data||[]).filter(x=>!x.read_at&&!prev.has(x.id));if(HRS.notifOnce&&fresh.length)toast(fresh.length===1?'Novo aviso: '+fresh[0].title:fresh.length+' novos avisos');HRS.notifOnce=true;HRS.notificationRows=r.data||[];HRS.notificationErr=''}
+ catch(e){if(hoursSigned()&&HRS.profile.auth_user_id===uid)HRS.notificationErr=e.message||'Não foi possível carregar os avisos.'}
+ finally{HRS.notificationLoading=false;if(HRS.notifRefreshQueued){HRS.notifRefreshQueued=false;if(hoursSigned())setTimeout(notificationsLoad,120)}if(!hoursSigned()||HRS.profile.auth_user_id!==uid)return;const n=HRS.notificationRows.filter(x=>!x.read_at).length,b=document.getElementById('notifBadge');if(b){b.textContent=n>99?'99+':String(n);b.hidden=!n}if(V.tab==='notificacoes')renderNotifications()}
 }
 async function notificationsInit(){
  if(!hoursSigned())return;await notificationsLoad();
  if(HRS.notificationChannel)try{HRS.client.removeChannel(HRS.notificationChannel)}catch(e){}
  const uid=HRS.profile.auth_user_id;
- HRS.notificationChannel=HRS.client.channel('notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'recipient_user_id=eq.'+uid},()=>notificationsLoad()).subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')HRS.notificationChannel=null});
+ HRS.notificationChannel=HRS.client.channel('notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'recipient_user_id=eq.'+uid},()=>notificationsLoad()).subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')HRS.notifDisconnected=true;else if(st==='SUBSCRIBED')HRS.notifDisconnected=false});
 }
+let nfPollBusy=false;
+async function nfPoll(){if(nfPollBusy||!hoursSigned()||document.hidden)return;nfPollBusy=true;try{if(!HRS.notificationChannel||HRS.notifDisconnected)await notificationsInit();else await notificationsLoad()}catch(e){}finally{nfPollBusy=false}}
+setInterval(nfPoll,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nfPoll()});window.addEventListener('online',nfPoll);
 function notificationDate(v){try{return new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}catch(e){return''}}
 /* ---- Central de avisos ---- */
 const NF={filter:'all',pushKey:undefined,sub:null,checking:false,view:'in',sent:null,sentErr:'',sentLocal:false,open:{},draft:{title:'',body:'',priority:'info',target:'all'}};
@@ -7674,10 +7760,11 @@ function gdIcon(kind,night,size){const s=size||64,sun=`<g class="wi-sun"><circle
  else if(kind==='drizzle'||kind==='rain')g=cloud(0,0,'front')+`<g class="wi-rain${kind==='rain'?' heavy':''}">${[18,28,38,48].map((x,i)=>`<line x1="${x}" y1="44" x2="${x-4}" y2="54" style="animation-delay:${i*.18}s"/>`).join('')}</g>`;
  else if(kind==='storm')g=cloud(0,0,'front dark')+`<path class="wi-bolt" d="M34 40l-8 12h7l-4 10 12-15h-7l4-7z"/>`;else if(kind==='snow')g=cloud(0,0,'front')+`<g class="wi-snow">${[20,32,44].map((x,i)=>`<circle cx="${x}" cy="52" r="2.4" style="animation-delay:${i*.3}s"/>`).join('')}</g>`;
  return`<svg class="wi wi-${kind}" viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true">${g}</svg>`}
+function gdWeatherAsset(kind,night,size=32){const map={sun:night?'clear-night':'clear-day',partly:night?'partly-cloudy-night':'partly-cloudy-day',cloud:'cloudy',fog:'fog',drizzle:'drizzle',rain:'rain',snow:'snow',storm:'thunderstorms'};return RM?gdIcon(kind,night,size):'<img class="gd-weather-icon" src="assets/weather/'+(map[kind]||'cloudy')+'.svg" width="'+size+'" height="'+size+'" alt="" aria-hidden="true">'}
 function gdWxWeekW(){const w=GD.wx;if(!w)return`<section class="gd-w gd-wk7" style="--d:4"><div class="gd-wh"><span>${IC('cal',13)}Previsão da semana</span></div><div class="gd-wx-load"><span class="gd-skel"></span><span class="gd-skel s2"></span><span class="gd-skel"></span></div></section>`;
  const D7=w.daily,lo=Math.min(...D7.temperature_2m_min),hi=Math.max(...D7.temperature_2m_max),rng=Math.max(1,hi-lo),cur=w.current.temperature_2m;
  return`<section class="gd-w gd-wk7" style="--d:4"><div class="gd-wh"><span>${IC('cal',13)}Previsão da semana</span><em>${hEsc(gdLoc().name)}</em></div><ul class="gd-fc">${D7.time.map((t,i)=>{const d=pISO(t),[lab,kind]=WX[D7.weather_code[i]]||['—','cloud'],a=(D7.temperature_2m_min[i]-lo)/rng*100,b=(D7.temperature_2m_max[i]-lo)/rng*100,rain=(D7.precipitation_probability_max||[])[i];
-  return`<li style="--i:${i}"><span class="dd">${i?WD[d.getDay()]:'Hoje'}</span><span class="ic" title="${lab}">${gdIcon(kind,false,26)}</span><span class="rn">${rain!=null&&rain>=20?'<b class="gd-dp"></b>'+rain+'%':''}</span><span class="mn" title="Mínima">${Math.round(D7.temperature_2m_min[i])}°</span><span class="rg" title="Variação do dia: mínima ${Math.round(D7.temperature_2m_min[i])}° → máxima ${Math.round(D7.temperature_2m_max[i])}°${i===0?' · agora '+Math.round(cur)+'°':''}"><i style="left:${a.toFixed(1)}%;width:${Math.max(4,b-a).toFixed(1)}%"></i>${i===0?`<u style="left:${Math.min(100,Math.max(0,(cur-lo)/rng*100)).toFixed(1)}%"></u>`:''}</span><span class="mx" title="Máxima">${Math.round(D7.temperature_2m_max[i])}°</span></li>`}).join('')}</ul><p class="gd-fc-k"><span><i class="k-rg"></i>Barra: da mínima à máxima do dia, na escala de ${Math.round(lo)}° a ${Math.round(hi)}° da semana</span><span><i class="k-now"></i>temperatura agora</span><span><b class="gd-dp"></b>chance de chuva</span></p></section>`}
+  return`<li style="--i:${i}"><span class="dd">${i?WD[d.getDay()]:'Hoje'}</span><span class="ic" title="${lab}">${gdWeatherAsset(kind,false,26)}</span><span class="rn">${rain!=null&&rain>=20?'<b class="gd-dp"></b>'+rain+'%':''}</span><span class="mn" title="Mínima">${Math.round(D7.temperature_2m_min[i])}°</span><span class="rg" title="Variação do dia: mínima ${Math.round(D7.temperature_2m_min[i])}° → máxima ${Math.round(D7.temperature_2m_max[i])}°${i===0?' · agora '+Math.round(cur)+'°':''}"><i style="left:${a.toFixed(1)}%;width:${Math.max(4,b-a).toFixed(1)}%"></i>${i===0?`<u style="left:${Math.min(100,Math.max(0,(cur-lo)/rng*100)).toFixed(1)}%"></u>`:''}</span><span class="mx" title="Máxima">${Math.round(D7.temperature_2m_max[i])}°</span></li>`}).join('')}</ul><p class="gd-fc-k"><span><i class="k-rg"></i>Barra: da mínima à máxima do dia, na escala de ${Math.round(lo)}° a ${Math.round(hi)}° da semana</span><span><i class="k-now"></i>temperatura agora</span><span><b class="gd-dp"></b>chance de chuva</span></p></section>`}
 async function gdLoadWx(force){if(GD.wxBusy)return;const loc=gdLoc(),key='wx3-'+loc.lat.toFixed(2)+','+loc.lon.toFixed(2),c=gdLS(key);if(!force&&c&&Date.now()-c.at<30*60e3){if(!GD.wx||GD.wxKey!==key){GD.wx=c.data;GD.wxKey=key;gdRepaintWx()}return}
  GD.wxBusy=true;GD.wxErr='';try{const u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&hourly=precipitation_probability,weather_code,temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=7';
   const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();GD.wx=data;GD.wxKey=key;gdLS(key,{at:Date.now(),data})}catch(e){GD.wxErr='Não foi possível carregar o clima agora.'}finally{GD.wxBusy=false;gdRepaintWx()}}
@@ -8152,7 +8239,7 @@ PTS.db=false; /* o ponto saiu: nada de consultar a tabela de batidas */
 const TMP=[['Café',15*60,'coffee'],['Almoço',60*60,'coffee'],['Pausa',10*60,'clock'],['Foco',25*60,'star'],['Alongar',5*60,'sun']];
 const TMS={radar:'Radar',sinos:'Sinos',cristal:'Cristal',marimba:'Marimba',alvorada:'Alvorada',pulso:'Pulso'};
 const TMT={orbe:'Orbe',sol:'Pôr do sol',dial:'Dial'};
-function tmGet(){const t=gdLS('tm')||{};return Object.assign({dur:15*60,end:0,left:15*60,run:false,label:'Café',theme:'orbe',snd:'radar'},t)}
+function tmGet(){const t=gdLS('tm')||{};const v=Object.assign({dur:15*60,end:0,left:15*60,run:false,label:'Café',theme:'orbe',snd:'radar'},t);if(!Object.prototype.hasOwnProperty.call(TMT,v.theme))v.theme='orbe';if(!Number.isFinite(v.dur)||v.dur<60||v.dur>36000)v.dur=900;if(!Number.isFinite(v.left))v.left=v.dur;if(!Number.isFinite(v.end))v.run=false;return v}
 function tmSet(fn){const t=tmGet();fn(t);gdLS('tm',t);return t}
 function tmLeft(t){t=t||tmGet();return t.run?Math.max(0,(t.end-Date.now())/1000):Math.max(0,t.left)}
 function tmFmt(s){s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+pad(m)+':'+pad(x):pad(m)+':'+pad(x)}
@@ -8175,21 +8262,21 @@ function tmPlay(name,loop){const ac=tmCtx();if(!ac)return()=>{};const syn=TMSYN[
  const go=()=>{if(stop)return;const len=syn(ac,ac.currentTime+.03);n++;if(loop&&n<30)timer=setTimeout(go,(len+.5)*1000)};go();return()=>{stop=true;clearTimeout(timer)}}
 
 /* ---- visual ---- */
-function tmStage(t,left){const f=t.dur?Math.max(0,Math.min(1,left/t.dur)):0,th=t.theme;
- if(th==='sol')return`<div class="tm-stage tm-sol" style="--f:${f.toFixed(3)}"><div class="tm-sky"></div><div class="tm-sun"></div><div class="tm-sun-glow"></div><div class="tm-horizon"></div><div class="tm-sol-digits"><b id="tmDigits">${tmFmt(left)}</b><small>restam</small></div></div>`;
- if(th==='dial'){const ang=(1-f)*360;return`<div class="tm-stage tm-dial" style="--f:${f.toFixed(3)}"><div class="tm-plate"><span class="tm-led${t.run?' on':''}"></span><div class="tm-knob" id="tmKnob" role="slider" tabindex="0" aria-label="Girar para escolher os minutos" aria-valuemin="1" aria-valuemax="60" aria-valuenow="${Math.round(t.dur/60)}" style="--a:${ang.toFixed(1)}deg"><i class="tm-knob-ridge"></i><i class="tm-knob-cap"></i><i class="tm-knob-mark"></i></div>
-  <div class="tm-dial-dig"><span id="tmDM">${pad(Math.floor(left/60))}</span><em>:</em><span id="tmDS">${pad(Math.ceil(left)%60)}</span></div></div></div>`}
+function tmStage(t,left){const f=t.dur?Math.max(0,Math.min(1,left/t.dur)):0,th=t.theme,caption='<div class="tm-scene-caption"><span>'+({orbe:'Orbe',sol:'Pôr do sol',dial:'Dial'}[th]||'Orbe')+'</span><span>'+(t.run?'Em andamento':left<t.dur&&left>0?'Pausado':'Timer')+'</span></div>',progress='<div class="tm-progress" aria-hidden="true"><i></i></div>';
+ if(th==='sol')return`<div class="tm-stage tm-sol" style="--f:${f.toFixed(3)}">${caption}<div class="tm-sky"></div><div class="tm-clouds"></div><div class="tm-sun"></div><div class="tm-sun-glow"></div><div class="tm-horizon"></div><div class="tm-water"></div><div class="tm-sol-digits"><b id="tmDigits">${tmFmt(left)}</b><small>tempo restante</small></div>${progress}</div>`;
+ if(th==='dial'){const ang=(1-f)*360;return`<div class="tm-stage tm-dial" style="--f:${f.toFixed(3)}">${caption}<div class="tm-plate"><span class="tm-led${t.run?' on':''}"></span><div class="tm-knob" id="tmKnob" role="slider" tabindex="0" aria-label="Girar para escolher os minutos" aria-valuemin="1" aria-valuemax="60" aria-valuenow="${Math.round(t.dur/60)}" style="--a:${ang.toFixed(1)}deg"><i class="tm-knob-ridge"></i><i class="tm-knob-cap"></i><i class="tm-knob-mark"></i></div>
+  <div class="tm-dial-dig"><span id="tmDM">${pad(Math.floor(Math.ceil(left)/60))}</span><em>:</em><span id="tmDS">${pad(Math.ceil(left)%60)}</span></div></div>${progress}</div>`}
  const lv=(1-f)*100; /* orbe: o líquido desce conforme o tempo passa */
- return`<div class="tm-stage tm-orbe" style="--f:${f.toFixed(3)}"><div class="tm-orb-wrap"><svg viewBox="0 0 200 200" class="tm-orb" aria-hidden="true"><defs><clipPath id="tmClip"><circle cx="100" cy="100" r="74"/></clipPath><radialGradient id="tmGlass" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#e9e3ff" stop-opacity=".55"/><stop offset="1" stop-color="#b9a8ff" stop-opacity=".35"/></radialGradient><linearGradient id="tmLiq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b7bff"/><stop offset="1" stop-color="#4b3bd9"/></linearGradient></defs>
+ return`<div class="tm-stage tm-orbe" style="--f:${f.toFixed(3)}">${caption}<div class="tm-orb-wrap"><svg viewBox="0 0 200 200" class="tm-orb" aria-hidden="true"><defs><clipPath id="tmClip"><circle cx="100" cy="100" r="74"/></clipPath><radialGradient id="tmGlass" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#e9e3ff" stop-opacity=".55"/><stop offset="1" stop-color="#b9a8ff" stop-opacity=".35"/></radialGradient><linearGradient id="tmLiq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b7ff"/><stop offset="1" stop-color="#5b35dc"/></linearGradient></defs>
   <circle cx="100" cy="100" r="92" class="tm-ring-a"/><circle cx="100" cy="100" r="86" class="tm-ring-b"/>
   <circle cx="100" cy="100" r="74" fill="url(#tmGlass)"/>
   <g clip-path="url(#tmClip)"><g class="tm-liq" id="tmLiq" style="transform:translateY(${(26+lv*1.48).toFixed(1)}px)"><path class="tm-wave w1" d="M-200 30 Q-175 18 -150 30 T-100 30 T-50 30 T0 30 T50 30 T100 30 T150 30 T200 30 T250 30 T300 30 T350 30 T400 30 V260 H-200Z" fill="url(#tmLiq)"/><path class="tm-wave w2" d="M-200 34 Q-170 24 -140 34 T-80 34 T-20 34 T40 34 T100 34 T160 34 T220 34 T280 34 T340 34 T400 34 V260 H-200Z" fill="#7a5cff" opacity=".55"/></g></g>
-  <ellipse cx="78" cy="66" rx="26" ry="14" fill="#fff" opacity=".55" transform="rotate(-28 78 66)"/><circle cx="100" cy="100" r="74" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg></div>
-  <div class="tm-orbe-dig"><b id="tmDigits">${tmFmt(left)}</b></div></div>`}
+  <ellipse cx="78" cy="66" rx="24" ry="8" fill="#fff" opacity=".42" transform="rotate(-28 78 66)"/><circle cx="100" cy="100" r="74" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg></div>
+  <div class="tm-orbe-dig"><b id="tmDigits">${tmFmt(left)}</b><small>tempo restante</small></div>${progress}</div>`}
 function gdTimerW(p){const t=tmGet(),left=tmLeft(t),run=t.run,al=gdOpt('alarm',true),pre=gdOpt('pre',true);
  const pres=TMP.slice();const x=p?gdDay(p,today()):null;if(x&&x.br){const L=x.br.b-x.br.a;pres[1]=['Almoço',L*60,'coffee']}
  return`<section class="gd-w gd-timer th-${t.theme}${run?' run':''}${!run&&left<t.dur&&left>0?' paused':''}" style="--d:1">
- <div class="gd-wh"><span>${IC('clock',13)}Timer</span><div class="tm-themes" role="group" aria-label="Estilo do timer">${Object.entries(TMT).map(([k,l])=>`<button type="button" data-tm-theme="${k}"${t.theme===k?' class="on"':''}>${l}</button>`).join('')}</div></div>
+ <div class="gd-wh"><span>${IC('clock',13)}Timer</span><div class="tm-themes" role="group" aria-label="Estilo do timer">${Object.entries(TMT).map(([k,l])=>`<button type="button" data-tm-theme="${k}" aria-pressed="${t.theme===k}"${t.theme===k?' class="on"':''}>${l}</button>`).join('')}</div></div>
  <div class="tm-body">${tmStage(t,left)}
   <div class="tm-side">
    <div class="tm-head"><input class="tm-label" data-tm-label value="${hEsc(t.label||'')}" maxlength="24" aria-label="Nome do timer" placeholder="Nome do timer"><small id="tmEnd">${run?'termina às '+tmEndLabel(t):left>0&&left<t.dur?'pausado · faltam '+tmFmt(left):'duração de '+gdDur(Math.round(t.dur/60))}</small></div>
@@ -8224,7 +8311,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
  if(!t.closest('.gd-timer'))return;
  if(x=t.closest('[data-tm-theme]')){tmSet(s=>s.theme=x.dataset.tmTheme);return tmRepaint()}
  if(x=t.closest('[data-tm-pre]')){tmSetDur(+x.dataset.tmPre,x.dataset.tmLab);return}
- if(x=t.closest('[data-tm-add]')){const s=tmGet(),d=+x.dataset.tmAdd;if(s.run){tmSet(z=>{z.end+=d*1000;z.dur=Math.max(60,z.dur+d)});return tmRepaint()}return tmSetDur(s.dur+d)}
+ if(x=t.closest('[data-tm-add]')){const s=tmGet(),d=+x.dataset.tmAdd;if(s.run){tmSet(z=>{const next=Math.max(60,Math.min(36000,z.dur+d)),delta=next-z.dur;z.end+=delta*1000;z.dur=next});return tmRepaint()}return tmSetDur(s.dur+d)}
  if(t.closest('[data-tm-go]'))return tmGet().run?tmPause():tmStart();
  if(t.closest('[data-tm-reset]')){tmSet(s=>{s.run=false;s.left=s.dur});return tmRepaint()}
  if(t.closest('[data-tm-try]')){TMD.prev&&TMD.prev();TMD.prev=tmPlay(tmGet().snd,false);return}});
@@ -8269,7 +8356,7 @@ function gdWxNowW(){const w=GD.wx,loc=gdLoc();if(!w)return`<section class="gd-w 
  const c=w.current,[lab,kind]=WX[c.weather_code]||['—','cloud'],night=c.is_day===0,dmax=w.daily.temperature_2m_max[0],dmin=w.daily.temperature_2m_min[0],rain=w.daily.precipitation_probability_max?w.daily.precipitation_probability_max[0]:null;
  return`<section class="gd-w gd-wx wx2 k-${kind}${night?' night':''}" style="--d:2"><div class="wx-sky" aria-hidden="true"><i class="wx-b1"></i><i class="wx-b2"></i><i class="wx-b3"></i></div>
  <div class="gd-wh"><span>${IC('sun',13)}Clima</span><button type="button" class="gd-loc" data-gd-loc title="Trocar cidade">${hEsc(loc.name)}${IC('down',11)}</button></div>
- <div class="wx-hero"><div class="wx-t"><b data-gd-count="${Math.round(c.temperature_2m)}">${Math.round(c.temperature_2m)}°</b><span>${lab}</span><small>máx ${Math.round(dmax)}° · mín ${Math.round(dmin)}°</small></div><div class="wx-mascot">${wxBlob(kind,night)}</div></div>
+ <div class="wx-hero"><div class="wx-t"><b data-gd-count="${Math.round(c.temperature_2m)}">${Math.round(c.temperature_2m)}°</b><span>${gdWeatherAsset(kind,night,35)}${lab}</span><small>máx ${Math.round(dmax)}° · mín ${Math.round(dmin)}°</small></div><div class="wx-mascot">${wxBlob(kind,night)}</div></div>
  ${wxCurve(w)}
  <div class="wx-chips"><span><small>Sensação</small><b>${Math.round(c.apparent_temperature)}°</b></span><span><small>Umidade</small><b>${c.relative_humidity_2m}%</b></span><span><small>Vento</small><b>${Math.round(c.wind_speed_10m)}<em>km/h</em></b></span>${rain!=null?`<span><small>Chuva</small><b>${rain}%</b></span>`:''}</div></section>`}
 
@@ -8287,6 +8374,7 @@ try{V.fx=sessionStorage.getItem('esc-fx')||''}catch(e){V.fx=''}
 
 /* ============ RODADA 14 · registro de alterações (quem alterou e o quê) ============ */
 const LG_MAX=120;
+function lgMergeLogs(a,b){const m=new Map();for(const e of [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])]){if(!e||!e.t)continue;const k=e.id||[e.uid,e.t,e.m].join('|'),old=m.get(k);if(!old||Date.parse(e.t)>=Date.parse(old.t))m.set(k,e)}return [...m.values()].sort((x,y)=>Date.parse(x.t)-Date.parse(y.t)||String(x.id||'').localeCompare(String(y.id||''))).slice(-120)}
 function lgList(){const l=S.cfg&&Array.isArray(S.cfg.log)?S.cfg.log:[];return l}
 function lgMe(){return(HRS.profile&&(HRS.profile.display_name||'').trim())||(typeof momMyName==='function'?momMyName():'')||'Gestão'}
 function lgSnap(){return{ov:Object.assign({},S.ov),pp:Object.fromEntries(S.people.map(p=>[p.id,JSON.stringify(p)]))}}
@@ -8296,7 +8384,7 @@ function lgDiff(b){const ch=[],ps=new Set();const keys=new Set([...Object.keys(b
  Object.keys(b.pp).forEach(id=>{if(!S.people.some(p=>p.id===id)){ps.add(id);ch.push({p:id,f:'del'})}});
  ch.sort((x,y)=>(x.d||'')<(y.d||'')?-1:1);return{ch,ps:[...ps]}}
 function lgHistoryChange(snap,logs,msg){S.cfg=S.cfg||{};S.cfg.log=logs;try{const d=lgDiff(snap);if(d.ch.length)lgPush({t:new Date().toISOString(),by:lgMe(),uid:HRS.profile&&HRS.profile.auth_user_id||'',m:msg,ch:d.ch,ps:d.ps,n:d.ch.length})}catch(e){}}
-function lgPush(e,merge){S.cfg=S.cfg||{};const L=Array.isArray(S.cfg.log)?S.cfg.log:(S.cfg.log=[]);const last=L[L.length-1];
+function lgPush(e,merge){e.id=e.id||((globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():e.uid+'-'+Date.now()+'-'+Math.random().toString(36).slice(2));S.cfg=S.cfg||{};const L=Array.isArray(S.cfg.log)?S.cfg.log:(S.cfg.log=[]);const last=L[L.length-1];
  if(merge&&last&&last.q&&last.uid===e.uid&&Date.now()-Date.parse(last.t)<120e3){const seen=new Set(last.ch.map(c=>c.p+'|'+c.d+'|'+c.f));e.ch.forEach(c=>{const k=c.p+'|'+c.d+'|'+c.f;if(!seen.has(k)){last.ch.push(c);seen.add(k)}else{const o=last.ch.find(x=>x.p+'|'+x.d+'|'+x.f===k);if(o)o.b=c.b}});last.ps=[...new Set(last.ps.concat(e.ps))];last.n=last.ch.length;last.t=e.t;last.ch=last.ch.slice(-25);return}
  e.ch=e.ch.slice(0,25);L.push(e);if(L.length>LG_MAX)L.splice(0,L.length-LG_MAX)}
 (function(){const _c=commit;commit=function(fn,msg,undoable){if(RO())return _c.apply(this,arguments);const snap=lgSnap();const wrapped=function(){fn();try{const d=lgDiff(snap);if(d.ch.length)lgPush({t:new Date().toISOString(),by:lgMe(),uid:HRS.profile&&HRS.profile.auth_user_id||'',m:String(msg||'').replace(/<[^>]+>/g,'').slice(0,160),ch:d.ch,ps:d.ps,n:d.ch.length})}catch(e){}};return _c.call(this,wrapped,msg,undoable)};
@@ -8318,7 +8406,7 @@ function lgSummary(e,pid){const L=(e.ch||[]).filter(c=>!pid||c.p===pid);return L
 /* card no Avisos */
 function lgCard(){const mgr=canManageSchedule()||canManageHours(),me=momMe();const L=(mgr?lgList():lgFor(me)).slice(-12).reverse();if(!mgr&&!me)return'';
  return`<section class="card nt-card lg-history-card"><div class="nt-card-h"><span class="nt-ic">${IC('edit',16)}</span><div><b>${mgr?'Registro de alterações':'Alterações na sua escala'}</b><small>${mgr?'Quem mudou o quê na escala':'Quem alterou e o que mudou'}</small></div></div>
- ${L.length?`<ol class="lg-list">${L.map((e,i)=>`<li style="--i:${i}"><span class="lg-av">${hEsc((e.by||'?').trim().slice(0,1).toUpperCase())}</span><div><b>${hEsc(e.by||'Gestão')}</b><small>${lgWhen(e.t)}${e.n>1?' · '+e.n+' mudanças':''}</small><p>${hEsc(lgSummary(e,mgr?null:me))}</p></div></li>`).join('')}</ol>`:'<p class="lg-empty">Nenhuma alteração registrada ainda. A partir de agora, cada mudança na escala fica aqui, com quem fez e o que mudou.</p>'}</section>`}
+ ${L.length?`<ol class="lg-list">${L.map((e,i)=>`<li style="--i:${i}"><span class="lg-av">${hEsc((e.by||'?').trim().slice(0,1).toUpperCase())}</span><div><b>${hEsc(e.by||'Gestão')}</b><small>${lgWhen(e.t)}${(mgr?e.n:(e.ch||[]).filter(c=>c.p===me).length)>1?' · '+(mgr?e.n:(e.ch||[]).filter(c=>c.p===me).length)+' mudanças':''}</small><p>${hEsc(lgSummary(e,mgr?null:me))}</p></div></li>`).join('')}</ol>`:'<p class="lg-empty">Nenhuma alteração registrada ainda. A partir de agora, cada mudança na escala fica aqui, com quem fez e o que mudou.</p>'}</section>`}
 (function(){const _r=renderNotifications;renderNotifications=function(){const o=_r.apply(this,arguments);try{const side=document.querySelector('#notificationsPanel .nt-side');if(side&&!side.querySelector('.lg-history-card'))side.insertAdjacentHTML('afterbegin',lgCard());lgEnrich()}catch(e){}return o}})();
 /* avisos de mudança na escala ganham "alterado por" */
 function lgBody(n){const b=String(n.body||'');return n.data&&n.data.changed_by?b.split('\nAlterado por ')[0]:b}
