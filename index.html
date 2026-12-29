@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8">
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><script id="orbitSource" async src="./motion/orbit.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Escala 5×2 · Videografismo</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -3509,10 +3509,128 @@ main .card{border-radius:var(--r-card)}
  .gx .tm-p button{min-width:64px;flex:1 0 64px}
 }
 @media(max-height:540px) and (orientation:landscape){.topbar{position:relative}#tw{max-height:80dvh}.modal,.modal.wide{max-height:94dvh}}
+/* Órbita 5×2 */
+.hf-mark{display:grid;place-items:center;position:relative;pointer-events:none;width:min(460px,94vw);aspect-ratio:45/22}
+.hf-mark>*{grid-area:1/1}.hf-mark canvas{display:block;width:100%;height:auto;opacity:0}
+.hf-mark canvas.ready{opacity:1}.hf-mark img{width:23%;border-radius:25%}.hf-mark canvas.ready+img{display:none}
+#boot{background:radial-gradient(ellipse at 50% 48%,#1a1a2a,#0b0c10 66%);overflow:auto}
+#boot .boot-in{gap:10px}.boot-in .hf-mark{width:min(510px,94vw,84vh)}#boot .boot-bar{margin-top:12px}
+#accessMotion{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:radial-gradient(ellipse at center,#201b36,#090a0f 68%);overflow:hidden;animation:escReveal 1s linear both}
+@keyframes escReveal{0%,68%{opacity:1}86%{opacity:.86}100%{opacity:0}}
+.login{overflow-x:hidden;align-items:safe center}
+.login-shell{min-height:0}.login-story .hf-mark{width:min(100%,55vh,500px);margin:18px auto 0 0;animation:loginRise .85s .12s both}
+.login-story h1>span{display:block}
+.login-story .login-points{margin-top:20px}
+.login-story .login-points span{font-size:12px}
+.login-story>p{line-height:1.55}
+.login:after{display:none}
+@media(max-width:850px){.login-story .hf-mark{margin:4px auto;width:min(60vw,28vh,260px)}.login .login-points,.login-story>p{display:none}.login-story h1>span{display:inline}.login .login-shell{padding-block:0}.login-overline{margin-bottom:8px}.login .login-story h1{font-size:clamp(24px,6.8vw,37px)}}
+@media(max-height:720px) and (min-width:851px){.login .login-points{display:none}.login-story .hf-mark{width:min(430px,90%,60vh)}}
+@media(max-height:650px) and (max-width:850px){.login .login-story h1,.login .login-overline{display:none}.login-story .hf-mark{width:164px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){.hf-mark,#boot .boot-in,#boot .boot-bar:after,.login *{animation:none!important;transition:none!important}.login-story h1 .lw{opacity:1!important;transform:none!important}}
+/* Ações com texto */
+:root{--action-y:10px;--action-x:18px;--action-h:40px}
+.btn:not(.btn-icon):not(.tab):not(:where(#legBtn,.wknav *)){
+ min-height:var(--action-h);height:auto;padding:var(--action-y) var(--action-x);gap:8px;line-height:1.28}
+.btn-sm,.monthnav,.mfoot{--action-y:8px;--action-x:14px;--action-h:36px}
+.lg-form .btn,.xc-b .btns .btn{--action-y:11px;--action-x:20px;--action-h:42px}
+.btn .i{flex:none}
+@media(pointer:coarse){.btn:not(.btn-icon){--action-h:44px}}
+/* Compensações */
+.modal.cpx{width:min(1220px,calc(100vw - 36px));font-variant-numeric:tabular-nums;--pad-c:24px;--soft-c:color-mix(in srgb,var(--s2) 54%,var(--s1))}
+.cpx .cpx-head{padding:20px var(--pad-c) 0}
+.cpx-head h2{font-size:clamp(20px,2.3vw,26px)}
+.cpx .cpx-head p{font-size:13.5px;color:var(--mu);line-height:1.45}
+.cpx .cpx-kpis{padding:16px var(--pad-c) 0;gap:10px}
+.cpx .cpx-kpis>div{min-height:74px;gap:3px 14px;border-radius:15px;background:var(--soft-c);align-content:center}
+.cpx .cpx-kpis>div:first-child{background:linear-gradient(115deg,var(--ac-soft),var(--soft-c));border-color:color-mix(in srgb,var(--ac-ink) 30%,var(--ln))}
+.cpx .cpx-kpis>div:first-child b{color:var(--ac-ink)}
+.cpx .cpx-kpis .ok b{color:var(--ok-tx)}
+.cpx .cpx-kpis small,.cpx .cpx-yc small,.cpx .cpx-team header span,.cpx .cpx-yc.n em{color:var(--mu);font-size:12px;letter-spacing:0}
+.cpx .cpx-tabs{padding:12px var(--pad-c) 0;gap:6px;overflow-x:auto;flex-shrink:0}
+.cpx-tabs button{flex:none;white-space:nowrap}
+.cpx .cpx-body{padding:16px var(--pad-c) 22px;scrollbar-gutter:stable;overscroll-behavior:contain}
+.cpx .cpx-cfg{grid-template-columns:minmax(0,1fr) 130px auto;background:var(--soft-c);padding:14px 16px;gap:18px}
+.cpx .cpx-cfg>div:nth-child(3){display:none}
+.cpx .cpx-cfg small{color:var(--mu);font-size:12px;letter-spacing:0}
+.cpx .cp-chip{min-height:34px;height:auto;padding:7px 11px;border-radius:11px;white-space:normal;font-size:12px;cursor:pointer}
+.cpx .cp-chip.on{color:var(--tx);background:var(--ac-soft);border-color:color-mix(in srgb,var(--ac-ink) 32%,var(--ln))}
+.cpx .cp-chip input{accent-color:var(--ac-ink);flex:none}
+.cp-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 14px;margin:4px 0 12px}
+.cp-title b{font:700 16px var(--disp);letter-spacing:-.02em}.cp-title span{font-size:12.5px;color:var(--mu)}
+.cpx .cpx-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.cpx .cpx-team{--tone:var(--ac-ink);position:relative;padding:16px;background:linear-gradient(125deg,color-mix(in srgb,var(--tone) 8%,var(--s1)),var(--soft-c) 75%);border:1px solid color-mix(in srgb,var(--tone) 22%,var(--ln));border-radius:16px;display:flex;flex-direction:column;min-width:0}
+.cpx .cpx-team:nth-child(2){--tone:var(--vio-tx)}
+.cpx .cpx-team header{margin:0 0 12px;gap:5px;align-items:flex-start;flex-direction:column}
+.cpx .cpx-team header b{font-size:17px;display:flex;align-items:center;gap:9px;color:var(--tone)}
+.cpx .cpx-names{flex:1;align-content:start;gap:6px;margin-bottom:12px}
+.cpx .cpx-nm{min-height:34px;height:auto;padding:7px 10px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.cpx .cpx-kd{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:6px;margin:0}
+.cpx .cpx-kd span{display:grid;gap:3px;padding:8px 10px;font-size:12px;border-radius:10px}
+.cpx-kd strong{font-size:13px;color:var(--tx)}.cpx-kd .low strong{color:var(--H-tx)}
+.cpx .cpx-yrs{gap:7px}
+.cpx .cpx-yr{background:var(--soft-c);grid-template-columns:minmax(130px,1fr) minmax(143px,1fr) minmax(90px,.58fr) minmax(172px,1fr) minmax(180px,1.3fr);grid-template-areas:"person holidays credits team proposed";align-items:center;gap:12px;padding:15px 16px}
+.cpx .cpx-yr .cpx-pn{display:grid;grid-template-columns:9px minmax(0,1fr);align-items:center;gap:5px 8px}
+.cpx .cpx-yr .cpx-pn small{grid-column:2;padding:0}
+.cpx .cpx-yr .cpx-pn b{white-space:normal;overflow-wrap:anywhere;font-size:14px}
+.cpx .cpx-yc>small{font-weight:600;font-size:12px}
+.cpx .cpx-yc.n b{color:var(--ac-ink);font-size:21px}
+.cpx .cpx-yr.settled .cpx-yc.n b{color:var(--mu)}
+.cpx .cpx-seg{gap:2px;flex-wrap:nowrap;padding:3px;max-width:100%}
+.cpx .cpx-seg button{font-size:12px;height:33px;padding-inline:9px;white-space:nowrap}
+.cpx .cpx-yc .cp-h{margin:0;background:var(--s3);color:var(--tx);font-size:12px;padding:4px 6px}
+.cpx .cpx-yc .cp-d{margin:0;font-size:12px;padding:4px 7px}
+.cpx .cpx-yr em{font-size:11.5px;line-height:1.35}
+.cpx .cpx-foot{padding:12px var(--pad-c);background:var(--s1)}
+.cpx .cp-sum{color:var(--mu)}
+.cpx .cpx-covt{flex-wrap:wrap;gap:4px 12px}
+.cpx .cpx-yr:hover,.cpx .cpx-person:hover{border-color:var(--ln2)}
+@media(max-width:1000px){
+ .modal.cpx{--pad-c:16px}
+ .cpx .cpx-yr{grid-template-columns:1fr 1fr 1fr;grid-template-areas:"person holidays credits" "team proposed proposed"}
+ .cpx .cpx-cfg{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+ .cpx .cpx-cfg>div:first-child{grid-column:1/-1}
+}
+@media(max-width:860px),(max-height:580px){
+ .modal.cpx{display:block;overflow:auto;overscroll-behavior:contain;width:calc(100vw - 18px);max-width:calc(100vw - 18px);max-height:calc(100dvh - 18px)}
+ .cpx .cpx-body{overflow:visible;min-height:0;padding-top:14px}
+ .cpx .cpx-head{flex-wrap:wrap;gap:10px;align-items:start}
+ .cpx .cpx-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .cpx .cpx-foot{position:sticky;bottom:0;z-index:4;gap:8px}
+ .cpx .cpx-tabs button{font-size:12px;padding:0 9px}
+ .cpx .cpx-filters>*{min-width:0;max-width:100%}
+ .cpx .cpx-yr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"person credits" "holidays holidays" "team proposed"}
+ .cpx .cpx-teams{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+ .modal.cpx{--pad-c:12px}
+ .cpx .cpx-kpis>div{min-height:62px;padding:10px;gap:4px 7px;grid-template-columns:auto minmax(0,1fr)}
+ .cpx .cpx-kpis b{grid-row:1;font-size:22px}.cpx .cpx-kpis small{display:block;grid-column:1/-1;font-size:11px}
+ .cpx .cpx-tabs{display:grid;grid-template-columns:1fr 1fr;padding-bottom:8px;gap:4px}
+ .cpx .cpx-tabs button{justify-content:center;height:38px;border-radius:10px;padding:0 3px;background:var(--s2)}
+ .cpx .cpx-tabs button.on{background:var(--ac-soft);color:var(--ac-ink)}.cpx .cpx-tabs button:after{display:none}
+ .cpx .cpx-yr{grid-template-columns:minmax(0,1fr) 90px;grid-template-areas:"person credits" "holidays holidays" "team team" "proposed proposed";padding:14px;gap:12px}
+ .cpx .cpx-yc.wide,.cpx .cpx-yr>.cpx-pn{grid-column:auto;grid-column-start:1}
+ .cpx .cpx-yc.wide{grid-column:1/-1}
+ .cpx .cpx-cfg{padding:12px;gap:10px}.cpx .cpx-cfg input[type=number]{max-width:100%}
+ .cpx .cpx-cfg .btn,.cpx .cpx-foot .btn{font-size:12px;--action-x:10px;white-space:normal}
+ .cpx .cpx-kd{grid-template-columns:repeat(3,minmax(0,1fr))}.cpx .cpx-kd span{padding:7px 4px;text-align:center;font-size:11px}
+ .cpx .cpx-kd strong{font-size:11px}.cpx .cpx-team{padding:12px}
+ .cpx .cpx-foot{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+.cp-clear{color:var(--mu);font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+ .view.on{animation:sectionFade .28s ease-out}
+ @keyframes sectionFade{from{opacity:.45}}
+ .cpx-tabs button.on:after{animation:tabTrace .34s var(--ease)}
+ @keyframes tabTrace{from{transform:scaleX(.15)}}
+ .btn-primary:not(:disabled):hover>.i{animation:iconHop .44s ease}
+ @keyframes iconHop{40%{translate:0 -3px}75%{translate:0 1px}}
+}
 </style>
 </head>
 <body>
-<div id="boot" role="status" aria-label="Carregando Escala 5×2"><div class="boot-in"><div class="boot-logo-scene" aria-hidden="true"><div class="boot-orbit"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i></div><div class="boot-logo-mark"><img src="./icon-192.webp" alt="" width="110" height="110"></div><i class="boot-spark"></i></div><b class="boot-title">Escala 5×2</b><span class="boot-status" id="bootStatus">Preparando sua jornada…</span><div class="boot-bar" aria-hidden="true"></div><button type="button" class="boot-retry" id="bootRetry" hidden>Tentar novamente</button></div></div>
+<div id="boot" role="status" aria-label="Carregando Escala 5×2"><div class="boot-in"><div class="hf-mark" aria-hidden="true"><canvas width="900" height="440"></canvas><img src="./icon-192.webp" alt=""></div><b class="boot-title">Escala 5×2</b><span class="boot-status" id="bootStatus">Preparando sua jornada…</span><div class="boot-bar" aria-hidden="true"></div><button type="button" class="boot-retry" id="bootRetry" hidden>Tentar novamente</button></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M3 9h18M9 9v12"></path></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"></rect><path d="M8 2.5v4M16 2.5v4M3 10h18"></path></symbol>
@@ -4248,7 +4366,7 @@ function applyComp(){const P=compPlan();if(P.blocked)return toast('Vincule as FC
 document.getElementById('mbg').addEventListener('click',e=>{if(!FCA)return;const t=e.target;if(t.closest('[data-fc-cancel]')||t.id==='mbg'){compCloseLink();return}if(t.closest('[data-fc-save]')){const p=S.people.find(x=>x.id===FCA.pid),source=document.getElementById('fcHoliday')?.value,date=FCA.date,existing=FCA.existing;if(!p||!source)return;const credit=compLinkableCredits(p,date).find(r=>r.date===source);if(!credit)return toast('Este crédito já foi vinculado. Atualize a tela e tente novamente.');if(existing&&status(p,pISO(date))!=='FC')return toast('A folga FC foi alterada. Atualize a tela e tente novamente.');if(RO()||FCA.version!==SSV.version||compSourceAt(p,date)||FCA.credits?.find(r=>r.date===source)?.move!==credit.move)return toast('A escala mudou. Reabra a data.');
 if(credit.move&&!confirm('Mover a FC de '+p.name+' de '+dmy(credit.move)+' para '+dmy(date)+'? A data anterior voltará à regra padrão da escala ('+ST[defStatus(p,pISO(credit.move))].l+').'))return;
 FCA=null;commit(()=>{if(credit.move){const key=p.id+'|'+credit.move;delete S.ov[key];lastKeys.add(key)}if(!existing)rawSet(p,pISO(date),'FC');compSetLink(p,source,date,'manual')},p.name+' · FC de '+dm(date)+' vinculada a '+credit.name+' ('+dm(source)+')');compCloseLink();}});
-document.getElementById('mbg').addEventListener('click',e=>{if(!CP)return;const t=e.target;const tb=t.closest('[data-cpt]');if(tb&&!tb.disabled){CP.turma[tb.dataset.cpt]=+tb.dataset.t;return renderComp()}if(t.closest('[data-cpauto]')){compAuto();return renderComp()}if(t.closest('[data-cpapply]'))return applyComp();if(t.closest('[data-mv="cancel"]')||t.id==='mbg'){document.getElementById('modal').classList.remove('wide','cpx');CP=null}});
+document.getElementById('mbg').addEventListener('click',e=>{if(!CP)return;const t=e.target;const tb=t.closest('[data-cpt]');if(tb&&!tb.disabled){CP.turma[tb.dataset.cpt]=+tb.dataset.t;renderComp();const changed=[...document.querySelectorAll('.cpx-nm,.cpx-yr button.on')].filter(x=>x.dataset.cpt===tb.dataset.cpt);changed.forEach(motionTap);return}if(t.closest('[data-cpauto]')){compAuto();return renderComp()}if(t.closest('[data-cpapply]'))return applyComp();if(t.closest('[data-mv="cancel"]')||t.id==='mbg'){document.getElementById('modal').classList.remove('wide','cpx');CP=null}});
 document.getElementById('mbg').addEventListener('change',e=>{if(!CP)return;const t=e.target;if(t.dataset.cph!=null){CP.hs[+t.dataset.cph].on=t.checked;return renderComp()}if(t.matches('[data-cpmin]')){CP.min=Math.max(1,+t.value||1);return renderComp()}});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fc-link]');if(f){const p=S.people.find(x=>x.id===f.dataset.fcLink);if(p)openFCLink(p,f.dataset.fcDate,true);return}if(e.target.closest('[data-comp]'))return openComp();const b=e.target.closest('[data-cover]');if(b)return applyCover(b.dataset.cover,b.dataset.cd,b.dataset.cc);const g=e.target.closest('[data-covgo]');if(g){const d=pISO(g.dataset.covgo);V.y=d.getFullYear();V.m=d.getMonth();V.enter=true;renderAll()}});
 /* ============ liberação mês a mês para a equipe ============ */
@@ -5002,13 +5120,13 @@ async function hoursLoadProfile(session){
  }
 }
 function consumeNotificationRoute(){try{const u=new URL(location.href);if(u.searchParams.get('tab')!=='notificacoes')return null;u.searchParams.delete('tab');history.replaceState(history.state,'',u.pathname+u.search+u.hash);return 'notificacoes'}catch(e){return null}}
-async function completeAuthenticatedFlow(session){
+async function completeAuthenticatedFlow(session,interactive=false){
  const p=await hoursLoadProfile(session);if(!p)return;
  if(p.must_change_password){document.body.classList.remove('auth-checking');showPasswordChange();return}
  await scaleLoad();
  if(p.person_id){const person=S.people.find(x=>x.id===p.person_id&&x.active!==false);if(person){ME=person.id;V.sel=person.id;V.grp=grpM(person,V.y,V.m)}}
  document.getElementById('login').hidden=true;document.body.classList.remove('auth-checking','auth-locked');
- applyRole();renderAll();
+ applyRole();renderAll();if(interactive)accessMotion();
  if(p.role==='collaborator'){await hoursCheckDailyReminder();if(HRS.dailyPending.length)HRS.onboardingAfterReminder=true;else openOnb(false)}else openOnb(false);
  await refreshHours(false);
  await notificationsInit();
@@ -5035,7 +5153,7 @@ async function hoursAuthenticate(){
   const c=await hoursClient(),r=await c.functions.invoke('staff-auth',{body:{action:'login',login_code:code,password}});
   if(r.error||!r.data||!r.data.access_token){const msg=(r.data&&r.data.error)||'Código ou senha inválidos.';throw new Error(msg==='Código ou senha inválidos.'?'Código ou senha inválidos. Confira os dois campos. Se a senha foi redefinida, use somente a última senha temporária gerada.':msg)}
   const session=await c.auth.setSession({access_token:r.data.access_token,refresh_token:r.data.refresh_token});if(session.error)throw session.error;
-  await completeAuthenticatedFlow(session.data.session);
+  await completeAuthenticatedFlow(session.data.session,true);
   if(HRS.profile&&!HRS.profile.must_change_password){toast('Acesso confirmado');if(HRS.pendingDate){const d=HRS.pendingDate;HRS.pendingDate=null;await openHoursEntry(d)}}
  }catch(e){hoursAuthMessage(e.message||'Não foi possível entrar.',true)}
  finally{if(btn)btn.classList.remove('busy')}
@@ -5050,7 +5168,7 @@ async function bootstrapAdmin(e){
   const c=await hoursClient(),r=await c.functions.invoke('staff-auth',{body:{action:'bootstrap',bootstrap_token:token,login_code:code,display_name:name,password}});
   if(r.error||!r.data||!r.data.access_token)throw new Error((r.data&&r.data.error)||'Não foi possível ativar o Admin Master.');
   const session=await c.auth.setSession({access_token:r.data.access_token,refresh_token:r.data.refresh_token});if(session.error)throw session.error;
-  await completeAuthenticatedFlow(session.data.session);if(isAdminMaster())toast('Admin Master configurado com sucesso.');
+  await completeAuthenticatedFlow(session.data.session,true);if(isAdminMaster())toast('Admin Master configurado com sucesso.');
  }catch(err){hoursAuthMessage(err.message||'Falha ao configurar o Admin Master.',true)}
  finally{if(btn)btn.classList.remove('busy')}
 }
@@ -5072,7 +5190,7 @@ async function changeOwnPassword(e){
  try{
   const changed=await HRS.client.auth.updateUser({password:pass});if(changed.error)throw changed.error;
   const ack=await HRS.client.functions.invoke('staff-auth',{body:{action:'ack_password_change'}});if(ack.error)throw ack.error;
-  const ss=await HRS.client.auth.getSession();await completeAuthenticatedFlow(ss.data.session);
+  const ss=await HRS.client.auth.getSession();await completeAuthenticatedFlow(ss.data.session,true);
   if(HRS.profile&&!HRS.profile.must_change_password)toast('Senha atualizada com sucesso.');
  }catch(err){hoursAuthMessage(err.message||'Não foi possível alterar a senha.',true)}
  finally{if(btn)btn.classList.remove('busy')}
@@ -6044,12 +6162,11 @@ function applyRole(){
 }
 async function logout(){await hoursSignOut()}
 function loginShell(card,eyebrow='ACESSO DA EQUIPE',headline='Time alinhado, <span>escala em dia.</span>',description='Plantões, folgas, férias e apontamentos num só lugar. Todo mundo sabe quando entra, quando descansa e quem cobre quem.'){
- return lgScene()+'<div class="login-shell">'+
+ return '<div class="login-shell">'+
   '<section class="login-story" aria-label="Apresentação da plataforma"><div class="login-overline">'+eyebrow+'</div>'+
   '<h1>'+lgWords(headline)+'</h1><p>'+description+'</p>'+
   '<div class="login-points"><span>'+IC('grid')+' Escala 5×2</span><span>'+IC('cal')+' Plantões e férias</span><span>'+IC('users')+' Time em sintonia</span></div>'+
-  '<div class="login-orbit" aria-hidden="true"><div class="orbit-core"><b aria-label="5×2"><svg class="lg5 on-lime" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 3)" fill="none" stroke="#0b0c10" stroke-width="10.2" stroke-linecap="round" stroke-linejoin="round"><path d="M37 27.5H15.5v17.6c2.6-2 5.8-3 9.2-3 7.9 0 13.6 5.6 13.6 12.8S32.6 67.8 24.7 67.8c-4.9 0-9.2-2.3-11.1-5.8"/><path d="M62 36.6c1.4-5.4 6.3-9.1 11.9-9.1 6.8 0 11.7 4.9 11.7 10.8 0 4.4-2.3 7.5-6.5 11.2L62.5 66.8h23"/></g><g transform="translate(50 49) rotate(45)"><g class="lg5-sp"><path d="M0 -9C.8 -2.9 2.9 -.8 9 0 2.9 .8 .8 2.9 0 9-.8 2.9-2.9 .8-9 0-2.9-.8-.8-2.9 0-9z" fill="#6d4dff"/></g></g></svg></b></div>'+
-  '<span class="orbit-node n1">'+IC('grid')+'</span><span class="orbit-node n2">'+IC('cal')+'</span><span class="orbit-node n3">'+IC('users')+'</span><span class="orbit-node n4">'+IC('lock')+'</span></div></section>'+
+  '<div class="hf-mark" aria-hidden="true"><canvas width="900" height="440"></canvas><img src="./icon-192.webp" alt=""></div></section>'+
   '<div class="login-card-wrap">'+card+'</div></div>';
 }
 function openAuth(mode){
@@ -6081,7 +6198,7 @@ function openAuth(mode){
  '<span id="loginMessage" class="lg-err"></span><button class="btn btn-primary" type="submit">Entrar na plataforma '+IC('arrow',15)+'</button>'+
  '<button type="button" class="lg-link" data-rs-open>Esqueci minha senha</button></form>'+
  '<div class="lg-footnote">'+IC('lock')+' Ambiente de acesso restrito à equipe</div></div>';
- el.innerHTML=loginShell(card);
+ el.innerHTML=loginShell(card);runOrbit(el.querySelector('.hf-mark canvas'),'login');
 }
 document.getElementById('login').addEventListener('submit',e=>{
  if(e.target.id==='mainAuthForm'){e.preventDefault();hoursAuthenticate()}
@@ -6635,22 +6752,37 @@ function backupDiagHTML(){if(!ADM.bkDiag)return'';const url=hoursCfg().url.repla
 
 /* ---- login: cena em camadas (escala flutuando, semana 5×2 se preenchendo, ondas) com paralaxe ---- */
 function lgWords(html){let i=0;return String(html).split(/(<[^>]+>)/).map(part=>part.startsWith('<')?part:part.split(/(\s+)/).map(w=>w.trim()?'<b class="lw" style="--w:'+(i++)+'">'+w+'</b>':w).join('')).join('')}
-function lgScene(){
- const cells=[/* camada, x%, y%, status, texto, tamanho, atraso */
-  [1,4,8,'T','8h',44,0],[1,47,6,'F','F',36,.35],[1,95,48,'FC','FC',42,.5],[1,52,93,'T','T',34,.6],[1,2,62,'P','9h',40,.2],
-  [2,6,30,'FE','FÉ',50,.15],[2,50,40,'T','8h',54,.3],[2,90,8,'P','P',48,.45],[2,46,72,'T','T',40,.55],
-  [3,49,20,'P','9h',62,.25],[3,93,26,'T','8h',58,.4],[3,3,90,'FC','FC',56,.65]];
- const sp=[[12,30,.2],[30,18,1.1],[70,40,.6],[86,16,1.8],[54,70,2.4],[18,90,.9],[94,44,1.5]];
- const layer=(d,inner)=>'<div class="lg-layer l'+d+'" style="--d:'+[0,6,14,26][d]+'">'+inner+'</div>';
- const c=n=>cells.filter(x=>x[0]===n).map(([l,x,y,s,t,z,dl],i)=>'<i class="lg-cell sw s-'+s+'" style="left:'+x+'%;top:'+y+'%;width:'+z+'px;height:'+Math.round(z*.86)+'px;font-size:'+Math.round(z*.3)+'px;--dl:'+(.3+dl)+'s;--fd:'+(7+i*1.7+l)+'s;--fx:'+(i%2?10:-12)+'px;--fy:'+(-10-l*4)+'px;--r0:'+(i%2?-4:3)+'deg;--r1:'+(i%2?3:-5)+'deg;--op:'+[0,.35,.55,.8][l]+'">'+t+'</i>').join('');
- const week='<div class="lg-week" style="right:3%;bottom:4%">'+['S','T','Q','Q','S','S','D'].map((d,i)=>'<span data-d="'+d+'" class="'+(i<5?'t':'f')+'" style="--i:'+i+'"><b>'+(i<5?'T':'F')+'</b></span>').join('')+'</div>';
- const wave='<svg class="lg-wave" style="top:58%" viewBox="0 0 1200 180" preserveAspectRatio="none"><path d="M0 90 C 150 20, 300 160, 450 90 S 750 20, 900 90 S 1150 160, 1200 90" stroke="color-mix(in srgb,var(--ac) 50%,transparent)"/><path d="M0 120 C 200 60, 350 170, 600 110 S 1000 40, 1200 120" stroke="color-mix(in srgb,var(--vio) 55%,transparent)" style="animation-duration:30s"/></svg>';
- return'<div class="lg-scene" aria-hidden="true">'+layer(1,c(1)+'<span class="lg-ring" style="left:60%;top:-18%;width:520px;height:520px"></span>'+sp.map(([x,y,dl])=>'<i class="lg-spark" style="left:'+x+'%;top:'+y+'%;--dl:'+dl+'s"></i>').join(''))+layer(2,c(2)+wave+'<span class="lg-ring r2" style="left:-10%;top:52%;width:420px;height:420px"></span>')+layer(3,c(3)+week)+'</div>'}
-(function(){let raf=0,mx=0,my=0;const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
- const apply=()=>{raf=0;const sc=document.querySelector('#login .lg-scene');if(!sc)return;sc.style.setProperty('--mx',mx.toFixed(2));sc.style.setProperty('--my',my.toFixed(2))};
- addEventListener('pointermove',e=>{const l=document.getElementById('login');if(!l||l.hidden||RMQ.matches||e.pointerType==='touch')return;mx=(e.clientX/innerWidth-.5)*-2;my=(e.clientY/innerHeight-.5)*-2;if(!raf)raf=requestAnimationFrame(apply)},{passive:true});
- document.addEventListener('scroll',e=>{const l=document.getElementById('login');if(!l||l.hidden||RMQ.matches)return;const sc=l.querySelector('.lg-scene');if(sc)sc.style.setProperty('--sy',(-l.scrollTop/20).toFixed(1))},{passive:true,capture:true});
-})();
+// As cenas usam o mesmo relógio da composição HyperFrames, sem depender do editor.
+function runOrbit(canvas,mode,start=performance.now()){
+ if(!canvas||!canvas.getContext)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let last=-100;
+ function frame(now){
+  if(!canvas.isConnected||canvas.closest('[hidden]')||mode==='boot'&&document.body.classList.contains('boot-done'))return;
+  if(typeof escalaOrbit!=='function')return;
+  if(now-last>=(mode==='access'?0:31)||reduce.matches){
+   last=now;
+   const light=mode==='login'&&document.documentElement.dataset.theme==='light';
+   escalaOrbit(canvas,reduce.matches?0:Math.max(0,now-start)/1000,mode,light);
+   canvas.classList.add('ready');
+  }
+  if(!reduce.matches&&(!mode||mode!=='access'||now-start<1000))requestAnimationFrame(frame)
+ }
+ const init=()=>{try{frame(performance.now())}catch{}};
+ if(typeof escalaOrbit==='function')init();else document.getElementById('orbitSource')?.addEventListener('load',init,{once:true});
+}
+function accessMotion(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden||document.getElementById('accessMotion'))return;
+ const el=document.createElement('div');el.id='accessMotion';el.setAttribute('aria-hidden','true');
+ el.innerHTML='<div class="hf-mark"><canvas width="900" height="440"></canvas><img src="./icon-192.webp" alt=""></div>';
+ document.body.append(el);
+ const end=()=>el.remove();
+ el.addEventListener('animationend',e=>{if(e.target===el)end()});
+ setTimeout(end,1000);
+ runOrbit(el.querySelector('canvas'),'access')
+}
+runOrbit(document.querySelector('#boot canvas'),'boot');
+
 
 /* ============ compensações v2 (abas: saldo, feriados, FC sem origem, fim de ano) ============ */
 function compKeyClosed(p,source){const c=S.comp&&S.comp.closed;return c&&c[compLinkKey(p,source)]||null}
@@ -6691,19 +6823,19 @@ function cpTabFC(sug){if(!sug.length)return'<div class="cpx-empty">'+IC('check',
   '<button type="button" class="ap-tbtn" data-cpother="'+x.p.id+'" data-fc="'+x.date+'">Escolher outro</button></div>').join('')+'</div>'}
 function cpTeamsHTML(P){const wl=['Natal','Ano Novo'],rows=P.rows,low=d=>{const c=P.cov.find(x=>iso(x.d)===iso(d));return c?{n:c.n,low:c.m<CP.min||c.t<CP.min}:null};
  return'<div class="cpx-teams">'+[0,1].map(t=>{const L=rows.filter(r=>r.t===t),o=1-t,keyDays=CP.win[o].filter(d=>d.getDay()%6);
-  return'<section class="cpx-team"><header><b>Descansa no '+wl[t]+'</b><span>'+plural(L.length,'pessoa','pessoas')+' · trabalha no '+wl[o]+'</span></header><p>Clique num nome para trocar de turma.</p><div class="cpx-names">'+
+  return'<section class="cpx-team"><header><b>'+IC(t?'star':'cal',18)+' Descanso no '+wl[t]+'</b><span>'+plural(L.length,'pessoa','pessoas')+' · trabalha no '+wl[o]+'</span></header><div class="cpx-names">'+
   (L.map(r=>'<button type="button" class="cpx-nm" style="--g:var(--g'+r.g+')" data-cpt="'+r.p.id+'" data-t="'+o+'" '+(!r.av[o]||r.fe[o]?'disabled title="Sem dia útil ou de férias no outro bloco"':'title="Mover para descansar no '+wl[o]+'"')+'><i class="gd"></i>'+esc(r.p.name.split(' ')[0])+'<em>'+gshort(r.g)+'</em></button>').join('')||'<span class="cp-x">Ninguém nesta turma</span>')+'</div>'+
-  '<div class="cpx-kd">'+CP.win[t].filter(d=>d.getDay()%6).map(d=>{const c=low(d);return c?'<span class="'+(c.low?'low':'')+'">'+WD[d.getDay()]+' '+dm(iso(d))+' · <b>'+c.n+'</b> em serviço</span>':''}).join('')+'</div></section>'}).join('')+'</div>'}
+  '<div class="cpx-kd">'+CP.win[t].filter(d=>d.getDay()%6).map(d=>{const c=low(d);return c?'<span class="'+(c.low?'low':'')+'">'+WD[d.getDay()]+' '+dm(iso(d))+'<strong>'+c.n+' em serviço</strong></span>':''}).join('')+'</div></section>'}).join('')+'</div>'}
 function cpTabFimDeAno(P){const rows=P.rows,cov=P.cov,wl=['Natal','Ano Novo'],cnt=[0,1].map(t=>rows.filter(r=>r.t===t).length);
  const rowsHTML=rows.map(r=>{const holidayHTML=r.worked.map(d=>{const h=holOn(pISO(d));return'<span class="cp-h" title="'+esc(h?h.name:'Feriado')+'">'+dm(d)+'</span>'}).join(''),daysHTML=r.days.map((d,i)=>{const src=r.pending[i],h=src?holOn(pISO(src)):null;return'<span class="cp-d" title="'+(src?'Compensa '+esc(h?h.name:'feriado')+' de '+dm(src):'')+'">'+WD[pISO(d).getDay()].toLowerCase()+' '+dm(d)+'</span>'}).join('');
   const teamCell=r.t===-1?'<span class="cp-x">Sem disponibilidade nos dois blocos</span>':'<div class="seg cpx-seg">'+[0,1].map(t=>'<button type="button" class="'+(r.t===t?'on':'')+'" data-cpt="'+r.p.id+'" data-t="'+t+'" '+(!r.av[t]||r.fe[t]?'disabled title="De férias ou sem dia útil neste bloco"':r.wkd[t]?'title="Tem plantão no fim de semana deste bloco"':'')+'>'+wl[t]+(r.wkd[t]?' ·P':'')+'</button>').join('')+'</div>';
   const note=r.left>0?'<span class="cp-x">'+(P.blocked?'vincule as FC sem origem primeiro':r.t===-1?'compensar depois':'+'+r.left+' a combinar (turno ficaria abaixo de '+CP.min+')')+'</span>':'';
-  return'<div class="cpx-yr" style="--g:var(--g'+r.g+')"><div class="cpx-pn"><i class="gd"></i><b>'+esc(r.p.name)+'</b><small>'+gshort(r.g)+'</small></div><div class="cpx-yc"><small>Feriados</small><div>'+holidayHTML+'</div></div><div class="cpx-yc n"><small>Créditos</small><b>'+r.cred+'</b>'+(r.given?'<em>'+r.given+' já vinculados</em>':'')+'</div><div class="cpx-yc"><small>Descansa no</small>'+teamCell+'</div><div class="cpx-yc wide"><small>Folgas propostas</small><div>'+(daysHTML||'<span class="cp-x">—</span>')+'</div>'+(r.t>=0&&r.cred?'<em class="cp-rest'+(r.rest<3?' low':'')+'">'+plural(r.rest,'dia','dias')+' de descanso no bloco</em>':'')+note+'</div></div>'}).join('');
+  return'<div class="cpx-yr'+(r.cred?'':' settled')+'" style="--g:var(--g'+r.g+')"><div class="cpx-pn"><i class="gd"></i><b>'+esc(r.p.name)+'</b><small>'+gshort(r.g)+'</small></div><div class="cpx-yc"><small>Feriados</small><div>'+holidayHTML+'</div></div><div class="cpx-yc n"><small>Disponíveis</small><b>'+r.cred+'</b>'+(r.given?'<em>'+r.given+' já vinculados</em>':'')+'</div><div class="cpx-yc"><small>Descanso</small>'+(r.cred?teamCell:'<span class="cp-clear">Sem saldo aberto</span>')+'</div><div class="cpx-yc wide"><small>Folgas propostas</small><div>'+(daysHTML||'<span class="cp-clear">Sem proposta</span>')+'</div>'+(r.t>=0&&r.cred?'<em class="cp-rest'+(r.rest<3?' low':'')+'">'+plural(r.rest,'dia','dias')+' de descanso no bloco</em>':'')+note+'</div></div>'}).join('');
  const holChips=CP.hs.map((h,i)=>'<label class="cp-chip'+(h.on?' on':'')+'"><input type="checkbox" data-cph="'+i+'" '+(h.on?'checked':'')+'>'+dm(h.d)+' '+esc(h.name)+'</label>').join('');
  const covHTML=cov.map((c,i)=>(i===6?'<i class="cp-sep"></i>':'')+'<div class="cp-day'+(holOn(c.d)?' hol':'')+(c.win?' win':'')+(c.m<CP.min||c.t<CP.min?' low':'')+'" title="'+c.n+' trabalhando · '+c.off+' de folga compensada"><span>'+WD[c.d.getDay()]+' '+pad(c.d.getDate())+(holOn(c.d)?' ★':'')+'</span><b>'+c.n+'</b><small>'+(c.off?c.off+' FC':'—')+'</small><em><i>manhã '+c.m+'</i><i>tarde '+c.t+'</i></em></div>').join('');
- return'<p class="cpx-hint">Quem trabalhou nos feriados de novembro de '+CP.Y+' descansa no bloco do <b>Natal</b> ou do <b>Ano Novo</b> e trabalha no outro. O sistema divide cada grupo ao meio, propõe as folgas mais perto do feriado e nunca deixa um turno abaixo do mínimo. Os números de cada turma mostram quantas pessoas ficam em serviço nos dias do seu descanso.</p>'+
- '<div class="cpx-cfg"><div><small>Feriados de novembro</small><div class="cp-hs">'+(holChips||'<span class="cp-x">Nenhum feriado em novembro</span>')+'</div></div><div><small>Mínimo por turno</small><input type="number" min="1" max="20" value="'+CP.min+'" data-cpmin class="input"></div><div><small>Turmas</small><span class="cpx-tm"><b>'+cnt[0]+'</b> Natal · <b>'+cnt[1]+'</b> Ano Novo</span></div><button type="button" class="btn btn-sm btn-ghost" data-cpauto>'+IC('refresh',14)+'Redistribuir</button></div>'+
- (rows.length?cpTeamsHTML(P):'')+(P.blocked?'<div class="cp-block-note">Há folgas FC sem origem neste período para quem tem crédito de novembro. Vincule-as antes de aplicar, para não compensar o mesmo feriado duas vezes. <button type="button" class="btn btn-sm btn-ghost" data-cptab="fc">Abrir FC sem origem</button></div>':'')+
+ return'<div class="cp-title"><b>Planejamento de fim de ano · '+CP.Y+'</b><span>Selecione os feriados de novembro que geram créditos.</span></div>'+
+ '<div class="cpx-cfg"><div><small>Feriados de novembro</small><div class="cp-hs">'+(holChips||'<span class="cp-x">Nenhum feriado em novembro</span>')+'</div></div><div><small>Mínimo por turno</small><input type="number" aria-label="Mínimo por turno" min="1" max="20" value="'+CP.min+'" data-cpmin class="input"></div><div><small>Turmas</small><span class="cpx-tm"><b>'+cnt[0]+'</b> Natal · <b>'+cnt[1]+'</b> Ano Novo</span></div><button type="button" class="btn btn-sm btn-ghost" data-cpauto>'+IC('refresh',14)+'Redistribuir</button></div>'+
+ (rows.length?'<div class="cp-title"><b>Turmas de descanso</b><span>Toque em um nome para trocar de turma. Confira a cobertura antes de aplicar.</span></div>'+cpTeamsHTML(P)+'<div class="cp-title"><b>Propostas por pessoa</b><span>'+plural(rows.length,'pessoa','pessoas')+' · '+plural(rows.reduce((n,r)=>n+r.cred,0),'crédito disponível','créditos disponíveis')+'</span></div>':'')+(P.blocked?'<div class="cp-block-note">Há folgas FC sem origem neste período para quem tem crédito de novembro. Vincule-as antes de aplicar, para não compensar o mesmo feriado duas vezes. <button type="button" class="btn btn-sm btn-ghost" data-cptab="fc">Abrir FC sem origem</button></div>':'')+
  '<div class="cpx-yrs">'+(rowsHTML||'<div class="cpx-empty">'+IC('check',22)+'<b>Ninguém trabalhou nos feriados selecionados</b></div>')+'</div>'+
  (rows.length?'<div class="cpx-covt"><small>Cobertura nas duas semanas</small><span>manhã e tarde por dia · vermelho = abaixo do mínimo</span></div><div class="cp-cov">'+covHTML+'</div>':'')}
 function renderComp(){if(!CP.tab)CP.tab='saldo';if(!CP.f)CP.f='abertos';if(!CP.span)CP.span='12m';
@@ -6712,12 +6844,16 @@ function renderComp(){if(!CP.tab)CP.tab='saldo';if(!CP.f)CP.f='abertos';if(!CP.s
  const P=CP.tab==='fimdeano'?compPlan():null,tot=P?P.rows.reduce((s,r)=>s+r.days.length,0):0;
  const nP=new Set(rows.filter(r=>r.state==='pending'||r.state==='overdue').map(r=>r.p.id)).size,tabs=[['saldo','Por pessoa',nP],['feriados','Por feriado',0],['fc','FC sem origem',K.fc],['fimdeano','Fim de ano',0]];
  const body=CP.tab==='saldo'?cpTabSaldo(rows,led.legacy):CP.tab==='feriados'?cpTabFeriados(rows):CP.tab==='fc'?cpTabFC(sug):cpTabFimDeAno(P);
- const m=document.getElementById('modal');m.classList.add('wide','cpx');
- m.innerHTML='<div class="cpx-head"><div><h2>Compensações de feriado</h2><p>Cada feriado trabalhado vira <b>uma folga a compensar</b> em até dois meses. A folga FC marcada na escala é ligada ao feriado que ela compensa.</p></div><div class="seg cpx-span"><button type="button" class="'+(CP.span==='12m'?'on':'')+'" data-cpspan="12m">12 meses</button><button type="button" class="'+(CP.span==='tudo'?'on':'')+'" data-cpspan="tudo">Tudo</button></div></div>'+
- '<div class="cpx-kpis"><div><b>'+K.open+'</b><span>A compensar</span><small>'+(K.soon?K.soon+' vencem em 15 dias':'dentro do prazo')+'</small></div><div class="'+(K.over?'bad':'')+'"><b>'+K.over+'</b><span>Vencidos</span><small>passaram dos 2 meses</small></div><div class="ok"><b>'+K.done+'</b><span>Compensados</span><small>'+(CP.span==='12m'?'nos últimos 12 meses':'desde o início')+'</small></div><div class="'+(K.fc?'warn':'')+'"><b>'+K.fc+'</b><span>FC sem origem</span><small>folgas para vincular</small></div></div>'+
- '<div class="cpx-tabs" role="tablist">'+tabs.map(([k,l,n])=>'<button type="button" role="tab" class="'+(CP.tab===k?'on':'')+'" data-cptab="'+k+'">'+l+(n?'<em>'+n+'</em>':'')+'</button>').join('')+'</div>'+
+ const m=document.getElementById('modal'),previous=m.querySelector('.cpx-tabs .on')?.dataset.cptab,top=m.querySelector('.cpx-body')?.scrollTop||0,outer=m.scrollTop;
+ m.classList.add('wide','cpx');
+ m.innerHTML='<div class="cpx-head"><div><h2>Compensações de feriado</h2><p>Vincule cada folga compensada (FC) ao feriado trabalhado. O prazo é de <b>dois meses</b>.</p></div><div class="seg cpx-span"><button type="button" class="'+(CP.span==='12m'?'on':'')+'" data-cpspan="12m">12 meses</button><button type="button" class="'+(CP.span==='tudo'?'on':'')+'" data-cpspan="tudo">Tudo</button></div></div>'+
+ '<div class="cpx-kpis"><div><b>'+K.open+'</b><span>A compensar</span><small>'+(K.soon?K.soon+(K.soon===1?' vence':' vencem')+' em até 15 dias':'dentro do prazo')+'</small></div><div class="'+(K.over?'bad':'')+'"><b>'+K.over+'</b><span>Vencidos</span><small>passaram dos 2 meses</small></div><div class="ok"><b>'+K.done+'</b><span>Compensados</span><small>'+(CP.span==='12m'?'nos últimos 12 meses':'desde o início')+'</small></div><div class="'+(K.fc?'warn':'')+'"><b>'+K.fc+'</b><span>FC sem origem</span><small>folgas para vincular</small></div></div>'+
+ '<div class="cpx-tabs" role="tablist">'+tabs.map(([k,l,n])=>'<button type="button" role="tab" aria-selected="'+(CP.tab===k)+'" class="'+(CP.tab===k?'on':'')+'" data-cptab="'+k+'">'+l+(n?'<em>'+n+'</em>':'')+'</button>').join('')+'</div>'+
  '<div class="cpx-body">'+body+'</div>'+
- '<div class="mfoot cpx-foot"><span class="cp-sum">'+(P?plural(tot,'folga proposta','folgas propostas')+(P.blocked?' · vincule as FC sem origem antes de aplicar':''):'Alterações aqui entram na escala e podem ser desfeitas com Ctrl+Z.')+'</span><button type="button" class="btn btn-ghost" data-mv="cancel">Fechar</button>'+(P?'<button type="button" class="btn btn-primary" data-cpapply '+(tot&&!P.blocked?'':'disabled')+'>Aplicar na escala</button>':'')+'</div>'}
+ '<div class="mfoot cpx-foot"><span class="cp-sum">'+(P?plural(tot,'folga proposta','folgas propostas')+(P.blocked?' · vincule as FC sem origem antes de aplicar':''):'Alterações aqui entram na escala e podem ser desfeitas com Ctrl+Z.')+'</span><button type="button" class="btn btn-ghost" data-mv="cancel">Fechar</button>'+(P?'<button type="button" class="btn btn-primary" data-cpapply '+(tot&&!P.blocked?'':'disabled')+'>Aplicar na escala</button>':'')+'</div>';
+ if(previous===CP.tab){m.querySelector('.cpx-body').scrollTop=top;m.scrollTop=outer}
+ else{m.scrollTop=0;sceneEnter(m,'.cpx-cfg,.cpx-team,.cpx-yr,.cpx-person,.cpx-hol,.cpx-row.fc,.cpx-empty')}
+}
 function cpSetClosed(pid,src,on){const p=S.people.find(x=>x.id===pid);if(!p)return;const h=holOn(pISO(src));
  commit(()=>{S.comp=normComp(S.comp||{});const k=compLinkKey(p,src);if(on)S.comp.closed[k]={at:todayISO(),by:cpWho(),why:'baixa manual'};else delete S.comp.closed[k]},p.name+' · '+(h?h.name:'feriado')+' de '+dm(src)+(on?' baixado':' reaberto'))}
 document.getElementById('mbg').addEventListener('click',e=>{if(!CP||FCA)return;const t=e.target,el=s=>t.closest(s);let x;
@@ -8680,6 +8816,39 @@ async function rsDecide(id,n,btn){const r=RS.list.find(x=>x.id===id);if(!r||RS.b
  setInterval(()=>{if(!document.hidden)rsFetch()},45000)})();
 
 
+/* Entradas somente em navegação, nunca durante a sincronização dos dados. */
+function sceneEnter(root,selector,from=1){
+ if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ let i=0;
+ for(const el of root.querySelectorAll(selector)){
+  if(!el.animate||!el.getClientRects().length)continue;
+  const side=el.matches('.pc,.xc,.cpx-team,.gx-w');
+  el.animate([{opacity:.1,translate:(side?from*16:0)+'px 18px',scale:side?'.975':'1'},{opacity:1,translate:'0 0',scale:'1'}],
+    {duration:460,delay:Math.min(i++,6)*46,easing:'cubic-bezier(.18,.88,.22,1)',fill:'backwards'});
+  if(i>=14)break
+ }
+}
+function motionTap(el){
+ if(el?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{scale:'.82'},{scale:'1.09',offset:.56},{scale:'1'}],{duration:350,easing:'cubic-bezier(.24,.66,.33,1)'})
+}
+(function(){
+ const navigate=go;
+ go=function(tab){
+  const before=V.tab,order=[...document.querySelectorAll('.tab')].map(x=>x.dataset.tab);
+  const out=navigate.apply(this,arguments),next=V.tab;
+  if(before!==next){
+   const dir=order.indexOf(next)<order.indexOf(before)?-1:1;
+   const view=document.getElementById('v-'+next);
+   sceneEnter(view,'.vhead,.es-top,.gcard>.toolbar,.kpi,.cal,.dpanel,.pc,.xc,.nt-card,.nt-item,.gx-w,.gd-w,.vr-card,.ap-sec-h,.adm-row,.ap-bar,.r7d-h,.vac-live',dir);
+   motionTap(document.querySelector('.tab.on .i'));
+  }
+  return out
+ };
+ document.addEventListener('click',e=>{
+  const target=e.target.closest?.('.day[data-day],.seg button,.btn-primary,.cpx-tabs button,.cpx-nm,.gx-ib');
+  if(target&&!target.disabled)motionTap(target)
+ })
+})();
 /* ============ secure startup ============ */
 ROLE='colab';fromPub();renderLegend();setThemeIcon();applyRole();
 document.body.classList.add('auth-locked','auth-checking');setTimeout(()=>hoursInit(),0);
