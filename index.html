@@ -318,7 +318,7 @@ tfoot td small.hoc{justify-content:center;width:100%}
 .md.ho.ho{--mbg:var(--HO-bg);--mtx:var(--HO-tx);position:relative}.md .mho{position:absolute;top:5px;right:5px;color:var(--HO-tx);line-height:0}
 .me-now.ho.ho{--bgc:var(--HO-bg);color:var(--HO-tx)}
 .grid td.hol.past{background:color-mix(in srgb,var(--H-tx) 6%,transparent)}.grid thead th.hol.past{background:color-mix(in srgb,var(--H-tx) 7%,var(--s2));box-shadow:inset 0 2px color-mix(in srgb,var(--H-tx) 45%,transparent)}
-.day.past{opacity:.5}.day.past:hover,.day.past.sel{opacity:1}
+
 .chip .chho{display:inline-flex;align-items:center;gap:2px;margin-left:6px;font-size:10.5px;font-weight:700;color:var(--HO-tx)}
 .grid .wk{border-left:2px solid var(--wkl)}
 :root{--wkl:rgba(237,237,242,.26)}html[data-theme=light]{--wkl:rgba(19,19,23,.28)}
@@ -3341,7 +3341,10 @@ main .card{border-radius:var(--r-card)}
 .grid td.past .c{opacity:.6;filter:saturate(.6)}.grid thead th.past .wd,.grid thead th.past .dn{opacity:.7}
 /* calendário */
 .day{min-height:132px;border-radius:16px;padding:11px 12px;gap:7px;transition:border-color .15s,background-color .15s,transform .25s var(--ease)}.day:not(.pad):not(.lk):hover{transform:translateY(-2px);border-color:var(--ln2)}
-.day.past{opacity:1}.day.past .dn,.day.past .cal-l,.day.past .cnt,.day.past .bars{opacity:.66}.day.past:hover *,.day.past.sel *{opacity:1}
+.calgrid .day.past :is(.dn,.cnt,.cal-l,.htag,.lkt),.holiday-past,.grid th.hol.past .hb{opacity:.56}
+.calgrid .day.past .bars{opacity:.42}
+.calgrid .day.past.hol:not(.sel){border-color:color-mix(in srgb,var(--H-tx) 20%,var(--ln))}
+.calgrid .day.past:is(:hover,:focus-visible,.sel) :is(.dn,.cnt,.cal-l,.htag,.lkt){opacity:.82}
 .day .top{justify-content:flex-start;gap:8px}.day .cnt{margin-left:auto;font-size:12.5px}.day .dn{font-size:19px}.day .bars{height:5px}.day .htag{font-size:12.5px}
 .cal-al{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:99px;background:var(--warn-bg);color:var(--warn-tx);font-size:11.5px;font-weight:800}
 .cal-l{display:grid;gap:3px;margin-top:2px}.cal-r{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;font-size:12.5px;line-height:1.4}.cal-r span{color:var(--mu)}.cal-r b{font-weight:600;color:var(--tx);}
@@ -3368,10 +3371,10 @@ main .card{border-radius:var(--r-card)}
 #v-ferias .vb.past{opacity:.85;filter:none}#v-ferias .vr-card{padding:20px 22px}#v-ferias .vr-card .ap-sec-h{padding:0;border:0}
 .ap-sec-h h2,.toolbar h2{font:700 19px/1.2 var(--disp);letter-spacing:-.02em}
 /* exportar */
-.xh{display:flex;align-items:baseline;gap:12px;margin:32px 0 14px;font:700 21px/1.2 var(--disp);letter-spacing:-.02em}.xh small{font:500 14px var(--sans);letter-spacing:0;color:var(--mu)}#v-exportar .xh:first-of-type{margin-top:6px}
+.export-heading{display:flex;align-items:baseline;gap:12px;margin:32px 0 14px;font:700 21px/1.2 var(--disp);letter-spacing:-.02em}.export-heading small{font:500 14px var(--sans);letter-spacing:0;color:var(--mu)}#v-exportar .export-heading:first-of-type{margin-top:6px}
 .xg{display:grid;gap:16px}.xg.x4{grid-template-columns:repeat(4,minmax(0,1fr))}.xg.x3{grid-template-columns:repeat(3,minmax(0,1fr))}.xg.x2{grid-template-columns:repeat(2,minmax(0,1fr))}body.ro .xg.x4{grid-template-columns:repeat(2,minmax(0,1fr))}body.ro .xg.x2{grid-template-columns:1fr}.xg.x3:has(#masterBackupTools[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
 .xg .xc{padding:22px;gap:18px;align-items:stretch}.xg .xc-b{display:flex;flex-direction:column;flex:1;min-width:0}.xg .xc h3{font:700 17.5px/1.25 var(--disp)}.xg .xc p{margin:6px 0 16px;font-size:14px;line-height:1.5}.xg .xc .btns{margin-top:auto}.xg .ico,.xg .thumb{flex:none;width:64px;height:64px;border-radius:16px;align-self:flex-start}.xg .ico{display:grid;place-items:center}.xg .ico .i{width:26px;height:26px}
-@media(max-width:1500px){.xg.x4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:1050px){.xg.x3,.xg.x3:has(#masterBackupTools[hidden]){grid-template-columns:1fr}}@media(max-width:760px){.xg.x4,.xg.x2,body.ro .xg.x4{grid-template-columns:1fr}.xh{flex-wrap:wrap;gap:2px 12px}.xg .xc{padding:18px}.xg .ico,.xg .thumb{width:48px;height:48px}}
+@media(max-width:1500px){.xg.x4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:1050px){.xg.x3,.xg.x3:has(#masterBackupTools[hidden]){grid-template-columns:1fr}}@media(max-width:760px){.xg.x4,.xg.x2,body.ro .xg.x4{grid-template-columns:1fr}.export-heading{flex-wrap:wrap;gap:2px 12px}.xg .xc{padding:18px}.xg .ico,.xg .thumb{width:48px;height:48px}}
 .vl-v summary{list-style:none;cursor:pointer}.vl-v summary::-webkit-details-marker{display:none}.vl-v summary .i{color:var(--mu);transition:transform .3s var(--ease)}.vl-v[open] summary .i{transform:rotate(180deg)}
 /* avisos */
 .nt-side .btns,.nt-card .btns{gap:8px}.lg-history-card>.btn{margin-top:6px}.r7-sub span,.nt-day{letter-spacing:0!important;text-transform:none!important;font-size:13.5px!important}
@@ -3427,6 +3430,85 @@ main .card{border-radius:var(--r-card)}
 @media(max-width:1180px){.day .cnt span{display:inline}}
 @media(max-width:860px){.gcard>.toolbar .seg,.gcard>.toolbar .wknav{height:auto;min-height:0}.gcard>.toolbar .wknav .btn{height:38px;width:38px}#hoursMain .ap-bar>.seg,#hoursMain .ap-bar .r7-seg,#hoursMain .ap-bar .seg{grid-column:1/-1;width:100%}#hoursMain .ap-bar .seg button{flex:1}}
 #plist .jr-row.bank .r10-f{flex:1 1 180px}#plist .jr-row.bank>:not(.jr-l):not(.r10-f){flex:1 1 100%}
+/* Calendário e controles adaptados à largura disponível */
+.calwrap>*,.calgrid>*,.day .top,.cal-l,.cal-r,.cal-r b,.nt-grid>*,.nt-side>*,.nt-card>*,.ds-wrap .gd-wh>*{min-width:0}
+.calgrid .day .top{width:100%;flex-wrap:wrap;gap:4px}
+.calgrid .cal-l,.calgrid .htag{width:100%;overflow-wrap:anywhere}
+.calgrid .day.sel{border-color:var(--ac-ink)}
+.ac-menu{max-width:calc(100vw - 36px);max-height:calc(100dvh - 86px);overflow-y:auto;overscroll-behavior:contain}
+.ac-id>div,.ac-menu button{min-width:0;overflow-wrap:anywhere}
+.nt-side,.nt-card{grid-template-columns:minmax(0,1fr)}
+.nt-card .btn,.nt-side .btns,.xc-b .btns .btn{max-width:100%;white-space:normal;height:auto;overflow-wrap:anywhere}
+.nt-card .btns,.xc-b .btns,.now-online,.ds-wrap .gd-wh{flex-wrap:wrap}
+.zh-gs{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.gcard>.toolbar .left,.gcard>.toolbar .right{min-width:0;flex-wrap:wrap}
+.gcard>.toolbar .left>.seg,.gcard>.toolbar .right>.seg{max-width:100%;overflow-x:auto}
+#tw{max-height:clamp(190px,calc(100dvh - 210px),85dvh);overscroll-behavior-y:auto}
+@media(max-width:1180px){
+ .calgrid .day .cnt span{display:none}
+ .calgrid .day{padding:8px}
+ .nt-card-h,.r7-set,.r7-opt{flex-wrap:wrap}
+ .topbar .tabs{overflow-x:auto;scrollbar-width:thin}
+ .topbar .tab{flex-shrink:0}
+}
+@media(max-width:860px){
+ .cal{padding:8px}.calgrid{gap:4px}.calgrid .dh{text-align:center;padding:3px 0}
+ .calgrid .day{position:relative;align-items:center;padding:7px 1px;gap:4px;min-height:64px;border-radius:10px}
+ .calgrid .day .top{justify-content:center}
+ .calgrid .day .htag{display:block;font-size:12px;line-height:1;text-align:center}
+ .calgrid .day .htag span,.calgrid .day.lk .lkt{position:absolute;white-space:nowrap;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .calgrid .day .dn{font-size:16px}
+ .calgrid .day.hasP:after{margin-top:auto}
+ .calgrid .day.past.hasP:after{opacity:.5}
+ .gcard>.toolbar .right,.gcard>.toolbar .left{width:100%;max-width:100%;gap:7px}
+ .gcard>.toolbar .search:has(#q){min-width:0;flex:1 0 100%;max-width:none}
+ .gcard>.toolbar #q{width:100%;min-width:0}
+ #grid .cname,#grid:not(.wkm) col.cname{width:clamp(110px,31vw,174px)}
+ #grid .namecol{padding-inline:6px!important}
+ #grid tbody tr.prow .c{min-height:36px}
+ .topbar .tabs .tab{min-width:max-content;flex:1 0 auto;min-height:42px}
+ .topbar .tabs .tab .badge{position:absolute;right:0;top:-1px;font-size:10px;min-width:16px;height:16px;padding:0 3px}
+ .ds-wrap .gd-wh em{white-space:normal;flex-wrap:wrap;line-height:1.35;max-width:100%}
+ .ds-wrap .gd-wh .ds-link{max-width:100%;white-space:normal;height:auto;min-height:36px;padding-block:6px}
+ .topbar .tabs .tab{font-size:13px;padding-inline:4px}
+ .relbox:not(:empty){display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+ .relbox .rel-l{flex-wrap:wrap;row-gap:2px}
+ .nt-grid{grid-template-columns:minmax(0,1fr)}
+ .lg-form input.input,.modal input.input,.modal textarea,.gcard #q{font-size:16px}
+}
+@media(max-width:480px){
+ .cal{padding:5px}.calgrid{gap:3px}.calgrid .day{min-height:55px}
+ .calgrid .day.today .dn{min-width:24px;height:24px}
+ .dpanel{padding:14px}.dpanel h3{font-size:18px}
+ .es-top>.now{padding:10px 12px}.now-online{gap:6px}
+ .now-online-list{max-width:100%}
+ .nt-side .nt-card,.xg .xc{padding:14px;gap:10px}
+ .xg .xc .thumb,.xg .xc .ico{width:38px;height:38px}
+ .xc-b h3,.xc-b p,.r7d-t,.ds-wrap h3,.ds-wrap small{overflow-wrap:anywhere;min-width:0}
+ .gx .tm-a{grid-template-columns:repeat(2,38px) minmax(0,1fr) repeat(2,38px);gap:4px}
+ .gx .tm-a label,.gx .tm-a button{min-width:0}
+}
+.mom-hi{grid-template-columns:minmax(0,1fr)}
+.mom-hi>div{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.mom-hi #momHiTo{min-width:0;width:100%}
+@media(max-width:560px){
+ .topbar .tabs{gap:0}
+ .topbar .tabs .tab{min-width:0;flex:1 1 0;padding-inline:0;justify-content:center}
+ .topbar .tabs .tab>span{display:none!important}
+ .topbar .tabs .tab>.i{display:block!important}
+ .topbar .tabs .tab .badge{right:-1px;top:0;background:var(--s3)}
+ .gcard>.toolbar .left>.seg{width:100%}
+ .gcard>.toolbar .left>.seg button{flex:1;padding-inline:6px}
+ .gcard>.toolbar #wknav{width:100%;justify-content:space-between}
+ .gcard>.toolbar #grpSeg button{padding-inline:4px}
+ .gx .tm-n button{justify-content:center;gap:4px;padding-inline:3px}
+}
+@media(max-width:374px){
+ .gx .tm-n>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gx .tm-p{display:flex;overflow-x:auto;max-width:100%;min-width:0;padding-block:3px}
+ .gx .tm-p button{min-width:64px;flex:1 0 64px}
+}
+@media(max-height:540px) and (orientation:landscape){.topbar{position:relative}#tw{max-height:80dvh}.modal,.modal.wide{max-height:94dvh}}
 </style>
 </head>
 <body>
@@ -3470,13 +3552,13 @@ main .card{border-radius:var(--r-card)}
     <div class="brand"><div class="logo" aria-label="5×2"><svg class="lg5 on-dark" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 3)" fill="none" stroke="#c8ff4d" stroke-width="10.2" stroke-linecap="round" stroke-linejoin="round"><path d="M37 27.5H15.5v17.6c2.6-2 5.8-3 9.2-3 7.9 0 13.6 5.6 13.6 12.8S32.6 67.8 24.7 67.8c-4.9 0-9.2-2.3-11.1-5.8"/><path d="M62 36.6c1.4-5.4 6.3-9.1 11.9-9.1 6.8 0 11.7 4.9 11.7 10.8 0 4.4-2.3 7.5-6.5 11.2L62.5 66.8h23"/></g><g transform="translate(50 49) rotate(45)"><g class="lg5-sp"><path d="M0 -9C.8 -2.9 2.9 -.8 9 0 2.9 .8 .8 2.9 0 9-.8 2.9-2.9 .8-9 0-2.9-.8-.8-2.9 0-9z" fill="#b9a2ff"/></g></g></svg></div><div><b>Escala 5×2</b><small>Videografismo</small></div></div>
     <nav class="tabs" id="tabs">
       <span class="tab-ind" id="tabInd"></span>
-      <button class="tab on" data-tab="escala"><svg class="i"><use href="#i-grid"></use></svg><span>Escala</span><em class="badge" id="tabBadge" hidden=""></em></button>
-      <button class="tab" data-tab="calendario"><svg class="i"><use href="#i-cal"></use></svg><span>Calendário</span></button>
-      <button class="tab gonly" data-tab="pessoas"><svg class="i"><use href="#i-users"></use></svg><span>Pessoas</span></button>
-      <button class="tab" data-tab="horas"><svg class="i"><use href="#i-clock"></use></svg><span>Apontamentos</span></button>
-      <button class="tab" data-tab="ferias"><svg class="i"><use href="#i-sun"></use></svg><span>Férias</span><em class="badge" id="vacBadge" hidden=""></em></button>
-      <button class="tab" data-tab="exportar"><svg class="i"><use href="#i-dl"></use></svg><span>Exportar</span></button>
-      <button class="tab" data-tab="notificacoes"><svg class="i"><use href="#i-bell"></use></svg><span>Avisos</span><em class="badge" id="notifBadge" hidden></em></button>
+      <button class="tab on" data-tab="escala" aria-label="Escala" title="Escala"><svg class="i"><use href="#i-grid"></use></svg><span>Escala</span><em class="badge" id="tabBadge" hidden=""></em></button>
+      <button class="tab" data-tab="calendario" aria-label="Calendário" title="Calendário"><svg class="i"><use href="#i-cal"></use></svg><span>Calendário</span></button>
+      <button class="tab gonly" data-tab="pessoas" aria-label="Pessoas" title="Pessoas"><svg class="i"><use href="#i-users"></use></svg><span>Pessoas</span></button>
+      <button class="tab" data-tab="horas" aria-label="Apontamentos" title="Apontamentos"><svg class="i"><use href="#i-clock"></use></svg><span>Apontamentos</span></button>
+      <button class="tab" data-tab="ferias" aria-label="Férias" title="Férias"><svg class="i"><use href="#i-sun"></use></svg><span>Férias</span><em class="badge" id="vacBadge" hidden=""></em></button>
+      <button class="tab" data-tab="exportar" aria-label="Exportar" title="Exportar"><svg class="i"><use href="#i-dl"></use></svg><span>Exportar</span></button>
+      <button class="tab" data-tab="notificacoes" aria-label="Avisos" title="Avisos"><svg class="i"><use href="#i-bell"></use></svg><span>Avisos</span><em class="badge" id="notifBadge" hidden></em></button>
       <button class="tab" data-tab="painel" title="Painel da gestão" aria-label="Painel da gestão" hidden><svg class="i"><use href="#i-dash"></use></svg><span>Painel</span></button>
       <button class="tab" data-tab="descanso" title="Gadgets" aria-label="Gadgets" hidden><svg class="i"><use href="#i-widgets"></use></svg><span>Gadgets</span></button>
     </nav>
@@ -3628,25 +3710,25 @@ main .card{border-radius:var(--r-card)}
 
 <section class="view" id="v-exportar">
   <div class="vhead"><div><h1>Exportar</h1><p id="xSub"></p></div></div>
-  <h2 class="xh">Escala<small>Para enviar, imprimir ou arquivar</small></h2>
+  <h2 class="export-heading">Escala<small>Para enviar, imprimir ou arquivar</small></h2>
   <div class="xg x4">
     <div class="card xc "><div class="thumb" id="th3"></div><div class="xc-b"><h3>Mês em PDF</h3><p>Uma página A3 com a escala do mês, plantões, feriados e férias.</p><div class="btns"><button class="btn btn-primary" data-x="pm"><svg class="i"><use href="#i-dl"></use></svg>Baixar PDF</button></div></div></div>
     <div class="card xc "><div class="ico wk"><svg class="i"><use href="#i-cal"></use></svg></div><div class="xc-b"><h3>Semanas em PDF</h3><p>Uma semana por página, com o horário de cada pessoa e a referência das folgas compensadas.</p><div class="btns"><button class="btn btn-primary" data-x="ps"><svg class="i"><use href="#i-dl"></use></svg>Baixar PDF</button></div></div></div>
     <div class="card xc gonly"><div class="thumb xl" id="th1"></div><div class="xc-b"><h3>Mês em Excel</h3><p>Planilha com cores e status editáveis. Os totais recalculam quando você altera um dia.</p><div class="btns"><button class="btn btn-primary" data-x="xm"><svg class="i"><use href="#i-dl"></use></svg>Baixar Excel</button></div></div></div>
     <div class="card xc gonly"><div class="thumb xl" id="th2"></div><div class="xc-b"><h3>Ano em Excel</h3><p>Resumo anual, os 12 meses, mapa de férias e cadastro de jornadas.</p><div class="btns"><button class="btn btn-primary" data-x="xy"><svg class="i"><use href="#i-dl"></use></svg>Baixar Excel</button></div></div></div>
   </div>
-  <h2 class="xh">Apontamentos<small>Horas registradas pela equipe</small></h2>
+  <h2 class="export-heading">Apontamentos<small>Horas registradas pela equipe</small></h2>
   <div class="xg x2">
     <div class="card xc "><div class="thumb xl" id="th4"></div><div class="xc-b"><h3><span id="xHoursT">Apontamentos do mês</span></h3><p id="xHoursP">Mês escolhido em Apontamentos, com resumo por projeto. Para gestores, a planilha traz uma aba por pessoa e o PDF uma seção por pessoa.</p><div class="btns"><button class="btn btn-primary" data-x="hx"><svg class="i"><use href="#i-dl"></use></svg>Excel</button><button class="btn btn-ghost" data-x="hp"><svg class="i"><use href="#i-dl"></use></svg>PDF</button></div></div></div>
     <div class="card xc gonly"><div class="ico gm"><svg class="i"><use href="#i-users"></use></svg></div><div class="xc-b"><h3>GMedia</h3><p>Uma semana por página, na ordem do GMedia: primeiro a escala, depois os apontamentos, para relançar no sistema antigo.</p><div class="btns"><button class="btn btn-primary" data-x="pgm"><svg class="i"><use href="#i-dl"></use></svg>Baixar PDF</button></div></div></div>
   </div>
-  <h2 class="xh gonly">Dados e segurança<small>Sincronização, backup e ajustes</small></h2>
+  <h2 class="export-heading gonly">Dados e segurança<small>Sincronização, backup e ajustes</small></h2>
   <div class="xg x3 gonly">
     <div class="card xc"><div class="ico"><svg class="i"><use href="#i-save"></use></svg></div><div class="xc-b"><h3>Dados em tempo real</h3><p>Escala, pessoas, férias e apontamentos sincronizam sozinhos. O GitHub só é usado para publicar uma nova versão da plataforma.</p><div id="syncStatus" class="hint"></div></div></div>
     <div id="masterBackupTools" class="card xc" hidden><div class="ico"><svg class="i"><use href="#i-shield"></use></svg></div><div class="xc-b"><h3>Backups</h3><p>Cópias da escala, do banco de dados e do código ficam em Gestão de Acessos.</p><div class="btns"><button class="btn btn-ghost" data-adm-go="backups">Abrir backups</button></div></div></div>
     <div class="card xc"><div class="ico"><svg class="i"><use href="#i-reset"></use></svg></div><div class="xc-b"><h3>Ajustes manuais</h3><p id="ovInfo"></p><div class="btns"><button class="btn btn-ghost" data-x="cm">Limpar o mês</button><button class="btn btn-danger" data-x="rs">Restaurar base completa</button></div></div></div>
   </div>
-  <h2 class="xh gonly">Versões e registros<small>O que mudou e quem mudou</small></h2>
+  <h2 class="export-heading gonly">Versões e registros<small>O que mudou e quem mudou</small></h2>
   <div class="gonly" id="vlog"></div>
   <div class="card rule"><b>Regra da escala (planilha Escala_domingo_VIDEOGRAFISMO_2027):</b> semanas de segunda a domingo, alternando por semanas iniciadas na segunda-feira 28/12/2026. Semana 1: domingo grupo A, sábado grupo D. Semana 2: domingo grupo B, sábado grupo C. Quem cobre o fim de semana folga na segunda-feira daquela semana; os demais trabalham de segunda a sexta. Grupo E (Apoio): segunda a sexta, folga no sábado e no domingo, fora do rodízio de plantão. Mudanças de grupo valem a partir da data escolhida e preservam o histórico.</div>
 </section>
@@ -4188,8 +4270,8 @@ function renderEscala(){renderLegend();renderMe();renderCover();renderRel();docu
 // cruz de leitura (linha + coluna)
 (function(){const g=document.getElementById('grid');let th=null,tr=null;
  function clear(){if(th)th.classList.remove('xh');if(tr)tr.classList.remove('xh');th=tr=null}
- function update(e){const el=document.elementFromPoint(e.clientX,e.clientY),row=el&&el.closest('#grid tbody tr.prow'),td=el&&el.closest('#grid tbody tr.prow td');if(row!==tr){if(tr)tr.classList.remove('xh');tr=row;if(tr)tr.classList.add('xh')}
-  const ix=td?td.cellIndex:-1,h=ix>0&&g.tHead?g.tHead.rows[0].cells[ix]:null,next=h&&ix<=dim(V.y,V.m)?h:null;if(next!==th){if(th)th.classList.remove('xh');th=next;if(th)th.classList.add('xh')}}
+ function update(e){if(e.pointerType==='touch')return clear();const el=document.elementFromPoint(e.clientX,e.clientY),row=el&&el.closest('#grid tbody tr.prow'),td=el&&el.closest('#grid tbody tr.prow td');if(row!==tr){if(tr)tr.classList.remove('xh');tr=row;if(tr)tr.classList.add('xh')}
+  const ix=td?td.cellIndex:-1,h=ix>0&&g.tHead?g.tHead.rows[0].cells[ix]:null,next=h&&ix<=(GVIEW==='mes'?dim(V.y,V.m):g.tHead.rows[0].cells.length-1)?h:null;if(next!==th){if(th)th.classList.remove('xh');th=next;if(th)th.classList.add('xh')}}
  g.addEventListener('pointermove',update,{passive:true});g.addEventListener('pointerleave',clear)})();
 
 /* ============ popover ============ */
@@ -4325,17 +4407,17 @@ async function hoursLoadCalendarEntries(y,m){if(!hoursSigned())return;const key=
 function renderCal(){const y=V.y,m=V.m,nd=dim(y,m),first=(D(y,m,1).getDay()+6)%7,[c0,c1]=curWeek(),td=todayISO(),P=active(),calKey=String(y)+'-'+pad(m+1),calRows=HRS.calendarEntriesByMonth[calKey],calGrouped=calRows?hoursGroupEntries(calRows):null,alertPeople=hoursManager()?P:P.filter(p=>HRS.profile&&p.id===HRS.profile.person_id);
  setLabel('mLabel2',MONTHS[m]+' '+y);if(V.day&&V.day>nd)V.day=null;if(!V.day&&td.slice(0,7)===calKey&&!LOCK(D(y,m,1)))V.day=today().getDate();
  let h=[1,2,3,4,5,6,0].map((d,i)=>`<div class="dh${i>=5?' we':''}">${WD[d]}</div>`).join('');for(let i=0;i<first;i++)h+='<div class="day pad"></div>';
- for(let d=1;d<=nd;d++){const dt=D(y,m,d),s=iso(dt),hl=holOn(dt);if(LOCK(dt)){h+=`<div class="day lk"><div class="top"><span class="dn">${d}</span></div><span class="lkt">${IC('lock',12)}em preparação</span>${hl?`<div class="htag">★ ${esc(hl.name)}</div>`:''}</div>`;continue}const st0=0,st=P.map(p=>status(p,dt)),pl=P.filter((p,i)=>st[i]==='P'),wk=st.filter(WORK).length,fe=st.filter(x=>x==='FE').length,fo=st.length-wk-fe,tot=Math.max(1,st.length),alerts=calGrouped&&s>=HOURS_START_DATE&&s<td?alertPeople.filter(p=>p.requiresHours!==false&&WORK(status(p,dt))&&hoursDailyState(p,dt,calGrouped[p.id+'|'+s]||[]).missing):[];
-  h+=`<button type="button" class="day${s>=c0&&s<=c1?' cw':''}${s===td?' today':''}${s<td?' past':''}${hl?' hol':''}${V.day===d?' sel':''}${pl.length?' hasP':''}" data-day="${d}" style="position:relative;--x:${d}" title="${alerts.length?alerts.length+' colaborador(es) com apontamento pendente':''}"><div class="top"><span class="dn">${d}</span>${alerts.length?`<span class="cal-al" title="${plural(alerts.length,'pessoa sem apontar','pessoas sem apontar')}">${IC('alert',11)}${alerts.length}</span>`:''}<span class="cnt" title="${plural(wk,'pessoa','pessoas')} em serviço"><b>${wk}</b><span> em serviço</span></span></div><div class="bars"><i style="width:${wk/tot*100}%;background:var(--T-tx)"></i>${fe?`<i style="width:${fe/tot*100}%;background:var(--vio)"></i>`:''}<i style="flex:1;background:var(--ln2)"></i></div>${hl?`<div class="htag">★ ${esc(hl.name)}</div>`:''}${calOut(P,st,pl,dt)}</button>`}
+ for(let d=1;d<=nd;d++){const dt=D(y,m,d),s=iso(dt),hl=holOn(dt);if(LOCK(dt)){h+=`<div class="day lk${s<td?' past':''}"><div class="top"><span class="dn">${d}</span></div><span class="lkt">${IC('lock',12)}em preparação</span>${hl?`<div class="htag">★ <span>${esc(hl.name)}</span></div>`:''}</div>`;continue}const st0=0,st=P.map(p=>status(p,dt)),pl=P.filter((p,i)=>st[i]==='P'),wk=st.filter(WORK).length,fe=st.filter(x=>x==='FE').length,fo=st.length-wk-fe,tot=Math.max(1,st.length),alerts=calGrouped&&s>=HOURS_START_DATE&&s<td?alertPeople.filter(p=>p.requiresHours!==false&&WORK(status(p,dt))&&hoursDailyState(p,dt,calGrouped[p.id+'|'+s]||[]).missing):[];
+  h+=`<button type="button" class="day${s>=c0&&s<=c1?' cw':''}${s===td?' today':''}${s<td?' past':''}${hl?' hol':''}${V.day===d?' sel':''}${pl.length?' hasP':''}" data-day="${d}" style="position:relative;--x:${d}" title="${alerts.length?alerts.length+' colaborador(es) com apontamento pendente':''}"><div class="top"><span class="dn">${d}</span>${alerts.length?`<span class="cal-al" title="${plural(alerts.length,'pessoa sem apontar','pessoas sem apontar')}">${IC('alert',11)}${alerts.length}</span>`:''}<span class="cnt" title="${plural(wk,'pessoa','pessoas')} em serviço"><b>${wk}</b><span> em serviço</span></span></div><div class="bars"><i style="width:${wk/tot*100}%;background:var(--T-tx)"></i>${fe?`<i style="width:${fe/tot*100}%;background:var(--vio)"></i>`:''}<i style="flex:1;background:var(--ln2)"></i></div>${hl?`<div class="htag">★ <span>${esc(hl.name)}</span></div>`:''}${calOut(P,st,pl,dt)}</button>`}
  const g=document.getElementById('calgrid');g.innerHTML=h;
  const card=document.getElementById('calcard');if(V.enter&&!RM){card.classList.remove('enter');void card.offsetWidth;card.classList.add('enter');setTimeout(()=>card.classList.remove('enter'),900)}V.enter=false;
  renderDayPanel();if(hoursSigned())hoursLoadCalendarEntries(y,m)}
 function renderDayPanel(){const el=document.getElementById('dpanel'),y=V.y,m=V.m;if(RO()&&!released(D(y,m,1))){el.innerHTML=`<h3>${MONTHS[m]}</h3><div class="sub">${IC('lock',13)} Escala em preparação — liberada até ${ymLabel(relUntil())}.</div>`;return}
- if(!V.day){const nd=dim(y,m),P=active(),fe=P.filter(p=>{for(let d=1;d<=nd;d++)if(status(p,D(y,m,d))==='FE')return 1});const hs=[];for(let d=1;d<=nd;d++){const h=holOn(D(y,m,d));if(h)hs.push(`<div class="al" style="padding:7px 0"><span class="ic i" style="color:var(--H-tx)">★</span><div><b>${pad(d)}/${pad(m+1)} · ${WD[D(y,m,d).getDay()]}</b><span>${esc(h.name)}</span></div></div>`)}
+ if(!V.day){const nd=dim(y,m),P=active(),fe=P.filter(p=>{for(let d=1;d<=nd;d++)if(status(p,D(y,m,d))==='FE')return 1});const hs=[];for(let d=1;d<=nd;d++){const h=holOn(D(y,m,d));if(h)hs.push(`<div class="al${iso(D(y,m,d))<todayISO()?' holiday-past':''}" style="padding:7px 0"><span class="ic i" style="color:var(--H-tx)">★</span><div><b>${pad(d)}/${pad(m+1)} · ${WD[D(y,m,d).getDay()]}</b><span>${esc(h.name)}</span></div></div>`)}
   el.innerHTML=`<h3>${MONTHS[m]}</h3><div class="sub">Selecione um dia para ver e editar a equipe.</div><div class="dsec"><h4>Feriados<em>${hs.length}</em></h4>${hs.join('')||'<div class="empty">Nenhum feriado.</div>'}</div><div class="dsec"><h4><i class="sw s-FE">FÉ</i>Férias no mês<em>${fe.length}</em></h4>${fe.length?`<div class="chips">${fe.map(p=>`<span class="chip" style="--g:var(--g${grpM(p)})"><i></i>${esc(p.name)}</span>`).join('')}</div>`:'<div class="empty">Ninguém de férias.</div>'}</div>`;return}
  const dt=D(y,m,V.day),hl=holOn(dt),P=active(),by={};Object.keys(ST).forEach(k=>by[k]=[]);P.forEach(p=>(by[status(p,dt)]||(by[status(p,dt)]=[])).push(p));
  const sec=k=>by[k].length?`<div class="dsec"><h4><i class="sw s-${k}">${ST[k].s}</i>${ST[k].l}${k==='P'&&by.P.length&&by.P.every(p=>plHours(p)===plHours(by.P[0]))&&plHours(by.P[0])?` <span style="text-transform:none;letter-spacing:0;color:var(--P-tx)">· ${plHours(by.P[0])}</span>`:''}<em>${by[k].length}</em></h4><div class="chips">${by[k].map(p=>`<button type="button" class="chip" style="--g:var(--g${groupAt(p,iso(dt))})" data-dcell="${p.id}"${isOv(p,dt)?' title="Ajuste manual"':''}><i></i>${esc(p.name)}${(h=>h?`<small class="chh">${fmtH(h.s)}–${fmtH(h.e)}</small>`:'')(dayHours(p,dt,k))}${isHome(p,dt,k)?`<small class="chho">${IC('home',11)}home</small>`:''}${isOv(p,dt)?' •':''}</button>`).join('')}</div></div>`:'';
- el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3>${WDL[dt.getDay()][0].toUpperCase()+WDL[dt.getDay()].slice(1)}, ${V.day} de ${MONTHS[m].toLowerCase()}</h3><div class="sub">${hl?`<span style="color:var(--H-tx);font-weight:650">★ ${esc(hl.name)}</span> · `:''}${by.T.length+by.P.length} em serviço${(n=>n?` · <span style="color:var(--HO-tx);font-weight:650">${n} em home office</span>`:'')(P.filter(p=>isHome(p,dt)).length)}${RO()?'':' · clique num nome para alterar'}</div></div>${iso(dt)===todayISO()?'<span class="pill ok">Hoje</span>':`<button type="button" class="btn btn-ghost btn-icon btn-sm" data-day="${V.day}" aria-label="Voltar ao resumo">${IC('x',14)}</button>`}</div>${hl&&(by.T.length+by.P.length)?`<div class="health info" style="margin:14px 0 0"><div class="row">${IC('star')}<span>Quem trabalha no feriado normalmente ganha uma <b>folga compensada</b> em outro dia. Clique no nome da pessoa no dia escolhido e marque FC.</span></div></div>`:''}${['P','T','FC','F','FE'].map(sec).join('')}`}
+ el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3>${WDL[dt.getDay()][0].toUpperCase()+WDL[dt.getDay()].slice(1)}, ${V.day} de ${MONTHS[m].toLowerCase()}</h3><div class="sub">${hl?`<span class="${iso(dt)<todayISO()?'holiday-past':''}" style="color:var(--H-tx);font-weight:650">★ ${esc(hl.name)}</span> · `:''}${by.T.length+by.P.length} em serviço${(n=>n?` · <span style="color:var(--HO-tx);font-weight:650">${n} em home office</span>`:'')(P.filter(p=>isHome(p,dt)).length)}${RO()?'':' · clique num nome para alterar'}</div></div>${iso(dt)===todayISO()?'<span class="pill ok">Hoje</span>':`<button type="button" class="btn btn-ghost btn-icon btn-sm" data-day="${V.day}" aria-label="Voltar ao resumo">${IC('x',14)}</button>`}</div>${hl&&(by.T.length+by.P.length)?`<div class="health info" style="margin:14px 0 0"><div class="row">${IC('star')}<span>Quem trabalha no feriado normalmente ganha uma <b>folga compensada</b> em outro dia. Clique no nome da pessoa no dia escolhido e marque FC.</span></div></div>`:''}${['P','T','FC','F','FE'].map(sec).join('')}`}
 
 /* ============ PESSOAS ============ */
 function tmin(t){return t&&/^\d\d:\d\d/.test(t)?+t.slice(0,2)*60+ +t.slice(3,5):null}
