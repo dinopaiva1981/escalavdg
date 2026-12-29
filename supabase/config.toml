@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.news]
 verify_jwt = true
+
+[functions.staff-reset]
+verify_jwt = false
