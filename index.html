@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><script id="orbitSource" async src="./motion/orbit.js"></script>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><script id="orbitSource" async src="./motion/orbit.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Escala 5×2 · Videografismo</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -3536,7 +3536,7 @@ main .card{border-radius:var(--r-card)}
 @media(max-height:540px) and (orientation:landscape){.topbar{position:relative}#tw{max-height:80dvh}.modal,.modal.wide{max-height:94dvh}}
 /* Órbita 5×2 */
 .hf-mark{display:grid;place-items:center;position:relative;pointer-events:none;width:min(460px,94vw);aspect-ratio:45/22}
-.hf-mark>*{grid-area:1/1}.hf-mark canvas{display:block;width:100%;height:auto;opacity:0}
+.hf-mark>*{grid-area:1/1}.hf-mark canvas{position:absolute;left:-10%;top:-25%;display:block;width:120%;max-width:none;height:150%;opacity:0;background:transparent;pointer-events:none}
 .hf-mark canvas.ready{opacity:1}.hf-mark img{width:23%;border-radius:25%}.hf-mark canvas.ready+img{display:none}
 #boot{background:radial-gradient(ellipse at 50% 48%,#1a1a2a,#0b0c10 66%);overflow:auto}
 #boot .boot-in{gap:10px}.boot-in .hf-mark{width:min(510px,94vw,84vh)}#boot .boot-bar{margin-top:12px}
@@ -3655,7 +3655,7 @@ main .card{border-radius:var(--r-card)}
 </style>
 </head>
 <body>
-<div id="boot" role="status" aria-label="Carregando Escala 5×2"><div class="boot-in"><div class="hf-mark" aria-hidden="true"><canvas width="900" height="440"></canvas><img src="./icon-192.webp" alt=""></div><b class="boot-title">Escala 5×2</b><span class="boot-status" id="bootStatus">Preparando sua jornada…</span><div class="boot-bar" aria-hidden="true"></div><button type="button" class="boot-retry" id="bootRetry" hidden>Tentar novamente</button></div></div>
+<div id="boot" role="status" aria-label="Carregando Escala 5×2"><div class="boot-in"><div class="hf-mark" aria-hidden="true"><canvas width="1080" height="660"></canvas><img src="./icon-192.webp" alt=""></div><b class="boot-title">Escala 5×2</b><span class="boot-status" id="bootStatus">Preparando sua jornada…</span><div class="boot-bar" aria-hidden="true"></div><button type="button" class="boot-retry" id="bootRetry" hidden>Tentar novamente</button></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M3 9h18M9 9v12"></path></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"></rect><path d="M8 2.5v4M16 2.5v4M3 10h18"></path></symbol>
@@ -6193,7 +6193,7 @@ function loginShell(card,eyebrow='ACESSO DA EQUIPE',headline='Time alinhado, <sp
   '<section class="login-story" aria-label="Apresentação da plataforma"><div class="login-overline">'+eyebrow+'</div>'+
   '<h1>'+lgWords(headline)+'</h1><p>'+description+'</p>'+
   '<div class="login-points"><span>'+IC('grid')+' Escala 5×2</span><span>'+IC('cal')+' Plantões e férias</span><span>'+IC('users')+' Time em sintonia</span></div>'+
-  '<div class="hf-mark" aria-hidden="true"><canvas width="900" height="440"></canvas><img src="./icon-192.webp" alt=""></div></section>'+
+  '<div class="hf-mark" aria-hidden="true"><canvas width="1080" height="660"></canvas><img src="./icon-192.webp" alt=""></div></section>'+
   '<div class="login-card-wrap">'+card+'</div></div>';
 }
 function openAuth(mode){
@@ -6801,7 +6801,7 @@ function runOrbit(canvas,mode,start=performance.now()){
 function accessMotion(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden||document.getElementById('accessMotion'))return;
  const el=document.createElement('div');el.id='accessMotion';el.setAttribute('aria-hidden','true');
- el.innerHTML='<div class="hf-mark"><canvas width="900" height="440"></canvas><img src="./icon-192.webp" alt=""></div>';
+ el.innerHTML='<div class="hf-mark"><canvas width="1080" height="660"></canvas><img src="./icon-192.webp" alt=""></div>';
  document.body.append(el);
  const end=()=>el.remove();
  el.addEventListener('animationend',e=>{if(e.target===el)end()});

@@ -4,8 +4,13 @@ function escalaOrbit(canvas,seconds,mode='login',light=false){
  const loop=mode==='login',exit=mode==='access',t=seconds*tau/(loop?8:exit?1.6:3);
  const ease=x=>1-(1-Math.max(0,Math.min(x,1)))**3;
  const rise=exit?ease(seconds/.42):1, burst=exit?ease((seconds-.68)/.42):0;
- ctx.setTransform(canvas.width/900,0,0,canvas.height/440,0,0);ctx.clearRect(0,0,900,440);
- ctx.translate(450,220);
+ // Keep transparent bleed around the artwork. Expand the composited layer
+ // during the handoff, so the orbit never hits the drawing surface.
+ const padded=canvas.width===1080&&canvas.height===660;
+ ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.translate(canvas.width/2,canvas.height/2);
+ if(!padded)ctx.scale(canvas.width/900,canvas.height/440);
+ if(exit&&padded)canvas.style.transform='rotate('+burst*.4+'rad) scale('+(1+burst*1.9)+')';
  const lime=light?'#519000':'#ccff51',vio=light?'#7652ed':'#ae8aff',aqua=light?'#05817f':'#65f8cd';
  function glow(x,y,r,c,a){
   let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,c+'00');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)
@@ -14,8 +19,9 @@ function escalaOrbit(canvas,seconds,mode='login',light=false){
   ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(r,r);ctx.globalAlpha=a;ctx.fillStyle=c;
   ctx.fill(new Path2D('M0 -1Q.1 -.1 1 0Q.1 .1 0 1Q-.1 .1 -1 0Q-.1 -.1 0 -1'));ctx.restore()
  }
- ctx.scale(.36+.64*rise+burst*1.9,.36+.64*rise+burst*1.9);
- ctx.rotate(-.13+.06*sin(t)+(exit?(.8*(1-rise)+burst*.4):0));
+ const zoom=.36+.64*rise+(padded?0:burst*1.9);
+ ctx.scale(zoom,zoom);
+ ctx.rotate(-.13+.06*sin(t)+(exit?(.8*(1-rise)+(padded?0:burst*.4)):0));
  glow(-159,25,200,lime,.12);glow(163,-26,200,vio,.2);
  for(let i=1;i<75;i++){
   const a=i*2.4+.065*tau*sin(t+i),r=1+sin(i*13)*.21;
