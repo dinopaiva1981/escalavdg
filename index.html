@@ -2414,27 +2414,27 @@ main{padding-bottom:84px}
 .vac-live-top>b small{font:600 10px var(--ui);color:var(--mu)}
 .vac-energy{height:7px;margin:8px 0 6px;border-radius:99px;background:color-mix(in srgb,var(--vio) 20%,var(--s1));position:relative;overflow:hidden;box-shadow:inset 0 1px 2px #0002}
 .vac-energy>i{display:block;height:100%;min-width:5px;border-radius:inherit;background:linear-gradient(90deg,var(--vio),var(--vio2),#d5b7ff);box-shadow:0 0 10px color-mix(in srgb,var(--vio2) 65%,transparent);transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.vac-energy>b{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 20%,#fff9 48%,transparent 72%);transform:translateX(-100%);animation:vacEnergy 2.3s ease-in-out infinite}
+.vac-energy>i>b{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 20%,#fff9 48%,transparent 72%);transform:translateX(-100%);animation:vacEnergy 2.3s ease-in-out infinite}
 .vac-live-foot{font-size:10px;color:var(--mu);font-variant-numeric:tabular-nums}
 @keyframes vacEnergy{0%{transform:translateX(-110%)}70%,100%{transform:translateX(110%)}}
 @keyframes vacPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--vio2) 55%,transparent)}75%,100%{box-shadow:0 0 0 7px transparent}}
-@media(prefers-reduced-motion:reduce){.vac-energy>b,.vac-live-top>span i{animation:none}.vac-energy>i{transition:none}}
+@media(prefers-reduced-motion:reduce){.vac-energy>i>b,.vac-live-top>span i{animation:none}.vac-energy>i{transition:none}}
 
 /* Barra LED de férias: avanço diário estável + varredura contínua */
 .vac-live{transition:opacity .45s ease,filter .45s ease,background-color .45s ease}
 .vac-live.active .vac-live-top>span i{animation:vacPulse 1.8s ease-out infinite}
 .vac-energy{isolation:isolate}
 .vac-energy>i{position:relative;overflow:hidden;max-width:100%;background:linear-gradient(90deg,#6841c8,#9670ed 58%,#bda0ff);box-shadow:0 0 9px #9670ed88;transition:none}
-.vac-energy>b{inset:0 auto 0 0;width:26%;height:100%;border-radius:inherit;background:linear-gradient(90deg,transparent,#ffffff20 22%,#fff 50%,#ffffff20 78%,transparent);filter:drop-shadow(0 0 4px #fff);transform:none;animation:vacLedSweep 1.65s linear infinite;will-change:left}
-@keyframes vacLedSweep{from{left:-28%}to{left:102%}}
+.vac-energy>i>b{inset:0 auto 0 0;width:26%;height:100%;border-radius:inherit;background:linear-gradient(90deg,transparent,#ffffff20 22%,#fff 50%,#ffffff20 78%,transparent);filter:drop-shadow(0 0 4px #fff);transform:none;animation:vacLedSweep 1.65s linear infinite}
+@keyframes vacLedSweep{from{transform:translateX(-105%)}to{transform:translateX(400%)}}
 .vac-live.done{opacity:.48;filter:saturate(.48);background:var(--s2);border-color:var(--ln)}
 .vac-live.done .vac-live-top>span{color:var(--mu)}
 .vac-live.done .vac-live-top>span i{background:var(--mu);box-shadow:none;animation:none}
 .vac-live.done .vac-energy{background:color-mix(in srgb,var(--mu) 15%,var(--s1))}
 .vac-live.done .vac-energy>i{background:linear-gradient(90deg,#777986,#a0a1aa);box-shadow:none}
-.vac-live.done .vac-energy>b{display:none}
+.vac-live.done .vac-energy>i>b{display:none}
 .vac-live.done .vac-live-top>b,.vac-live.done .vac-live-foot{color:var(--mu)}
-@media(prefers-reduced-motion:reduce){.vac-live.active .vac-live-top>span i,.vac-energy>b{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.vac-live.active .vac-live-top>span i,.vac-energy>i>b{animation:none!important}}
 
 /* Hierarquia tipográfica do resumo de férias */
 .vac-live{display:flex;flex-direction:column;gap:7px;padding:11px 12px 10px}
@@ -2527,9 +2527,9 @@ main{padding-bottom:84px}
 .pc-v .meter{margin-bottom:6px}
 .pc-v .meter.live i{background:linear-gradient(105deg,var(--vio) 0%,var(--vio2) 38%,#e2d6ff 50%,var(--vio2) 62%,var(--vio) 100%);background-size:220% 100%;animation:grow .8s var(--ease) both .15s,vacationGradient 3.2s ease-in-out infinite}
 .pc-vq{font-size:11.5px;color:var(--mu);margin-bottom:12px;font-variant-numeric:tabular-nums}.pc-vq b{color:var(--tx)}.pc-vq.ok{color:var(--ok-tx)}.pc-vq.over{color:var(--warn-tx);font-weight:700}
-.pc-v .vac-live{margin:0 0 12px}
-.pc-v .vac-live .vac-energy{height:8px}
-.pc-v .vac-live .vac-energy>i{background:linear-gradient(90deg,#6841c8,#9670ed 50%,#c4abff,#9670ed);background-size:200% 100%;animation:vacFlow 2.4s linear infinite}
+.pc>.vac-live{grid-column:1/-1;margin:0 18px 14px;min-width:0}.pc:has(>.vac-live) .pc-mt{display:none}
+.pc>.vac-live .vac-energy{height:8px}
+.pc>.vac-live .vac-energy>i{background:linear-gradient(90deg,#6841c8,#9670ed 50%,#c4abff,#9670ed);background-size:200% 100%;animation:vacFlow 2.4s linear infinite}
 @keyframes vacFlow{from{background-position:0 0}to{background-position:-200% 0}}
 .vsum i{display:inline-flex;align-items:baseline;gap:4px}.vsum i small{font-size:10.5px;font-weight:600;color:var(--mu)}
 .vsum i.vp-past{color:var(--mu);font-weight:600}.vsum i.vp-now{color:var(--vio-tx)}.vsum i.vp-now:after{content:'';width:6px;height:6px;margin-left:2px;border-radius:50%;background:var(--vio2);align-self:center;animation:vacPulse 1.8s ease-out infinite}
@@ -2537,7 +2537,7 @@ main{padding-bottom:84px}
 .vdel{display:grid;place-items:center;width:22px;height:22px;border:0;border-radius:7px;background:transparent;color:var(--mu);cursor:pointer}.vdel:hover{background:color-mix(in srgb,#ef4444 14%,transparent);color:#dc2626}
 .pc-v .vhint{margin-top:10px}.pc-v .vhint .i{flex:none;color:var(--vio-tx)}
 .vother{align-items:center}.vother small{font-size:10px;font-weight:800;color:var(--mu);margin-right:2px}.vother span{font-variant-numeric:tabular-nums}.vother b{margin-right:5px}
-@media(prefers-reduced-motion:reduce){.pc-v .meter.live i,.pc-v .vac-live .vac-energy>i,.vsum i.vp-now:after{animation:none}}
+@media(prefers-reduced-motion:reduce){.pc-v .meter.live i,.pc>.vac-live .vac-energy>i,.vsum i.vp-now:after{animation:none}}
 
 /* FR · Feriado */
 .s-FR{background:var(--FR-bg);color:var(--FR-tx);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--FR-tx) 22%,transparent)}
@@ -3361,7 +3361,32 @@ main .card{border-radius:var(--r-card)}
 .pc-mt{display:block;height:5px;margin-top:7px;border-radius:9px;background:var(--s3);overflow:hidden}.pc-mt i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--vio),var(--vio2));animation:grow .9s var(--ease) both;transform-origin:left}
 .pc-ft{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto}.pc-ft .btn{margin-left:auto}.pc-ft .btn .i{transition:transform .3s var(--spring)}.pc-ft .pill{display:inline-flex;align-items:center;gap:5px}
 #plist .pc.open{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;padding-bottom:4px;border-color:color-mix(in srgb,var(--g) 55%,var(--ln))}
-.pc.open>.pc-h,.pc.open>.mvnote,.pc.open>.pc-sum,.pc.open>.pc-more,.pc.open>.req-hours-card{grid-column:1/-1}.pc.open .pc-sum dl{display:none}.pc.open .pc-sum{position:absolute;right:56px;top:20px;padding:0}.pc.open .pc-ft .i{transform:rotate(180deg)}.pc.open .pc-ft .pill{display:none}
+.pc.open>.pc-h,.pc.open>.mvnote,.pc.open>.pc-sum,.pc.open>.pc-more,.pc.open>.req-hours-card{grid-column:1/-1}.pc.open .pc-sum{display:none}
+.pc.open .pc-h [data-pc-open] .i{transform:rotate(180deg)}
+#plist .pc-h .st{flex:none;gap:10px}
+#plist .pc-h .st .tag{white-space:nowrap}
+#plist .pc.open .pc-h{flex-wrap:wrap}
+#plist .pc.open .pc-h>div:nth-child(2){flex:1 1 170px}
+@media(max-width:540px){
+ #plist .pc.open .pc-h .st{flex-basis:100%;justify-content:flex-end}
+ #plist .pc.open .pc-h .tag{margin-right:auto}
+ #plist .pc.open .pc-h .st:has(.tag){justify-content:space-between}
+ #plist .pc-h .st{gap:6px}
+ #plist .pc>.vac-live{margin-inline:12px}
+ #plist .vrow2{grid-template-columns:minmax(0,1fr) 44px 44px}
+ #plist .vrow2 .ix{grid-area:1/1}
+ #plist .vrow2 .dd{grid-area:1/2}
+ #plist .vrow2 .vdel{grid-area:1/3;width:44px;height:44px}
+ #plist .vrow2>pk-x,#plist .vrow2>input{grid-column:1/-1}
+ #plist .vrow2 input{height:44px}
+ #plist .vrow2>span:last-child:empty{display:none}
+ .pc>.vac-live .vac-live-meta,.pc>.vac-live .vac-live-top{gap:5px;flex-wrap:wrap}
+}
+@container (max-width:355px){
+ #plist .pc-h:has(.tag){flex-wrap:wrap}
+ #plist .pc-h:has(.tag)>div:nth-child(2){flex:1 1 calc(100% - 60px)}
+ #plist .pc-h:has(.tag) .st{flex-basis:100%;justify-content:space-between}
+}
 #plist .pc.open>.pc-v{margin:0 0 0 18px}#plist .pc.open>.pc-jr{margin:0 18px 0 0}.pc.open>.req-hours-card{margin:2px 18px 14px;justify-self:start}.pc.open .pc-body{grid-template-columns:repeat(4,minmax(0,1fr))}.pc.open .pc-body .fld.full{grid-column:auto}
 /* apontamentos */
 #hoursSessionInfo{display:none}#hoursClosurePanel{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin-bottom:14px}#hoursClosurePanel:empty{display:none}#hoursClosurePanel>*{margin:0;min-width:0}#hoursClosurePanel>#cwSlot:empty,#hoursClosurePanel>.ap-note{grid-column:1/-1}#cwSlot:empty{display:none}#hoursClosurePanel:has(#cwSlot:empty)>.ap-close{grid-column:1/-1}#cwSlot>.cw-card{margin:0;height:100%}#hoursClosurePanel>.ap-close{align-content:center;flex-wrap:wrap}
@@ -3408,7 +3433,7 @@ main .card{border-radius:var(--r-card)}
 @media(max-width:1180px){#hoursClosurePanel{grid-template-columns:1fr}.r7d-h{grid-template-columns:minmax(150px,1fr) 120px auto 22px}}
 @media(max-width:900px){#plist .pc.open{grid-template-columns:minmax(0,1fr)}#plist .pc.open>.pc-v,#plist .pc.open>.pc-jr{margin:0 12px 12px}.pc.open .pc-body{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.saved{display:flex}.day{min-height:64px;padding:6px}.cal-l,.day .cnt,.cal-al{display:none}}
-@media(max-width:760px){.r7d-h{grid-template-columns:minmax(0,1fr) auto 18px}.vhead{align-items:flex-start}.es-top>*{flex:1 1 100%!important}#rsFloat{right:12px;bottom:12px}.pc.open .pc-sum{right:14px}.crawl-label span{display:none}}
+@media(max-width:760px){.r7d-h{grid-template-columns:minmax(0,1fr) auto 18px}.vhead{align-items:flex-start}.es-top>*{flex:1 1 100%!important}#rsFloat{right:12px;bottom:12px}.crawl-label span{display:none}}
 @media(prefers-reduced-motion:reduce){.zhero:before,.zhero:after,.rs-n .on,.rs-st i,.pc-mt i,.zh-g p span,#rsFloat .rs-card{animation:none!important}}
 
 /* ajustes finos */
@@ -3535,7 +3560,7 @@ main .card{border-radius:var(--r-card)}
 .btn-sm,.monthnav,.mfoot{--action-y:8px;--action-x:14px;--action-h:36px}
 .lg-form .btn,.xc-b .btns .btn{--action-y:11px;--action-x:20px;--action-h:42px}
 .btn .i{flex:none}
-@media(pointer:coarse){.btn:not(.btn-icon){--action-h:44px}}
+@media(pointer:coarse){.btn:not(.btn-icon),.xc-b .btns .btn,.lg-form .btn{--action-h:44px}#legBtn{min-height:44px;min-width:44px}}
 /* Compensações */
 .modal.cpx{width:min(1220px,calc(100vw - 36px));font-variant-numeric:tabular-nums;--pad-c:24px;--soft-c:color-mix(in srgb,var(--s2) 54%,var(--s1))}
 .cpx .cpx-head{padding:20px var(--pad-c) 0}
@@ -4558,23 +4583,25 @@ function renderPeople(){renderSeg('pgrpSeg',V.pgrp,'pgrp');setLabel('pyLabel','F
  const list=S.people.filter(p=>(V.pgrp==='Todos'||p.group===V.pgrp)&&fold(p.name+' '+(p.role||'')).includes(q));let ci=0;document.querySelector('#v-pessoas .vhead p').textContent=plural(list.length,'pessoa','pessoas')+' · '+plural(list.filter(p=>p.active!==false).length,'ativa','ativas');
  const card=p=>{ci++;const VY=V.vy,yv=yearVac(p,VY),tg=vacTarget(p,VY),tot=vacTot(p,VY),vs=vacState(p),ws=vacWarnings(p,VY),others=(p.vac||[]).filter(v=>v.s&&v.e&&vref(v)!==VY).sort((a,b)=>a.s<b.s?-1:1),j1=jornada(p.start,p.end,p.bS,p.bE),j2=jornada(p.wS,p.wE,p.wbS,p.wbE),ruleDay=plantaoDayAt(p,plantaoRuleDate());
   const tag=p.active===false?'<span class="tag off">Inativo</span>':vs.k==='now'?'<span class="tag vac">De férias</span>':'';
-  const vacPeriods=(p.vac||[]).filter(v=>v.s&&v.e&&vref(v)===VY&&v.s<=t).sort((a,b)=>b.s.localeCompare(a.s)),liveVac=vacPeriods.find(v=>v.e>=t),shownVac=liveVac||vacPeriods[0]||null,vacTotal=shownVac?Math.max(1,Math.round((pISO(shownVac.e)-pISO(shownVac.s))/864e5)+1):0,vacElapsed=shownVac?Math.min(vacTotal,Math.max(1,Math.round((pISO((liveVac?t:shownVac.e))-pISO(shownVac.s))/864e5)+1)):0,vacPct=shownVac?Math.round(vacElapsed/vacTotal*100):0,vacDone=!!shownVac&&!liveVac;
+  // O período atual pode pertencer a outro ano de referência.
+  const liveVac=(p.vac||[]).filter(v=>v.s&&v.e&&v.s<=t&&v.e>=t).sort((a,b)=>b.s.localeCompare(a.s))[0];
+  const vacTotal=liveVac?nDays(liveVac.s,liveVac.e):0,vacElapsed=liveVac?nDays(liveVac.s,t):0,vacPct=vacTotal?Math.round(vacElapsed/vacTotal*100):0;
   const last=p.tl[p.tl.length-1],prev=p.tl[p.tl.length-2];
   const note=prev?(last.from>t?`${IC('arrow',13)}No Grupo ${prev.group} até ${dmy(iso(addD(pISO(last.from),-1)))} · <b>Grupo ${last.group} a partir de ${dmy(last.from)}</b>`:`${IC('arrow',13)}Grupo ${last.group} desde ${dmy(last.from)} · antes no Grupo ${prev.group}`):'';
   return`<article class="card pc${p.active===false?' off':''}${pcIsOpen(p.id)?' open':''}" data-pid="${p.id}" style="--g:var(--g${p.group});--x:${ci}">
   <div class="pc-h"><span class="av">${esc(initials(p.name))}</span><div style="min-width:0"><h3>${esc(p.name)}</h3><p>Grupo ${p.group}${p.role?' · '+esc(p.role):''}</p></div><div class="st">${tag}<span class="grip" data-drag="${p.id}" title="Arraste para outro grupo" aria-label="Mover ${esc(p.name)}">${IC('grip',16)}</span></div></div>
   ${note?`<div class="mvnote">${note}</div>`:''}
+   ${liveVac?`<div class="vac-live active" role="status" aria-label="${esc(p.name)} está de férias, dia ${vacElapsed} de ${vacTotal}">
+    <div class="vac-live-top"><span class="vac-live-label"><i></i>De férias agora</span><strong class="vac-live-count">Dia ${vacElapsed} de ${vacTotal}</strong></div>
+    <div class="vac-energy"><i style="width:${vacPct}%"><b></b></i></div>
+    <div class="vac-live-meta"><span>${dm(liveVac.s)} – ${dm(liveVac.e)} · volta em ${dm(iso(addD(pISO(liveVac.e),1)))}</span><b>${vacPct}%</b></div>
+   </div>`:''}
   ${pcSum(p,{tot,tg,yv,vs,ws,VY,t})}
   <label class="req-hours-card"><input type="checkbox" data-requires-hours="${p.id}" ${p.requiresHours!==false?'checked':''} ${RO()?'disabled':''}><span><b>Exige apontamento</b><small>${p.requiresHours!==false?'Este colaborador deve registrar os dias de trabalho.':'Este colaborador está dispensado dos apontamentos obrigatórios.'}</small></span></label>
   <section class="pc-v" aria-label="Férias de ${esc(p.name)}">
    <div class="pc-v-h"><strong>${IC('sun',14)}Férias de ${VY}</strong><span class="tot">${tot}<small>${RO()?' dias':` / ${tg} dias`}</small></span></div>
    <div class="meter${tot>tg&&!RO()?' over':''}${liveVac?' live':''}"><i style="width:${Math.min(100,tot/tg*100)}%"></i></div>
    ${RO()?'':`<div class="pc-vq${tot>tg?' over':tot>=tg?' ok':''}">${tot>tg?`${tot-tg} dias acima do direito de ${tg}`:tot>=tg?`Todos os ${tg} dias de ${VY} marcados`:`${tot?tot+' marcados · ':''}faltam <b>${tg-tot} dias</b> para completar ${VY}`}</div>`}
-   ${liveVac?`<div class="vac-live active" role="status" aria-label="${esc(p.name)} está de férias, dia ${vacElapsed} de ${vacTotal}">
-    <div class="vac-live-top"><span class="vac-live-label"><i></i>De férias agora</span><strong class="vac-live-count">Dia ${vacElapsed} de ${vacTotal}</strong></div>
-    <div class="vac-energy"><i style="width:${vacPct}%"></i><b></b></div>
-    <div class="vac-live-meta"><span>${dm(liveVac.s)} – ${dm(liveVac.e)} · volta em ${dm(iso(addD(pISO(liveVac.e),1)))}</span><b>${vacPct}%</b></div>
-   </div>`:''}
    <details class="pc-vd"><summary><span class="vsum">${yv.length?yv.map(x=>`<i class="${x.v.e<t?'vp-past':x.v.s<=t?'vp-now':'vp-next'}" title="${x.v.e<t?'Concluído':x.v.s<=t?'Em andamento':'Agendado'} · ${nDays(x.v.s,x.v.e)} dias">${dm(x.v.s)}–${dm(x.v.e)}<small>${nDays(x.v.s,x.v.e)}d</small></i>`).join(''):'<em>Nenhum período em '+VY+'</em>'}</span><span class="ved">Editar ${IC('down',13)}</span></summary>
    <label class="abono gonly"><input type="checkbox" data-abono="${p.id}" ${tg===20?'checked':''}> Vender 10 dias (abono pecuniário) · ${tg===20?'20 dias de descanso':'30 dias de descanso'}</label>
    <div class="vlabels"><span></span><span>Início</span><span>Fim</span><span>Dias</span><span></span></div>
@@ -8751,8 +8778,22 @@ const PCO=new Set();
 function pcIsOpen(id){return PCO.has(id)}
 function pcSum(p,o){const d=p.active!==false&&p.group!=='E'&&nextDuty(p),h=dur(p.start,p.end,p.bS,p.bE),hd=p.home||[],nx=o.yv.filter(x=>x.v.e>=o.t).map(x=>`${dm(x.v.s)} a ${dm(x.v.e)}`)[0],flags=[o.ws.length&&!RO()?`<span class="pill warn">${IC('alert',12)}${plural(o.ws.length,'aviso de férias','avisos de férias')}</span>`:'',p.requiresHours===false?'<span class="pill">Sem apontamento</span>':''].join('');
  return`<div class="pc-sum"><dl><div><dt>Jornada</dt><dd>${p.start&&p.end?`<b>${fmtH(p.start)}–${fmtH(p.end)}</b>${h?` <small>${h} por dia</small>`:''}`:'<small>A definir</small>'}</dd></div><div><dt>Próximo plantão</dt><dd>${d?`<b>${WD[d.getDay()]}, ${dm(iso(d))}</b> <small>${relDay(d)}</small>`:'<small>'+(p.group==='E'?'Fora do rodízio':'Nenhum previsto')+'</small>'}</dd></div><div><dt>Home office</dt><dd class="pc-ho" aria-label="${hd.length?esc(homeTxt(p)):'Nenhum dia fixo'}">${[1,2,3,4,5].map(w=>`<i class="${hd.includes(w)?'on':''}">${WD[w][0]}</i>`).join('')}</dd></div><div class="w"><dt>Férias de ${o.VY}</dt><dd><b>${o.tot}</b> <small>${RO()?plural(o.tot,'dia','dias').replace(/^\d+ /,''):'de '+o.tg+' dias'}${nx?' · '+nx:''}</small><span class="pc-mt"><i style="width:${Math.min(100,o.tot/o.tg*100)}%"></i></span></dd></div></dl><div class="pc-ft">${flags}<button type="button" class="btn btn-ghost btn-sm" data-pc-open="${p.id}" aria-expanded="${pcIsOpen(p.id)}"><span>${pcIsOpen(p.id)?'Recolher':RO()?'Ver ficha':'Editar ficha'}</span>${IC('down',13)}</button></div></div>`}
-function pcLab(){const b=acEl('pcAll');if(!b)return;const n=document.querySelectorAll('#plist .pc').length,o=document.querySelectorAll('#plist .pc.open').length;b.textContent=n&&o===n?'Recolher todas':'Abrir todas as fichas';b.dataset.on=n&&o===n?'1':''}
+function pcLab(){
+ for(const card of document.querySelectorAll('#plist .pc')){
+  const button=card.querySelector('[data-pc-open]'),open=card.classList.contains('open');
+  const row=card.querySelector(open?'.pc-h .st':'.pc-ft');
+  if(!button||!row||button.parentNode===row)continue;
+  const focused=document.activeElement===button;
+  row.insertBefore(button,open?row.querySelector('.grip'):null);
+  if(focused)button.focus({preventScroll:true});
+ }
+ const b=acEl('pcAll');if(!b)return;const n=document.querySelectorAll('#plist .pc').length,o=document.querySelectorAll('#plist .pc.open').length;b.textContent=n&&o===n?'Recolher todas':'Abrir todas as fichas';b.dataset.on=n&&o===n?'1':''}
 function pcOpen(id,on){const c=document.querySelector(`#plist .pc[data-pid="${id}"]`);if(!c)return;const g=c.closest('.pgrid'),L=[...g.children],a=new Map(L.map(x=>[x,x.getBoundingClientRect()]));on?PCO.add(id):PCO.delete(id);c.classList.toggle('open',on);if(on){const v=c.querySelector('.pc-vd');if(v)v.open=true}const b=c.querySelector('[data-pc-open]');b.setAttribute('aria-expanded',String(on));b.firstElementChild.textContent=on?'Recolher':RO()?'Ver ficha':'Editar ficha';pcLab();
+ if(on){
+  const top=Math.max(0,...[...document.querySelectorAll('.topbar,.crawl')].map(e=>e.getBoundingClientRect().bottom))+10;
+  const y=c.getBoundingClientRect().top;
+  if(y<top||y>innerHeight*.55)window.scrollBy({top:y-top,behavior:RM?'instant':'smooth'});
+ }
  if(RM)return;L.forEach(x=>{const p=a.get(x),n=x.getBoundingClientRect();if(x!==c&&(Math.abs(p.left-n.left)>1||Math.abs(p.top-n.top)>1)&&n.top<innerHeight+200)x.animate([{transform:`translate(${p.left-n.left}px,${p.top-n.top}px)`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.2,1,.25,1)'})});
  if(on)c.querySelectorAll(':scope>.pc-v,:scope>.pc-jr,:scope>.req-hours-card,:scope>.pc-more').forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:460,delay:60+i*60,easing:'cubic-bezier(.2,1,.25,1)',fill:'backwards'}))}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const o=t.closest('[data-pc-open]');if(o)return pcOpen(o.dataset.pcOpen,!pcIsOpen(o.dataset.pcOpen));if(t.closest('[data-pc-all]')){const all=!t.closest('[data-pc-all]').dataset.on;document.querySelectorAll('#plist .pc').forEach(c=>all?PCO.add(c.dataset.pid):PCO.delete(c.dataset.pid));renderPeople()}});
@@ -8839,7 +8880,7 @@ function motionTap(el){
   if(before!==next){
    const dir=order.indexOf(next)<order.indexOf(before)?-1:1;
    const view=document.getElementById('v-'+next);
-   sceneEnter(view,'.vhead,.es-top,.gcard>.toolbar,.kpi,.cal,.dpanel,.pc,.xc,.nt-card,.nt-item,.gx-w,.gd-w,.vr-card,.ap-sec-h,.adm-row,.ap-bar,.r7d-h,.vac-live',dir);
+   sceneEnter(view,next==='notificacoes'?'#notificationsPanel':'.vhead,.es-top,.gcard>.toolbar,.kpi,.cal,.dpanel,.pc,.xc,.nt-card,.nt-item,.gx-w,.gd-w,.vr-card,.ap-sec-h,.adm-row,.ap-bar,.r7d-h,.vac-live',dir);
    motionTap(document.querySelector('.tab.on .i'));
   }
   return out
